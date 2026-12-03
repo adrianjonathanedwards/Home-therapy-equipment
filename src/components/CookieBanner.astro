@@ -1,0 +1,343 @@
+---
+/**
+ * Cookie consent banner (GDPR + § 89 odst. 3 zákona č. 127/2005 Sb.), adapted
+ * from Hermanka. Rendered by BaseLayout ONLY when GTM_ID is set.
+ *
+ * What makes it compliant, so nobody "simplifies" it away:
+ *   - Nothing that needs consent runs before consent. GTM is loaded only by
+ *     `window.hteMereni`, defined in BaseLayout.astro's <head>.
+ *   - "Odmítnout vše" is on the first layer and looks exactly like "Přijmout
+ *     vše" (same class, same size). Equal weight is the point.
+ *   - Categories are separate and start unticked. No cookie wall.
+ *   - Withdrawing is as easy as agreeing: any `[data-cookie-nastaveni]` element
+ *     (the footer button) reopens this with the details open. Lowering consent
+ *     deletes tracking cookies and reloads, because running tags cannot be unloaded.
+ *   - The choice is stored in localStorage (not a cookie) with a timestamp and a
+ *     version, and asked again after SOUHLAS.platnostMs.
+ *
+ * Vendors: Google Analytics 4 only. The marketing category stays in place but
+ * is empty until the client adds marketing tags in GTM (then update its text
+ * and bump SOUHLAS.verze). Without JavaScript the banner stays hidden: nothing
+ * can track without JavaScript, so there is nothing to ask about.
+ */
+import { SOUHLAS } from '@/data/site';
+---
+
+<section
+  class="cookie-banner section--inkoust"
+  data-cookie-banner
+  role="dialog"
+  aria-modal="false"
+  aria-labelledby="cookie-nadpis"
+  aria-describedby="cookie-text"
+  data-klic={SOUHLAS.klic}
+  data-verze={SOUHLAS.verze}
+  data-platnost={SOUHLAS.platnostMs}
+  data-ga4={SOUHLAS.ga4Id}
+  hidden
+>
+  <h2 id="cookie-nadpis" class="cookie-nadpis">Cookies a měření návštěvnosti</h2>
+  <p id="cookie-text" class="cookie-text">
+    Se souhlasem měříme, které části webu lidé čtou, abychom věděli, co zlepšit. Bez
+    souhlasu nic z toho nespouštíme.{' '}
+    <a href="/ochrana-osobnich-udaju" class="cookie-odkaz">Více o ochraně údajů</a>
+  </p>
+
+  <div class="cookie-detail" data-cookie-detail hidden>
+    <label class="cookie-volba">
+      <input type="checkbox" checked disabled />
+      <span>
+        <strong>Nezbytné</strong>
+        Uloží jen vaši volbu v&nbsp;tomto prohlížeči. Bez nich web nefunguje, a&nbsp;proto nejdou vypnout.
+      </span>
+    </label>
+    <label class="cookie-volba">
+      <input type="checkbox" name="analytika" data-cookie-kategorie="analytika" />
+      <span>
+        <strong>Analytické</strong>
+        Google Analytics: kolik lidí web navštíví a&nbsp;co si na něm čtou.
+      </span>
+    </label>
+    <label class="cookie-volba">
+      <input type="checkbox" name="marketing" data-cookie-kategorie="marketing" />
+      <span>
+        <strong>Marketingové</strong>
+        Zatím nepoužíváme žádné marketingové nástroje.
+      </span>
+    </label>
+  </div>
+
+  <div class="cookie-akce">
+    <button type="button" class="btn btn--primary" data-cookie-akce="vse">Přijmout vše</button>
+    <button type="button" class="btn btn--primary" data-cookie-akce="nic">Odmítnout vše</button>
+    <button type="button" class="cookie-nastaveni" data-cookie-akce="nastaveni" aria-expanded="false">
+      Nastavení
+    </button>
+    <button type="button" class="btn btn--secondary" data-cookie-akce="ulozit" hidden>Uložit volbu</button>
+  </div>
+</section>
+
+<script>
+  type Volba = { v: number; ts: number; analytika: boolean; marketing: boolean };
+  type Okno = Window & { hteMereni?: (c: Volba) => void; hteMereniBezi?: boolean };
+
+  const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
+
+  if (banner) {
+    const w = window as Okno;
+    const klic = banner.dataset.klic!;
+    const verze = Number(banner.dataset.verze);
+    const platnost = Number(banner.dataset.platnost);
+    const ga4 = banner.dataset.ga4;
+    const detail = banner.querySelector<HTMLElement>('[data-cookie-detail]')!;
+    const tlacitko = (a: string) => banner.querySelector<HTMLButtonElement>(`[data-cookie-akce="${a}"]`)!;
+    const kategorie = (k: string) =>
+      banner.querySelector<HTMLInputElement>(`[data-cookie-kategorie="${k}"]`)!;
+
+    const nacti = (): Volba | null => {
+      try {
+        const c = JSON.parse(localStorage.getItem(klic) ?? 'null') as Volba | null;
+        return c && c.v === verze && Date.now() - c.ts < platnost ? c : null;
+      } catch {
+        return null;
+      }
+    };
+    let ulozena = nacti();
+
+    const ukazDetail = (ano: boolean) => {
+      detail.hidden = !ano;
+      tlacitko('ulozit').hidden = !ano;
+      tlacitko('nastaveni').hidden = ano;
+      tlacitko('nastaveni').setAttribute('aria-expanded', String(ano));
+    };
+    const otevri = (sDetailem: boolean) => {
+      kategorie('analytika').checked = !!ulozena?.analytika;
+      kategorie('marketing').checked = !!ulozena?.marketing;
+      ukazDetail(sDetailem);
+      banner.hidden = false;
+    };
+
+    /* Every cookie this origin can see, on this host and the parent domain.
+       The site sets none of its own, so everything here came from a tag. */
+    const smazCookies = () => {
+      const host = location.hostname;
+      const domeny = ['', host, '.' + host.replace(/^www\./, '')];
+      for (const par of document.cookie.split(';')) {
+        const jmeno = par.split('=')[0].trim();
+        if (!jmeno) continue;
+        for (const d of domeny) {
+          document.cookie = `${jmeno}=; Max-Age=0; path=/${d ? '; domain=' + d : ''}`;
+        }
+      }
+      try {
+        for (const k of Object.keys(localStorage)) if (/^(_ga|_gid)/i.test(k)) localStorage.removeItem(k);
+      } catch {}
+    };
+
+    /* Consent just went down while tags run on this page. Tell them (Consent
+       Mode, GA's opt-out flag), then cut this page off from every other origin
+       (beacons, fetch, XHR, tracking images) until the reload that follows. */
+    const zastavMereni = () => {
+      const g = w as unknown as Record<string, unknown> & { dataLayer?: unknown[] };
+      const ven = (u: unknown) => {
+        try {
+          return new URL(String(u), location.href).origin !== location.origin;
+        } catch {
+          return true;
+        }
+      };
+      try {
+        (function (..._a: unknown[]) {
+          (g.dataLayer ??= []).push(arguments);
+        })('consent', 'update', {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+        });
+        if (ga4) g[`ga-disable-${ga4}`] = true;
+      } catch {}
+      const beacon = navigator.sendBeacon.bind(navigator);
+      navigator.sendBeacon = (u, d) => (ven(u) ? true : beacon(u, d));
+      const fetchPuvodni = window.fetch.bind(window);
+      window.fetch = (i, o) =>
+        ven(i instanceof Request ? i.url : i)
+          ? Promise.reject(new TypeError('Souhlas odvolán'))
+          : fetchPuvodni(i, o);
+      const open = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, m: string, u: string | URL, ...r: unknown[]) {
+        return (open as (...a: unknown[]) => void).call(this, m, ven(u) ? 'about:blank' : u, ...r);
+      } as typeof open;
+      const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!;
+      Object.defineProperty(HTMLImageElement.prototype, 'src', {
+        configurable: true,
+        get() {
+          return src.get!.call(this);
+        },
+        set(v: string) {
+          if (!ven(v)) src.set!.call(this, v);
+        },
+      });
+    };
+
+    const uloz = (analytika: boolean, marketing: boolean) => {
+      const predtim = ulozena;
+      const nova: Volba = { v: verze, ts: Date.now(), analytika, marketing };
+      try {
+        localStorage.setItem(klic, JSON.stringify(nova));
+      } catch {}
+      ulozena = nova;
+      banner.hidden = true;
+
+      const ubrano = (predtim?.analytika && !analytika) || (predtim?.marketing && !marketing);
+      if (ubrano) {
+        if (w.hteMereniBezi) zastavMereni();
+        smazCookies();
+      }
+      /* Tags that already ran cannot be swapped in place: any change after GTM
+         loaded reloads the page. */
+      if (w.hteMereniBezi && (predtim?.analytika !== analytika || predtim?.marketing !== marketing)) {
+        location.reload();
+        return;
+      }
+      w.hteMereni?.(nova);
+    };
+
+    /* ONE capture listener on window: consent clicks must never reach tags that
+       listen on document (they would report the very click that withdraws consent). */
+    window.addEventListener(
+      'click',
+      (e) => {
+        const cil = e.target as Element | null;
+        const spoustec = cil?.closest('[data-cookie-nastaveni]');
+        if (!spoustec && !cil?.closest('[data-cookie-banner]')) return;
+        e.stopPropagation();
+        if (spoustec) {
+          e.preventDefault();
+          otevri(true);
+          kategorie('analytika').focus();
+          return;
+        }
+        switch (cil?.closest<HTMLElement>('[data-cookie-akce]')?.dataset.cookieAkce) {
+          case 'vse':
+            return uloz(true, true);
+          case 'nic':
+            return uloz(false, false);
+          case 'nastaveni':
+            ukazDetail(true);
+            return kategorie('analytika').focus();
+          case 'ulozit':
+            return uloz(kategorie('analytika').checked, kategorie('marketing').checked);
+        }
+      },
+      true,
+    );
+
+    if (!ulozena) otevri(false);
+  }
+</script>
+
+<style>
+  /* Dark ground, link/focus/button colours come from `.section--inkoust`. */
+  .cookie-banner {
+    position: fixed;
+    z-index: 90;
+    inset-inline: 1rem;
+    bottom: 1rem;
+    max-width: 34rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+  }
+  .cookie-banner[hidden] {
+    display: none;
+  }
+  @media (width >= 40rem) {
+    .cookie-banner {
+      inset-inline: 1.5rem auto;
+      bottom: 1.5rem;
+      padding: 1.5rem;
+    }
+  }
+
+  .cookie-nadpis {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--text-title-s);
+    line-height: 1.25;
+    color: var(--color-papir);
+  }
+  .cookie-text {
+    margin: 0;
+  }
+  .cookie-odkaz,
+  .cookie-nastaveni {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .cookie-detail {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-inkoust-jemny);
+  }
+  .cookie-detail[hidden] {
+    display: none;
+  }
+  .cookie-volba {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    cursor: pointer;
+  }
+  .cookie-volba input {
+    margin-top: 0.15rem;
+  }
+  .cookie-volba input:disabled {
+    cursor: not-allowed;
+  }
+  .cookie-volba strong {
+    display: block;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* The two choices share one row in two equal columns: equal weight, at every width. */
+  .cookie-akce {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .cookie-akce .btn {
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+  .cookie-akce [data-cookie-akce='ulozit'],
+  .cookie-akce [data-cookie-akce='nastaveni'] {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .cookie-akce [data-cookie-akce='ulozit'] {
+    justify-self: stretch;
+  }
+  .cookie-akce [hidden] {
+    display: none;
+  }
+  .cookie-nastaveni {
+    min-height: 3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

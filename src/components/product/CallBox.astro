@@ -1,0 +1,52 @@
+---
+/**
+ * "Nevíte si rady?" box. Phone and e-mail come from SITE and are shown only
+ * when set (never "null"); if neither is set it links to /kontakt and the
+ * order form. contracts §5.
+ */
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/data/site';
+import { orderUrl } from '@/lib/content';
+import { nbsp } from '@/lib/typo';
+
+interface Props {
+  heading?: string;
+}
+
+const { heading = 'Nevíte si rady?' } = Astro.props;
+const { telefon, telHref, email } = SITE;
+const hasContact = Boolean(telefon || email);
+---
+
+<aside class="card gap-4">
+  <h2 class="font-display text-title-s font-semibold">{nbsp(heading)}</h2>
+  {
+    hasContact ? (
+      <>
+        <p>Rádi vám s&nbsp;výběrem přístroje poradíme.</p>
+        <ul class="grid gap-1">
+          {telefon && (
+            <li class="flex items-center gap-3">
+              <Icon name="phone" class="shrink-0 text-mor" />
+              {telHref ? <a href={`tel:${telHref}`}>{nbsp(telefon)}</a> : <span>{nbsp(telefon)}</span>}
+            </li>
+          )}
+          {email && (
+            <li class="flex items-center gap-3">
+              <Icon name="mail" class="shrink-0 text-mor" />
+              <a href={`mailto:${email}`}>{email}</a>
+            </li>
+          )}
+        </ul>
+      </>
+    ) : (
+      <>
+        <p>Napište nám, nebo rovnou odešlete objednávku. Ozveme se vám.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/kontakt" class="btn btn--secondary">Kontakt</a>
+          <a href={orderUrl()} class="btn btn--primary">Objednat</a>
+        </div>
+      </>
+    )
+  }
+</aside>

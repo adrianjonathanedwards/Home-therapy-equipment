@@ -1,0 +1,96 @@
+---
+/**
+ * /objednavka: the order page. The form works without JavaScript; the one
+ * script below (contracts §6) only preselects the device from `?pristroj=slug`
+ * (and optional `&varianta=id`) when a link from a product page carries it.
+ *
+ * The "how it works" list is this page's own compact markup. Facts follow the
+ * VOP v1.0: 4.2 (confirmation), 8.1a + 8.2 (personal handover, protocol),
+ * 6.3 (refundable deposit), 13 (return).
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import OrderForm from '@/components/OrderForm.astro';
+import { getProducts } from '@/lib/content';
+import { breadcrumbs } from '@/lib/jsonld';
+import { nbsp } from '@/lib/typo';
+
+const products = await getProducts();
+
+const crumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Objednávka', href: '/objednavka' },
+];
+const ld = breadcrumbs(crumbs.map((c) => ({ name: c.name, url: c.href })));
+
+const steps = [
+  { t: 'Vyberte přístroj', d: 'Vyplňte formulář: přístroj, termín vyzvednutí a kontakt na vás.' },
+  { t: 'Počkejte na potvrzení', d: 'Objednávku potvrdíme a sdělíme vám podmínky zapůjčení včetně kauce.' },
+  { t: 'Vyzvedněte v Brně', d: 'Přístroj vám osobně předáme a sepíšeme předávací protokol.' },
+  { t: 'Vraťte přístroj', d: 'Po vrácení zkontrolujeme stav a vrátíme vám kauci.' },
+];
+---
+
+<BaseLayout
+  title="Objednávka pronájmu"
+  description="Objednejte pronájem terapeutického přístroje k vyzvednutí v Brně. Vyplňte krátký formulář a my vaši objednávku potvrdíme."
+  jsonld={ld ?? undefined}
+>
+  <section class="section">
+    <div class="wrap grid gap-8">
+      <Breadcrumbs items={crumbs} />
+
+      <div class="max-w-prose">
+        <h1 class="text-display font-display font-semibold">Objednávka pronájmu</h1>
+        <p class="mt-4 text-lead">
+          Vyberte přístroj a&nbsp;napište nám, kdy si ho chcete vyzvednout. Přístroje půjčujeme k&nbsp;osobnímu
+          vyzvednutí v&nbsp;Brně.
+        </p>
+      </div>
+
+      <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <OrderForm products={products} />
+
+        <aside class="card" aria-labelledby="jak-nadpis">
+          <h2 id="jak-nadpis" class="text-title-s">Jak to funguje</h2>
+          <ol class="mt-4 grid gap-4">
+            {
+              steps.map((s, i) => (
+                <li class="grid grid-cols-[2rem_1fr] gap-3">
+                  <span class="grid size-8 place-items-center rounded-pill bg-azur font-semibold text-inkoust" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <strong class="block font-semibold">{nbsp(s.t)}</strong>
+                    <span class="text-caption text-inkoust-jemny">{nbsp(s.d)}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="mt-6 text-caption text-inkoust-jemny">
+            Máte dotaz? Podívejte se do <a href="/caste-dotazy">častých dotazů</a> nebo nám napište přes
+            <a href="/kontakt">kontakt</a>.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Preselect the device from ?pristroj=slug[&varianta=id]. No match: do nothing.
+  const form = document.querySelector<HTMLFormElement>('form[data-order-form]');
+  const select = form?.querySelector<HTMLSelectElement>('select[data-order-select]');
+  const params = new URLSearchParams(location.search);
+  const slug = params.get('pristroj');
+  if (select && slug) {
+    const matches = [...select.options].filter((o) => o.dataset.slug === slug);
+    const option = matches.find((o) => o.dataset.varianta === params.get('varianta')) ?? matches[0];
+    if (option) {
+      select.value = option.value;
+      const subject = form?.querySelector<HTMLInputElement>('input[name="subject"]');
+      if (subject) subject.value = `Objednávka pronájmu – ${option.value}`;
+    }
+  }
+</script>

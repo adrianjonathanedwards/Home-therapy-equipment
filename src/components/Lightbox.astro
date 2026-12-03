@@ -1,0 +1,139 @@
+---
+/**
+ * Gallery lightbox. A native <dialog>: the browser supplies the top layer, the
+ * focus trap, the inert page behind it, Escape-to-close and `aria-modal`
+ * semantics. src/scripts/motion.ts only wires up which photograph is shown,
+ * grouping and the arrows.
+ *
+ * TRIGGERS (ProductGallery): `<a data-lightbox data-lightbox-group={slug}
+ * href={full image}>` wrapping the thumbnail <img> (its alt is reused). Prev /
+ * next stay inside the group. Without JavaScript a click simply opens the full
+ * image. Rendered empty on every page by BaseLayout; the <img> has no src until
+ * opened, so it costs no bytes.
+ *
+ * CONTRACT-NOTE: the <img> below has no `src`, so it cannot go through
+ * astro:assets; the triggers' hrefs are the optimised full-size files.
+ */
+import Icon from './Icon.astro';
+---
+
+<dialog class="lightbox" data-lightbox-dialog aria-label="Prohlížeč fotografií" aria-modal="true">
+  <button type="button" class="lb-btn lb-close" data-lb="close" aria-label="Zavřít">
+    <Icon name="x" size={24} />
+  </button>
+  <button type="button" class="lb-btn lb-nav lb-prev" data-lb="prev" aria-label="Předchozí fotografie">
+    <Icon name="chevron-left" size={24} />
+  </button>
+  <button type="button" class="lb-btn lb-nav lb-next" data-lb="next" aria-label="Další fotografie">
+    <Icon name="chevron-right" size={24} />
+  </button>
+
+  <figure class="lb-figure">
+    <img class="lb-img" alt="" width="1600" height="1200" />
+    <figcaption class="lb-count" aria-live="polite"></figcaption>
+  </figure>
+</dialog>
+
+<style>
+  .lightbox {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-papir);
+    overflow: hidden;
+  }
+  .lightbox:not([open]) {
+    display: none;
+  }
+  .lightbox::backdrop {
+    background-color: color-mix(in srgb, var(--color-inkoust) 94%, transparent);
+  }
+  .lb-figure {
+    display: grid;
+    height: 100%;
+    margin: 0;
+    padding: 4.5rem 1rem 3.5rem;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 0.75rem;
+  }
+  .lb-img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    background-color: var(--color-bila);
+  }
+  .lb-count {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  .lb-count:empty {
+    display: none;
+  }
+
+  .lb-btn {
+    position: absolute;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-papir);
+    color: var(--color-inkoust);
+    cursor: pointer;
+  }
+  .lb-btn:hover {
+    background-color: var(--color-bila);
+  }
+  .lb-btn:focus-visible {
+    outline: 3px solid var(--color-azur);
+    outline-offset: 2px;
+  }
+  .lb-close {
+    top: 1rem;
+    right: 1rem;
+  }
+  .lb-nav {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .lb-prev {
+    left: 0.5rem;
+  }
+  .lb-next {
+    right: 0.5rem;
+  }
+  .lightbox[data-single] .lb-nav {
+    display: none;
+  }
+  @media (width >= 48rem) {
+    .lb-figure {
+      padding-inline: 5rem;
+    }
+    .lb-prev {
+      left: 1.25rem;
+    }
+    .lb-next {
+      right: 1.25rem;
+    }
+  }
+
+  /* Page behind the open lightbox must not scroll. */
+  :global(html.lb-open) {
+    overflow: hidden;
+  }
+</style>

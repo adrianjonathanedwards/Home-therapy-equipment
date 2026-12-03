@@ -1,15 +1,36 @@
-# STUB (Data agent, Wave 1). The Copy agent rewrites intro, metaDescription and
-# faq in Wave 2. name, h1, icon and order are final unless the orchestrator
-# says otherwise. The filename is the slug and the URL: /svetelna-terapie
+# Copy agent, Wave 2. name, h1, icon and order are the Data agent's (final).
+# Sources: client-source/produkty/položky.txt [P], VOP v1.0 [V], Bioptron FAQ
+# https://ca.bioptron.com/faq-4.aspx [B], Xinfeng (FDA GUDID / 510(k) K043558) [X]; URLs and
+# details in the product files. The filename is the slug and the URL: /svetelna-terapie
 name: Světelná terapie
 h1: Pronájem přístrojů pro světelnou terapii
 # metaTitle: optional override; default "{h1} v Brně" from src/lib/seo.ts
 metaDescription: >-
-  PLACEHOLDER (Copy, Wave 2): popis kategorie Světelná terapie pro vyhledávače.
-  Pronájem přístrojů s osobním vyzvednutím v Brně.
+  Pronájem lamp pro světelnou terapii v Brně: biolampa Bioptron, i s barevnými filtry,
+  a infračervená lampa TDP CQ-36. Cena za den, osobní vyzvednutí v Brně.
+# [P] devices; [B] Bioptron light; [X] CQ-36 heating lamp; [V] 4.2, 8.2, 6.4
 intro: |
-  PLACEHOLDER (Copy, Wave 2): úvodní text kategorie Světelná terapie, 150–300 slov
-  v markdownu. Popisuje přístroje a průběh pronájmu, bez zdravotních tvrzení.
+  Do světelné terapie řadíme lampy, které vyzařují viditelné nebo infračervené světlo. Půjčujeme dvě, které se od sebe dost liší.
+
+  - [Biolampa Bioptron](/pronajem/bioptron) je ruční lampa švýcarského výrobce Bioptron AG. Vyzařuje polarizované a polychromatické světlo o vlnové délce 480–3 400 nm a podle výrobce neobsahuje UV záření. Půjčujeme ji samotnou, nebo se soupravou barevných filtrů.
+  - [Infračervená lampa TDP CQ-36](/pronajem/infracervena-lampa-tdp-cq-36) je stojanová lampa na kolečkách. Zdrojem záření je zahřátá deska s minerálním povlakem a výrobce ji uvádí jako lampu pro místní prohřátí pokožky.
+
+  Na stránkách přístrojů popisujeme, jak lampy fungují, co dostanete v balení a co o nich uvádí výrobce. Žádné účinky neslibujeme a přístroje nenahrazují lékařskou péči. Jak lampy používat a kdy ne, popisuje návod výrobce, který dostanete s přístrojem.
+
+  Pronájem probíhá jednoduše. Vyberete lampu a odešlete objednávku. Jakmile ji potvrdíme, domluvíme termín a lampu si vyzvednete osobně v Brně. Při předání spolu sepíšeme předávací protokol a dostanete návod. Po vrácení lampu zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+
+  Lampy půjčujeme na jednotlivé dny. Hodí se to, když lampu potřebujete jen na kratší dobu nebo si ji chcete vyzkoušet doma, než se rozhodnete o koupi.
 icon: sun
 order: 20
-faq: []
+faq:
+  - q: Jaký je rozdíl mezi biolampou Bioptron a lampou TDP CQ-36?
+    # [B], [X], [P]
+    a: >-
+      Bioptron je ruční lampa s polarizovaným světlem, kterou držíte asi 10 cm od pokožky.
+      Lampa TDP CQ-36 stojí na pojízdném stojanu a vyzařuje infračervené (tepelné) záření ze
+      zahřáté minerální desky; podle podkladů výrobce má být asi 20–30 cm od pokožky.
+  - q: Vyzařují lampy UV záření?
+    # [B] "BIOPTRON Light does not contain UV rays"; [P] CQ-36 2–25 μm
+    a: >-
+      Výrobce Bioptronu uvádí, že jeho světlo UV záření neobsahuje. Lampa TDP CQ-36 vyzařuje
+      podle popisu infračervené záření o vlnové délce 2–25 μm.

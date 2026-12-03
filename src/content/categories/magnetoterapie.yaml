@@ -1,15 +1,36 @@
-# STUB (Data agent, Wave 1). The Copy agent rewrites intro, metaDescription and
-# faq in Wave 2. name, h1, icon and order are final unless the orchestrator
-# says otherwise. The filename is the slug and the URL: /magnetoterapie
+# Copy agent, Wave 2. name, h1, icon and order are the Data agent's (final).
+# Sources: client-source/produkty/položky.txt [P], VOP v1.0 [V], the client's photo of the
+# Magnus unit [F], https://www.magnusmagnetica.com/product/magnus-pro-x1-mp-clinic/ [M].
+# The filename is the slug and the URL: /magnetoterapie
 name: Magnetoterapie
 h1: Pronájem přístrojů pro magnetoterapii
 # metaTitle: optional override; default "{h1} v Brně" from src/lib/seo.ts
 metaDescription: >-
-  PLACEHOLDER (Copy, Wave 2): popis kategorie Magnetoterapie pro vyhledávače.
-  Pronájem přístrojů s osobním vyzvednutím v Brně.
+  Pronájem přístroje pro pulzní magnetoterapii v Brně: PEMF Magnus Pro X1 s aplikátory,
+  nastavitelnou intenzitou a časovačem. Cena za den, osobní vyzvednutí.
+# [P] device and price unit; [F] PEMF label, 5/10 min, intensity, CAUTION pacemakers; [M] clinic
+# version, one accessory at a time; [V] 4.2, 8.2, 6.4, 10.1–10.2
 intro: |
-  PLACEHOLDER (Copy, Wave 2): úvodní text kategorie Magnetoterapie, 150–300 slov
-  v markdownu. Popisuje přístroje a průběh pronájmu, bez zdravotních tvrzení.
+  Přístroje pro magnetoterapii vytvářejí v aplikátoru magnetické pole. Pulzní magnetoterapie, anglicky PEMF (Pulsed Electro Magnetic Field), pracuje s polem, které se zapíná v pulzech.
+
+  Půjčujeme přístroj [PEMF Magnus Pro X1](/pronajem/pemf-magnus-pro-x1) od amerického výrobce Magnus Magnetica, ve verzi Clinic MP. Tvoří ho řídicí jednotka a aplikátory. Na jednotce nastavíte tlačítky intenzitu a délku jednoho použití, 5 nebo 10 minut. K jednotce se připojuje vždy jeden aplikátor. Výrobce verzi Clinic určuje pro použití u lidí a pro ordinace.
+
+  Na stránce přístroje popisujeme, jak funguje, co dostanete v balení a co o něm uvádí výrobce. Žádné účinky neslibujeme a přístroj nenahrazuje lékařskou péči. Výrobce na aplikátoru upozorňuje na opatrnost u osob s kardiostimulátorem; ostatní varování najdete v návodu.
+
+  Pronájem probíhá jednoduše. Odešlete objednávku, a jakmile ji potvrdíme, domluvíme termín vyzvednutí v Brně. Při předání spolu sepíšeme předávací protokol, zkontrolujete příslušenství a dostanete návod. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+
+  Přístroj půjčujeme na jednotlivé dny. Pronájem se hodí, když magnetoterapii chcete doma používat jen po omezenou dobu nebo si přístroj nejdřív vyzkoušet.
 icon: magnet
 order: 30
-faq: []
+faq:
+  - q: Co znamená pulzní magnetoterapie (PEMF)?
+    # [F]
+    a: >-
+      PEMF je zkratka anglického Pulsed Electro Magnetic Field, tedy pulzní elektromagnetické
+      pole. Přístroj ho vytváří v aplikátoru, který přikládáte podle návodu výrobce.
+  - q: Mohu magnetoterapii používat s kardiostimulátorem?
+    # [F] CAUTION label; [V] 10.1, 10.2
+    a: >-
+      Výrobce přístroje Magnus Pro X1 na aplikátoru upozorňuje na opatrnost u osob
+      s kardiostimulátorem. Přečtěte si varování v návodu a poraďte se s lékařem dřív, než si
+      přístroj objednáte.

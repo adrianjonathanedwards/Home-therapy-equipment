@@ -1,0 +1,65 @@
+---
+/**
+ * Visual breadcrumb trail (contracts §5). Pages pass the SAME items to
+ * `breadcrumbs()` from src/lib/jsonld.ts for the structured data; this renders
+ * nothing machine-readable itself. The last item is the current page: plain
+ * text, `aria-current="page"`, not a link. Wraps onto several lines on phones.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  items: { name: string; href: string }[];
+  class?: string;
+}
+const { items, class: className } = Astro.props;
+---
+
+<nav aria-label="Drobečková navigace" class:list={['crumbs', className]}>
+  <ol>
+    {
+      items.map((item, i) =>
+        i === items.length - 1 ? (
+          <li aria-current="page">{item.name}</li>
+        ) : (
+          <li>
+            <a href={item.href}>{item.name}</a>
+            <Icon name="chevron-right" size={16} class="crumbs-sep" aria-hidden="true" />
+          </li>
+        ),
+      )
+    }
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-inkoust-jemny);
+  }
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.25rem;
+    min-height: 3rem;
+  }
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+  }
+  .crumbs :global(.crumbs-sep) {
+    flex: none;
+  }
+  .crumbs li[aria-current='page'] {
+    color: var(--color-inkoust);
+    font-weight: var(--font-weight-semibold);
+  }
+</style>

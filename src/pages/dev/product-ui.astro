@@ -1,0 +1,338 @@
+---
+/**
+ * /dev/product-ui   every product UI component in every state.
+ * noindex, excluded from the sitemap, removed before launch.
+ * Uses the draft sample product (getEntry; drafts are not in getProducts())
+ * plus hand-made variants of its data.
+ */
+import { getEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCategories } from '@/lib/content';
+import ProductCard from '@/components/product/ProductCard.astro';
+import PriceTable from '@/components/product/PriceTable.astro';
+import AvailabilityBadge from '@/components/product/AvailabilityBadge.astro';
+import SpecsTable from '@/components/product/SpecsTable.astro';
+import ProductGallery from '@/components/product/ProductGallery.astro';
+import StickyOrderBar from '@/components/product/StickyOrderBar.astro';
+import HowItWorks from '@/components/product/HowItWorks.astro';
+import FaqList from '@/components/product/FaqList.astro';
+import CategoryCard from '@/components/product/CategoryCard.astro';
+import TrustBadges from '@/components/product/TrustBadges.astro';
+import CallBox from '@/components/product/CallBox.astro';
+import Disclaimer from '@/components/product/Disclaimer.astro';
+import bioptron from '@/assets/products/bioptron-univerzalni.jpg';
+import bioptronFilter from '@/assets/products/bioptron-s-filtraci.jpg';
+import babyplus from '@/assets/products/babyplus.jpg';
+import pemf from '@/assets/products/pemf-magnus-pro-x1.jpg';
+
+type P = CollectionEntry<'products'>;
+const sample = (await getEntry('products', '_sample')) as P;
+const categories = await getCategories();
+
+const make = (patch: Partial<P['data']>): P => ({ ...sample, data: { ...sample.data, ...patch } });
+const photo = (src: typeof bioptron, alt: string) => ({ src, alt });
+const imgsOne = [photo(bioptron, 'Biolampa Bioptron na stojanu, pohled zepředu')];
+const imgsFour = [
+  photo(bioptron, 'Biolampa Bioptron na stojanu, pohled zepředu'),
+  photo(bioptronFilter, 'Biolampa Bioptron s nasazeným filtrem'),
+  photo(pemf, 'Přístroj PEMF Magnus Pro X1 s aplikátorem'),
+  photo(babyplus, 'Přístroj BabyPlus s příslušenstvím'),
+];
+
+const one = make({
+  name: 'Biolampa Bioptron',
+  summary: 'Biolampa pro domácí použití, výrobcem určená pro povrchové ošetření pokožky.',
+  images: imgsOne,
+  variants: [{ id: 'univerzalni', name: 'Univerzální', price: 130, unit: 'den', note: null }],
+  deposit: 2000,
+  minPeriod: null,
+  availability: 'skladem',
+  availableFrom: null,
+});
+const two = make({
+  name: 'Biolampa Bioptron s filtrací',
+  images: imgsFour,
+  variants: [
+    { id: 'univerzalni', name: 'Univerzální', price: 130, unit: 'den', note: null },
+    { id: 's-filtraci', name: 'S filtrací', price: 150, unit: 'den', note: 'včetně sady filtrů' },
+  ],
+  deposit: 0,
+  minPeriod: '7 dní',
+  availability: 'skladem',
+  availableFrom: null,
+});
+const priceNull = make({
+  name: 'Přístroj bez ceny',
+  images: [],
+  variants: [{ id: 'x', name: 'Základní', price: null, unit: 'den', note: null }],
+  deposit: null,
+  minPeriod: null,
+  availability: 'na-dotaz',
+  availableFrom: null,
+});
+const monthly = make({
+  name: 'Zapper měsíční pronájem',
+  images: [photo(pemf, 'Přístroj PEMF Magnus Pro X1 s aplikátorem')],
+  variants: [{ id: 'm', name: 'Základní', price: 1800, unit: 'mesic', note: null }],
+  deposit: 3000,
+  minPeriod: '1 měsíc',
+  availability: 'skladem',
+  availableFrom: null,
+});
+const pregnancy = make({
+  name: 'BabyPlus',
+  summary: 'Přístroj BabyPlus k pronájmu na celé těhotenství, s návodem v češtině.',
+  images: [photo(babyplus, 'Přístroj BabyPlus s příslušenstvím')],
+  variants: [{ id: 't', name: 'Celé těhotenství', price: 1500, unit: 'tehotenstvi', note: null }],
+  deposit: 2500,
+  minPeriod: null,
+  availability: 'vypujceno',
+  availableFrom: new Date('2027-01-15'),
+});
+
+const cards: { label: string; p: P }[] = [
+  { label: '1 varianta, foto, skladem', p: one },
+  { label: '2 varianty, 4 fotky, kauce 0', p: two },
+  { label: 'Cena null, bez fotky, na dotaz', p: priceNull },
+  { label: 'Měsíční cena', p: monthly },
+  { label: 'Těhotenství, vypůjčeno s datem', p: pregnancy },
+  { label: 'Draft sample (2 varianty, 1 s null cenou)', p: sample },
+];
+const tables: { label: string; p: P }[] = [
+  { label: '1 varianta, kauce číslo', p: one },
+  { label: '2 varianty, kauce 0 („Bez kauce“), minimální doba', p: two },
+  { label: 'Cena null, kauce null', p: priceNull },
+  { label: 'Měsíční cena + „≈ Kč/den“, kauce číslo, minimální doba', p: monthly },
+  { label: 'Těhotenství (bez „≈“)', p: pregnancy },
+  { label: 'Draft sample: cena + měsíční null', p: sample },
+];
+
+const specs = [
+  { label: 'Napájení', value: '230 V / 50 Hz' },
+  { label: 'Hmotnost', value: '1,2 kg' },
+  { label: 'Rozměry', value: '30 x 20 x 10 cm' },
+  { label: 'Záruka a servis v zemi výrobce', value: 'viz návod' },
+];
+
+const faqItems = [
+  {
+    q: 'Kolik stojí pronájem a jaká je kauce?',
+    a: 'Cena je uvedena u každého přístroje, nejsme plátci DPH.\n\nKauci vrátíme při vrácení přístroje. Podrobnosti najdete v [obchodních podmínkách](/obchodni-podminky).',
+  },
+  {
+    q: 'Jak si přístroj vyzvednu?',
+    a: 'Osobně v Brně. Více v [kontaktech](/kontakt) nebo na [stránce Jak to funguje](/jak-to-funguje#vyzvednuti).',
+  },
+  {
+    q: 'Test bezpečného vykreslení',
+    a: 'Značky <script>alert(1)</script> a <b>tučně</b> se nevykreslí. [Zlý odkaz](javascript:alert(1)) je jen text, [https odkaz](https://example.com/?a=1&b="2") je odkaz.',
+  },
+];
+
+const counts = [0, 1, 2, 4, 5, 12];
+---
+
+<BaseLayout
+  title="Product UI (dev)"
+  description="Interní náhled komponent produktu, před spuštěním se maže."
+  noindex
+>
+  <div class="wrap pb-8 pt-6">
+    <span class="eyebrow">Interní stránka</span>
+    <h1>Product UI</h1>
+    <p class="mt-3 text-inkoust-jemny">
+      Všechny komponenty z <code>src/components/product/*</code> ve všech stavech. Maže se před
+      spuštěním.
+    </p>
+    <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-caption">
+      <li><a href="#d-karty">Karty</a></li>
+      <li><a href="#d-ceny">Ceník</a></li>
+      <li><a href="#d-stav">Dostupnost</a></li>
+      <li><a href="#d-galerie">Galerie</a></li>
+      <li><a href="#d-parametry">Parametry</a></li>
+      <li><a href="#d-kroky">Kroky</a></li>
+      <li><a href="#d-faq">FAQ</a></li>
+      <li><a href="#d-kategorie">Kategorie</a></li>
+      <li><a href="#d-ostatni">Ostatní</a></li>
+      <li><a href="#objednat">Sticky bar → #objednat</a></li>
+    </ul>
+  </div>
+
+  <section class="section" id="d-karty" aria-labelledby="h-karty">
+    <div class="wrap">
+      <h2 id="h-karty">ProductCard</h2>
+      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          cards.map((c) => (
+            <li class="flex flex-col gap-2">
+              <p class="text-caption text-inkoust-jemny">{c.label}</p>
+              <div class="grid flex-1"><ProductCard product={c.p} headingLevel={3} /></div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--led" id="d-karty-led" aria-labelledby="h-karty-led">
+    <div class="wrap">
+      <h2 id="h-karty-led">ProductCard na pásu led</h2>
+      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <li class="grid"><ProductCard product={one} /></li>
+        <li class="grid"><ProductCard product={priceNull} /></li>
+        <li class="grid"><ProductCard product={pregnancy} /></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="d-ceny" aria-labelledby="h-ceny">
+    <div class="wrap">
+      <h2 id="h-ceny">PriceTable</h2>
+      <div class="mt-8 grid gap-10 md:grid-cols-2">
+        {
+          tables.map((t) => (
+            <div class="card gap-3">
+              <p class="text-caption text-inkoust-jemny">{t.label}</p>
+              <PriceTable product={t.p} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--led" id="d-stav" aria-labelledby="h-stav">
+    <div class="wrap">
+      <h2 id="h-stav">AvailabilityBadge</h2>
+      <ul class="mt-8 flex flex-wrap items-center gap-4">
+        <li><AvailabilityBadge availability="skladem" /></li>
+        <li><AvailabilityBadge availability="vypujceno" availableFrom={new Date('2027-01-15')} /></li>
+        <li><AvailabilityBadge availability="vypujceno" availableFrom={new Date('2026-12-03')} /></li>
+        <li><AvailabilityBadge availability="vypujceno" /></li>
+        <li><AvailabilityBadge availability="na-dotaz" /></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="d-galerie" aria-labelledby="h-galerie">
+    <div class="wrap">
+      <h2 id="h-galerie">ProductGallery</h2>
+      <p class="mt-2 text-inkoust-jemny">
+        Odkazy nesou <code>data-lightbox</code>; bez JS otevřou obrázek.
+      </p>
+      <div class="mt-8 grid gap-10 md:grid-cols-3">
+        <div>
+          <p class="mb-2 text-caption text-inkoust-jemny">4 fotky</p>
+          <ProductGallery images={imgsFour} name="Biolampa Bioptron" slug="dev-galerie-4" />
+        </div>
+        <div>
+          <p class="mb-2 text-caption text-inkoust-jemny">1 fotka</p>
+          <ProductGallery images={imgsOne} name="Biolampa Bioptron" slug="dev-galerie-1" />
+        </div>
+        <div>
+          <p class="mb-2 text-caption text-inkoust-jemny">bez fotek (placeholder)</p>
+          <ProductGallery images={[]} name="Univerzální zapper" slug="dev-galerie-0" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--led" id="d-parametry" aria-labelledby="h-parametry">
+    <div class="wrap">
+      <h2 id="h-parametry">SpecsTable</h2>
+      <div class="mt-8 grid gap-10 md:grid-cols-2">
+        <div class="card"><SpecsTable specs={specs} /></div>
+        <div>
+          <p class="text-caption text-inkoust-jemny">Prázdné pole: nevykreslí se nic (mezi čarami)</p>
+          <hr class="my-2 border-linka" />
+          <SpecsTable specs={[]} />
+          <hr class="my-2 border-linka" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="d-kroky" aria-labelledby="h-kroky">
+    <div class="wrap grid gap-12">
+      <div>
+        <h2 id="h-kroky">HowItWorks</h2>
+        <p class="mb-6 mt-2 text-caption text-inkoust-jemny">variant="full", headingLevel 3 (pod tímto h2)</p>
+        <HowItWorks variant="full" headingLevel={3} />
+      </div>
+      <div>
+        <p class="mb-4 text-caption text-inkoust-jemny">variant="compact", headingLevel 3</p>
+        <HowItWorks variant="compact" headingLevel={3} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--led" id="d-faq" aria-labelledby="h-faq">
+    <div class="wrap grid gap-10 lg:grid-cols-2">
+      <div>
+        <h2 id="h-faq" class="mb-6">FaqList</h2>
+        <FaqList items={faqItems} id="dev-faq" headingLevel={3} heading="Časté dotazy k přístroji" />
+      </div>
+      <div>
+        <p class="mb-2 text-caption text-inkoust-jemny">Bez nadpisu a id</p>
+        <FaqList items={faqItems.slice(0, 1)} />
+        <p class="mb-2 mt-8 text-caption text-inkoust-jemny">Prázdné: nic</p>
+        <FaqList items={[]} heading="Neměl by se zobrazit" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="d-kategorie" aria-labelledby="h-kategorie">
+    <div class="wrap">
+      <h2 id="h-kategorie">CategoryCard</h2>
+      <p class="mt-2 text-inkoust-jemny">Počty 0, 1, 2, 4, 5, 12; první dvě s cenou.</p>
+      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          counts.map((n, i) => (
+            <li class="grid">
+              <CategoryCard
+                category={categories[i % categories.length]}
+                count={n}
+                from={i < 2 ? 'od 130 Kč/den' : undefined}
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--led" id="d-ostatni" aria-labelledby="h-ostatni">
+    <div class="wrap grid gap-10">
+      <div>
+        <h2 id="h-ostatni">TrustBadges</h2>
+        <div class="mt-6"><TrustBadges /></div>
+      </div>
+      <div class="grid gap-6 md:grid-cols-2">
+        <div>
+          <p class="mb-2 text-caption text-inkoust-jemny">CallBox (SITE.telefon/email jsou null → odkazy na kontakt a objednávku)</p>
+          <CallBox />
+        </div>
+        <div>
+          <p class="mb-2 text-caption text-inkoust-jemny">CallBox s vlastním nadpisem</p>
+          <CallBox heading="Chcete si přístroj nejdřív probrat?" />
+        </div>
+      </div>
+      <div>
+        <p class="mb-2 text-caption text-inkoust-jemny">Disclaimer</p>
+        <Disclaimer />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="objednat" aria-labelledby="h-objednat">
+    <div class="wrap">
+      <h2 id="h-objednat">Cíl pro #objednat</h2>
+      <p class="mt-2 text-inkoust-jemny">
+        StickyOrderBar (jen pod 768 px) vede sem. Na stránce je vidět dole.
+      </p>
+    </div>
+  </section>
+
+  <StickyOrderBar product={one} />
+</BaseLayout>

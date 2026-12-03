@@ -1,0 +1,38 @@
+---
+/**
+ * Mobile-only (< md) bar fixed to the bottom: "od … Kč/den" + "Objednat".
+ * Links to `#objednat`: the page MUST have an element with id="objednat"
+ * (the inline order form). The bar adds its own bottom padding to <body>
+ * (via :has) so it never covers the footer. contracts §5.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { fromPrice } from '@/lib/price';
+import { nbsp } from '@/lib/typo';
+
+interface Props {
+  product: CollectionEntry<'products'>;
+}
+
+const { product } = Astro.props;
+---
+
+<div
+  class="sticky-order-bar fixed inset-x-0 bottom-0 z-40 border-t border-linka bg-bila shadow-float md:hidden"
+>
+  <div class="wrap flex items-center justify-between gap-4 py-2">
+    <p class="font-semibold text-inkoust">{nbsp(fromPrice(product))}</p>
+    <a href="#objednat" class="btn btn--primary shrink-0">Objednat</a>
+  </div>
+</div>
+
+<style is:global>
+  .sticky-order-bar {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* Room under the page for the fixed bar: 48 px button + padding + hairline. */
+  @media (width < 48rem) {
+    body:has(.sticky-order-bar) {
+      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+  }
+</style>

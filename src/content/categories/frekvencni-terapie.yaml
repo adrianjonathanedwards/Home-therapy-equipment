@@ -1,15 +1,43 @@
-# STUB (Data agent, Wave 1). The Copy agent rewrites intro, metaDescription and
-# faq in Wave 2. name, h1, icon and order are final unless the orchestrator
-# says otherwise. The filename is the slug and the URL: /frekvencni-terapie
+# Copy agent, Wave 2. name, h1, icon and order are the Data agent's (final).
+# Sources: client-source/produkty/položky.txt [P], VOP v1.0 [V], zapper.cz [Z] (see the product
+# files for the URLs). The filename is the slug and the URL: /frekvencni-terapie
 name: Frekvenční terapie
 h1: Pronájem přístrojů pro frekvenční terapii
 # metaTitle: optional override; default "{h1} v Brně" from src/lib/seo.ts
 metaDescription: >-
-  PLACEHOLDER (Copy, Wave 2): popis kategorie Frekvenční terapie pro vyhledávače.
-  Pronájem přístrojů s osobním vyzvednutím v Brně.
+  Pronájem frekvenčních generátorů v Brně: plazmový generátor bez PC nebo s PC,
+  Super Ravo Zapper a univerzální zapper. Cena za den nebo měsíc, osobní vyzvednutí.
+# [P] devices and rental units; [V] 4.2, 8.2, 6.4, 9.5; [Z] "není zdravotnický prostředek" /
+# "Nedeklarujeme …, že Super Ravo Zapper je zdravotnický prostředek"
 intro: |
-  PLACEHOLDER (Copy, Wave 2): úvodní text kategorie Frekvenční terapie, 150–300 slov
-  v markdownu. Popisuje přístroje a průběh pronájmu, bez zdravotních tvrzení.
+  Frekvenční generátory jsou přístroje, které vytvářejí elektrický signál nebo pole o nastavené frekvenci. Půjčujeme tři, od nejjednoduššího po nejvybavenější.
+
+  - [Univerzální zapper](/pronajem/univerzalni-zapper) je malý přístroj napájený 9 V, který pracuje s takzvanou univerzální frekvencí podle Dr. Huldy Clarkové.
+  - [Super Ravo Zapper](/pronajem/super-ravo-zapper) je multifunkční generátor s jemně nastavitelnou frekvencí od 1 Hz do 900 kHz, který se používá s elektrodami.
+  - [Plazmový generátor](/pronajem/plazmovy-generator) vysílá frekvenční pole přes skleněnou plazmovou výbojku, bez kontaktu s tělem. Půjčujeme ho bez PC, nebo s počítačem a ovládací aplikací.
+
+  Zappery půjčujeme na měsíc, plazmový generátor na jednotlivé dny. Výrobci Super Ravo Zapperu i plazmových generátorů RPZ uvádějí, že nejde o zdravotnické prostředky. Na stránkách přístrojů proto popisujeme jen to, jak fungují a co dostanete v balení. Žádné účinky neslibujeme a přístroje nenahrazují lékařskou péči.
+
+  Pronájem probíhá jednoduše. Vyberete přístroj a odešlete objednávku. Jakmile ji potvrdíme, domluvíme termín a přístroj si vyzvednete osobně v Brně. Při předání spolu sepíšeme předávací protokol a dostanete návod. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+
+  Pronájem dává smysl, když přístroj potřebujete jen na omezenou dobu nebo si ho chcete vyzkoušet doma, než se rozhodnete o koupi. Platíte jen za dobu, po kterou ho máte.
 icon: waves
 order: 10
-faq: []
+faq:
+  - q: Jaký je rozdíl mezi zapperem a plazmovým generátorem?
+    # [P]
+    a: >-
+      Zappery jsou malé generátory, jejichž signál se přivádí elektrodami. Plazmový generátor je
+      větší stolní přístroj, který vysílá frekvenční pole přes skleněnou plazmovou výbojku a těla
+      se nedotýká. Zappery půjčujeme na měsíc, plazmový generátor na dny.
+  - q: Jsou frekvenční generátory zdravotnické prostředky?
+    # [Z]; [V] 9.5, 10.4
+    a: >-
+      Výrobci Super Ravo Zapperu i plazmových generátorů RPZ uvádějí, že nejde o zdravotnické
+      prostředky. Pronájmem vám zajišťujeme přístroj pro domácí použití podle návodu, bez
+      zaručených účinků ([obchodní podmínky, bod 10.4](/obchodni-podminky#bod-10-4)).
+  - q: Který přístroj si mám vybrat?
+    # [P] client tagline "Pomůžeme s výběrem"; [V] 10.1
+    a: >-
+      Rádi vám popíšeme, jak se jednotlivé přístroje ovládají a co je v balení; [ozvěte se nám](/kontakt).
+      Zda je přístroj vhodný pro váš zdravotní stav, posuďte sami, případně s lékařem.

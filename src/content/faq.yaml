@@ -1,0 +1,201 @@
+# Global FAQ (contracts §3), Copy agent, Wave 2. Shown on /caste-dotazy (FAQPage JSON-LD) and
+# partly on product/category pages via getGlobalFaq(topic).
+# Shape: { id, topic: pronajem | kauce | vyzvednuti | zarizeni, q, a }. `a` is markdown-lite:
+# paragraphs (blank line) and [text](/path) links only.
+#
+# Every rental fact cites the VOP clause it comes from:
+#   client-source/produkty/VŠEOBECNÉ OBCHODNÍ PODMÍNKY V1.0.pdf, deep links /obchodni-podminky#bod-N-M.
+# What the VOP leaves to the contract (deposit amount, payment, refund deadline) says "we confirm
+# it with the order" and has a row in docs/todo-klient.md. Delivery is never mentioned (todo #6).
+
+# ---------------------------------------------------------------- pronájem
+- id: jak-probiha-pronajem
+  topic: pronajem
+  q: Jak pronájem probíhá?
+  # VOP 4.1 (order = binding interest), 4.2 (contract on confirmation or handover), 8.2 (protocol),
+  # 13 (return), 6.4 (deposit settlement)
+  a: |-
+    Vyberete přístroj a odešlete objednávku. Objednávkou vyjadřujete závazný zájem o zapůjčení;
+    smlouva vzniká, jakmile objednávku potvrdíme, nebo nejpozději při předání přístroje.
+
+    Přístroj si vyzvednete osobně v Brně. Při předání spolu sepíšeme předávací protokol
+    a dostanete návod. Po skončení pronájmu přístroj vrátíte, my ho zkontrolujeme a vyúčtujeme
+    kauci. Podrobnosti najdete v [obchodních podmínkách](/obchodni-podminky#clanek-4)
+    a na stránce [Jak to funguje](/jak-to-funguje).
+
+- id: na-jak-dlouho
+  topic: pronajem
+  q: Na jak dlouho si mohu přístroj půjčit a lze pronájem prodloužit?
+  # VOP 12.1 (period in the contract), 12.2, 12.3 (extension only if we confirm); no minimum in the VOP
+  # TODO(klient): minimální doba pronájmu u jednotlivých přístrojů, pokud nějaká platí (todo #10)
+  a: |-
+    Délku pronájmu si zvolíte v objednávce a uvedeme ji ve smlouvě. Obchodní podmínky minimální
+    dobu pronájmu neurčují; kdyby u některého přístroje platila, uvedeme ji u jeho ceny. Ceny
+    jsou za den, za měsíc, nebo u BabyPlus za celé těhotenství.
+
+    Pronájem můžete prodloužit, pokud vám potvrdíme dostupnost přístroje a podmínky. Ozvěte se
+    nám proto před koncem sjednané doby ([obchodní podmínky, bod 12.3](/obchodni-podminky#bod-12-3)).
+
+- id: zruseni-objednavky
+  topic: pronajem
+  q: Mohu objednávku zrušit?
+  # VOP 16.1–16.4. Cancelling before pickup is not covered by the VOP (todo #30).
+  a: |-
+    Ano. Pokud objednávku zrušíte a přístroj vrátíte tak, že ho dostaneme zpět nejpozději do
+    2 dnů od převzetí, vrátíme vám 50 % zaplacené ceny pronájmu. Když ho dostaneme později,
+    cenu pronájmu už nevracíme. Kauci vyúčtujeme v obou případech stejně jako při běžném
+    vrácení ([obchodní podmínky, bod 16.2](/obchodni-podminky#bod-16-2)).
+
+    Chcete-li objednávku zrušit ještě před vyzvednutím, dejte nám co nejdřív vědět.
+
+- id: pronajem-nebo-koupe
+  topic: pronajem
+  q: Vyplatí se pronájem, nebo koupě?
+  # Neutral comparison; no facts beyond our own price units.
+  a: |-
+    Pronájem dává smysl, když přístroj potřebujete jen na omezenou dobu, nebo si ho chcete
+    vyzkoušet doma, než se rozhodnete o koupi. Platíte jen za dobu, po kterou přístroj máte.
+
+    Pokud počítáte s dlouhodobým používáním, porovnejte cenu pronájmu za plánovanou dobu
+    s cenou nového přístroje. Při dlouhém používání může vyjít výhodněji koupě.
+
+# ---------------------------------------------------------------- kauce
+- id: kolik-zaplatim-celkem
+  topic: kauce
+  q: Kolik zaplatím celkem, včetně kauce?
+  # VOP 5.2 (not a VAT payer), 6.1 (deposit per device), 6.3 (refundable), 6.4 (rental price
+  # deducted first, then costs), 6.5 (customer pays any excess), 5.3 (payment method in the contract)
+  # TODO(klient): výše kauce u přístrojů a jak se v praxi platí (todo #9, #31)
+  a: |-
+    Zaplatíte cenu pronájmu za zvolenou dobu. Nejsme plátci DPH, takže se k cenám nic
+    nepřičítá.
+
+    K zapůjčení skládáte vratnou kauci, jejíž výše se liší podle přístroje. Po vrácení
+    a kontrole přístroje z kauce odečteme cenu pronájmu a případné náklady za poškození nebo
+    chybějící příslušenství. Zbytek vám vrátíme. Pokud by náklady kauci převýšily, rozdíl
+    doplácíte ([obchodní podmínky, bod 6.4](/obchodni-podminky#bod-6-4)).
+
+    Výši kauce a způsob platby vám napíšeme v potvrzení objednávky.
+
+- id: vraceni-kauce
+  topic: kauce
+  q: Kdy a jak mi vyúčtujete kauci?
+  # VOP 14.1, 15.1 (after return and inspection; the deadline is still a template placeholder,
+  # todo #26), 15.2 (refunded the same way it was paid)
+  # TODO(klient): lhůta pro vrácení kauce (VOP 15.1, todo #26)
+  a: |-
+    Kauci vyúčtujeme po vrácení přístroje, jakmile zkontrolujeme jeho stav a kompletnost.
+    Odečteme z ní cenu pronájmu a zbytek vám vrátíme stejným způsobem, jakým jste kauci
+    zaplatili, pokud se nedomluvíme jinak ([obchodní podmínky, článek 15](/obchodni-podminky#clanek-15)).
+    Lhůtu vám napíšeme v potvrzení objednávky.
+
+- id: poskozeni-pristroje
+  topic: kauce
+  q: Co když se přístroj poškodí nebo něco chybí?
+  # VOP 11.2, 11.3, 14.2, 14.3, 14.4
+  a: |-
+    Závadu nebo poškození nám nahlaste hned, jak si jich všimnete. Přístroj sami neotevírejte
+    ani neopravujte.
+
+    Za běžné opotřebení nic neplatíte. Ztrátu nebo nevrácení příslušenství a poškození
+    způsobené nesprávným použitím hradíte: náklady na opravu nebo náhradu odečteme z kauce
+    ([obchodní podmínky, článek 14](/obchodni-podminky#clanek-14)).
+
+# ---------------------------------------------------------------- vyzvednutí a vrácení
+- id: kde-vyzvednout
+  topic: vyzvednuti
+  q: Kde si přístroj vyzvednu?
+  # Site decision: pickup in Brno only (todo #6). VOP 8.1a (personal handover at the pickup point
+  # or an agreed time). Address and hours: todo #1, #2 (shown on /kontakt from site.ts).
+  a: |-
+    Osobně v Brně. Adresu výdejního místa najdete na stránce [Kontakt](/kontakt); termín
+    předání s vámi domluvíme, až objednávku potvrdíme.
+
+- id: co-pri-predani
+  topic: vyzvednuti
+  q: Co se děje při předání přístroje?
+  # VOP 8.2 (protocol), 8.3 (customer checks completeness, visible defects, basic function),
+  # 8.4, 9.1 (instructions at handover), 21.3 (manual)
+  a: |-
+    Spolu sepíšeme předávací protokol, ve kterém je uvedený přístroj, příslušenství a jeho stav.
+    Zkontrolujte prosím, že je vše kompletní a přístroj nemá viditelné vady, a pokud to jde,
+    ověřte si jeho základní funkci. Co při převzetí zjistíte, zapíšeme do protokolu.
+
+    Dostanete návod k použití a pokyny k obsluze ([obchodní podmínky, článek 8](/obchodni-podminky#clanek-8)).
+
+- id: vraceni-pristroje
+  topic: vyzvednuti
+  q: Jak přístroj vrátím?
+  # VOP 13.1 (on time, per our instructions), 13.2 (with all accessories and packaging),
+  # 13.3 (protocol), 14.1 (inspection)
+  a: |-
+    Přístroj vrátíte osobně v Brně, v dohodnutém termínu a podle našich pokynů. Vraťte ho se
+    vším příslušenstvím a obaly, se kterými jste ho převzali. O vrácení sepíšeme protokol,
+    přístroj zkontrolujeme a vyúčtujeme kauci
+    ([obchodní podmínky, článek 13](/obchodni-podminky#clanek-13)).
+
+# ---------------------------------------------------------------- zařízení
+- id: predpis
+  topic: zarizeni
+  q: Potřebuji k pronájmu lékařský předpis?
+  # položky.txt tagline "bez papírování a bez předpisu"; VOP 9.5, 10.1
+  a: |-
+    Ne, předpis ani doporučení lékaře nepotřebujete. Používání přístroje je ale na vašem
+    rozhodnutí a přístroj nenahrazuje lékařskou péči. Pokud si nejste jistí, zda je pro vás
+    vhodný, poraďte se předem s lékařem ([obchodní podmínky, bod 9.5](/obchodni-podminky#bod-9-5)).
+
+- id: kontraindikace
+  topic: zarizeni
+  q: Kdy přístroj nepoužívat (kontraindikace)?
+  # VOP 9.2 (not when damaged / accessories missing / against the manual), 9.4, 10.2
+  # TODO(klient): kontraindikace výrobců z návodů (todo #33)
+  a: |-
+    Kontraindikace a varování stanovuje výrobce každého přístroje. Najdete je v návodu, který
+    dostanete s přístrojem, a co o nich víme, uvádíme na stránce přístroje v části Bezpečnost.
+    Přečtěte si je předem, a pokud si nejste jistí, poraďte se s lékařem.
+
+    Přístroj také nepoužívejte, pokud je poškozený, nefunguje nebo chybí příslušenství potřebné
+    k bezpečnému použití ([obchodní podmínky, bod 9.2](/obchodni-podminky#bod-9-2)).
+
+- id: zarucene-ucinky
+  topic: zarizeni
+  q: Zaručujete nějaké účinky přístrojů?
+  # VOP 10.4
+  a: |-
+    Ne. Pronájmem vám zajišťujeme přístroj pro domácí použití podle návodu. Za zdravotní
+    výsledky neodpovídáme a přístroje nemají žádné zaručené účinky
+    ([obchodní podmínky, bod 10.4](/obchodni-podminky#bod-10-4)). Na stránkách přístrojů
+    popisujeme, jak fungují a k čemu je určuje výrobce.
+
+- id: zapper-nebo-plazmovy-generator
+  topic: zarizeni
+  q: Jaký je rozdíl mezi zapperem a plazmovým generátorem?
+  # položky.txt descriptions; zapper.cz (makers state they are not medical devices)
+  a: |-
+    Zappery jsou malé frekvenční generátory, jejichž signál se přivádí elektrodami.
+    [Univerzální zapper](/pronajem/univerzalni-zapper) pracuje s jednou, takzvanou univerzální
+    frekvencí, na [Super Ravo Zapperu](/pronajem/super-ravo-zapper) si frekvenci nastavíte sami.
+
+    [Plazmový generátor](/pronajem/plazmovy-generator) je větší stolní přístroj, který vysílá
+    frekvenční pole přes skleněnou plazmovou výbojku a těla se nedotýká. Zappery půjčujeme na
+    měsíc, plazmový generátor na dny. Výrobci Super Ravo Zapperu i plazmových generátorů RPZ
+    uvádějí, že nejde o zdravotnické prostředky.
+
+- id: bioptron-filtry
+  topic: zarizeni
+  q: K čemu jsou u biolampy Bioptron barevné filtry?
+  # položky.txt "souprava barevných filtrů vč. návodu"; Zepter (filters correspond to different
+  # wavelengths of visible light) – see src/content/products/bioptron.md
+  a: |-
+    Barevné filtry se nasazují na biolampu a propouštějí jen určitou barvu světla. Výrobce
+    uvádí, že jednotlivé filtry odpovídají různým vlnovým délkám viditelného světla. Soupravu
+    filtrů s návodem dostanete ve variantě [Bioptron s filtrací](/pronajem/bioptron).
+
+- id: babyplus-od-kdy
+  topic: zarizeni
+  q: Od kterého týdne těhotenství lze používat BabyPlus?
+  # https://www.babyplus.com/pages/faq
+  a: |-
+    Výrobce uvádí, že s lekcemi můžete začít kdykoli po 18. týdnu těhotenství, a doporučuje
+    jednu hodinu denně. [BabyPlus](/pronajem/babyplus) půjčujeme za jednu cenu na celé
+    těhotenství, ať začnete v kterémkoli týdnu.

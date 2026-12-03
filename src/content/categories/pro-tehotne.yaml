@@ -1,15 +1,38 @@
-# STUB (Data agent, Wave 1). The Copy agent rewrites intro, metaDescription and
-# faq in Wave 2. name, h1, icon and order are final unless the orchestrator
-# says otherwise. The filename is the slug and the URL: /pro-tehotne
+# Copy agent, Wave 2. name, h1, icon and order are the Data agent's (final).
+# Sources: client-source/produkty/položky.txt [P], VOP v1.0 [V],
+# https://www.babyplus.com/pages/faq [B] (details in src/content/products/babyplus.md).
+# The filename is the slug and the URL: /pro-tehotne
 name: Pro těhotné
 h1: Pronájem přístrojů pro těhotné
 # metaTitle: optional override; default "{h1} v Brně" from src/lib/seo.ts
 metaDescription: >-
-  PLACEHOLDER (Copy, Wave 2): popis kategorie Pro těhotné pro vyhledávače.
-  Pronájem přístrojů s osobním vyzvednutím v Brně.
+  Pronájem přístroje BabyPlus v Brně: prenatální přehrávač zvukových lekcí za jednu cenu
+  na celé těhotenství, výrobce jej uvádí od 18. týdne. Osobní vyzvednutí.
+# [P] device and flat price; [B] description, week 18, 1 h a day, disclaimer; [V] 4.2, 8.2, 6.4
 intro: |
-  PLACEHOLDER (Copy, Wave 2): úvodní text kategorie Pro těhotné, 150–300 slov
-  v markdownu. Popisuje přístroje a průběh pronájmu, bez zdravotních tvrzení.
+  Pro nastávající maminky půjčujeme [BabyPlus](/pronajem/babyplus), prenatální vzdělávací systém. Tvoří ho malý přehrávač v měkkém pouzdře s pásem, který si připevníte na bříško. Přehrávač přehrává zvukové lekce, které podle výrobce připomínají tlukot srdce matky a postupně se zrychlují a jsou složitější.
+
+  Výrobce uvádí, že s lekcemi můžete začít kdykoli po 18. týdnu těhotenství, a doporučuje jednu hodinu denně. Podle týdne, ve kterém začnete, se řídí, kolik dní přehráváte každou lekci. Zároveň výslovně uvádí, že BabyPlus je výhradně vzdělávací produkt, ne zdravotnický ani terapeutický přístroj. Žádné výsledky proto neslibujeme. Máte-li v těhotenství jakékoli obavy, poraďte se se svým lékařem.
+
+  BabyPlus půjčujeme za jednu cenu na celé těhotenství, ať začnete v kterémkoli týdnu. Přístroj budete používat jen několik měsíců, a pronájem je proto alternativou ke koupi nového.
+
+  Pronájem probíhá jednoduše. Odešlete objednávku, a jakmile ji potvrdíme, domluvíme termín vyzvednutí v Brně. Při předání spolu sepíšeme předávací protokol a dostanete návod. Kdy přístroj vrátit, vám napíšeme v potvrzení objednávky. Po vrácení jej zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
 icon: baby
 order: 40
-faq: []
+faq:
+  - q: Od kterého týdne těhotenství lze BabyPlus používat?
+    # [B]
+    a: >-
+      Výrobce uvádí, že s lekcemi můžete začít kdykoli po 18. týdnu těhotenství. Čím později
+      začnete, tím méně dní přehráváte každou lekci; podrobnosti najdete na
+      [stránce přístroje](/pronajem/babyplus).
+  - q: Proč si BabyPlus půjčit, a ne koupit?
+    # [P] flat price for the whole pregnancy
+    a: >-
+      Přístroj používáte jen v době těhotenství, tedy několik měsíců. Za pronájem platíte jednu
+      cenu na celé těhotenství. Kdy přístroj vrátit, vám napíšeme v potvrzení objednávky.
+  - q: Je BabyPlus zdravotnický prostředek?
+    # [B] disclaimer
+    a: >-
+      Ne. Výrobce uvádí, že jde výhradně o vzdělávací produkt, ne o zdravotnický ani
+      terapeutický přístroj, a že nedeklaruje žádné zdravotní přínosy.

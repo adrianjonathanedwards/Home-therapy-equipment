@@ -1,0 +1,17 @@
+---
+/**
+ * Short neutral notice for product pages, checked against the VOP text:
+ * 9.5 "přístroj je určen pro domácí použití dle návodu a nenahrazuje
+ * zdravotnickou péči"; 10.4 no guaranteed effects. No health claims.
+ */
+import Icon from '@/components/Icon.astro';
+---
+
+<aside class="flex gap-3 rounded-lg border border-linka bg-bila p-4 md:p-5" aria-label="Upozornění">
+  <Icon name="info" class="mt-1 shrink-0 text-mor" />
+  <p>
+    Přístroj je určen pro domácí použití a&nbsp;nenahrazuje zdravotnickou péči. Používejte jej vždy podle návodu a&nbsp;pokynů výrobce.
+    Pokud si nejste jistí, zda je pro vás vhodný, poraďte se předem s&nbsp;lékařem.
+    <a href="/obchodni-podminky#bod-9-5">Více v&nbsp;podmínkách</a>.
+  </p>
+</aside>

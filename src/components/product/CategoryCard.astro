@@ -1,0 +1,48 @@
+---
+/**
+ * Category tile: icon, name, device count (correct Czech plural), optional
+ * "od …" price. Whole card is one link (the name). contracts §5.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Icon from '@/components/Icon.astro';
+import type { LucideName } from '@/components/IconLucide.astro';
+import { categoryUrl } from '@/lib/content';
+import { nbsp } from '@/lib/typo';
+
+interface Props {
+  category: CollectionEntry<'categories'>;
+  count: number;
+  /** Ready-made price text, e.g. fromPrice() of the cheapest device. */
+  from?: string;
+  headingLevel?: 2 | 3;
+}
+
+const { category, count, from, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+
+/** 1 přístroj, 2–4 přístroje, 0 and 5+ přístrojů. */
+const countText = `${count} ${count === 1 ? 'přístroj' : count >= 2 && count <= 4 ? 'přístroje' : 'přístrojů'}`;
+---
+
+<article
+  class="card relative gap-4 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-mor"
+>
+  <span
+    class="grid size-14 place-items-center rounded-pill bg-azur text-inkoust"
+    aria-hidden="true"
+  >
+    <Icon name={category.data.icon as LucideName} size={28} />
+  </span>
+  <Heading class="font-display text-title-s font-semibold">
+    <a
+      href={categoryUrl(category)}
+      class="text-inkoust no-underline after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"
+    >
+      {nbsp(category.data.name)}
+    </a>
+  </Heading>
+  <p class="mt-auto text-inkoust-jemny">
+    {countText}
+    {from && <span> · {nbsp(from)}</span>}
+  </p>
+</article>

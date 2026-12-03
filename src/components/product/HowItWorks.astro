@@ -1,0 +1,76 @@
+---
+/**
+ * Four steps: Vyberte přístroj → Odešlete objednávku → Vyzvedněte v Brně →
+ * Vraťte přístroj (kauce se vyúčtuje, VOP 6.3/6.4). One neutral sentence each; no times, payment methods or
+ * delivery are promised. contracts §5.
+ */
+import Icon from '@/components/Icon.astro';
+import type { LucideName } from '@/components/IconLucide.astro';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  headingLevel?: 2 | 3;
+  /** Block heading; pass an empty string to omit. */
+  heading?: string;
+}
+
+const { variant = 'full', headingLevel = 2, heading = 'Jak pronájem probíhá' } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const StepHeading = `h${headingLevel + 1}` as 'h3' | 'h4';
+
+const steps: { icon: LucideName; title: string; text: string }[] = [
+  {
+    icon: 'search',
+    title: 'Vyberte přístroj',
+    text: 'Prohlédněte si nabídku a vyberte přístroj, který potřebujete.',
+  },
+  {
+    icon: 'send',
+    title: 'Odešlete objednávku',
+    text: 'Vyplňte krátký formulář s přístrojem a požadovaným dnem vyzvednutí.',
+  },
+  {
+    icon: 'map-pin',
+    title: 'Vyzvedněte v&nbsp;Brně',
+    text: 'Přístroj si převezmete osobně v&nbsp;Brně.',
+  },
+  {
+    icon: 'rotate-ccw',
+    title: 'Vraťte přístroj',
+    text: 'Po kontrole přístroje vám kauci vyúčtujeme – odečteme z&nbsp;ní cenu pronájmu.',
+  },
+];
+const full = variant === 'full';
+---
+
+<div>
+  {heading && <Heading>{heading}</Heading>}
+  <ol
+    class:list={[
+      'grid gap-4',
+      heading && 'mt-6',
+      full ? 'sm:grid-cols-2 lg:grid-cols-4 lg:gap-6' : 'sm:grid-cols-2 lg:grid-cols-4',
+    ]}
+  >
+    {
+      steps.map((s, i) => (
+        <li class:list={['flex gap-4', full ? 'card' : 'items-center']}>
+          <span
+            class="grid size-12 shrink-0 place-items-center rounded-pill bg-azur text-inkoust"
+            aria-hidden="true"
+          >
+            <Icon name={s.icon} />
+          </span>
+          <div>
+            <p class="text-caption font-semibold text-inkoust-jemny">Krok {i + 1}</p>
+            <StepHeading
+              class="font-body text-lead font-semibold"
+              set:html={s.title}
+            />
+            {full && <p class="mt-1" set:html={s.text} />}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>

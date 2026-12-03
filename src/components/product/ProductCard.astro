@@ -1,0 +1,57 @@
+---
+/**
+ * Catalogue card: photo tile (placeholder icon when the device has none),
+ * name as THE link (stretched over the whole card), summary, "od … Kč",
+ * availability. contracts §5.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from '@/components/Icon.astro';
+import AvailabilityBadge from './AvailabilityBadge.astro';
+import { productUrl } from '@/lib/content';
+import { fromPrice } from '@/lib/price';
+import { nbsp } from '@/lib/typo';
+
+interface Props {
+  product: CollectionEntry<'products'>;
+  headingLevel?: 2 | 3;
+}
+
+const { product, headingLevel = 3 } = Astro.props;
+const { name, summary, images, availability, availableFrom } = product.data;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const primary = images[0];
+---
+
+<article
+  class="card relative gap-4 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-mor"
+>
+  <div class="tile">
+    {
+      primary ? (
+        <Image
+          src={primary.src}
+          alt={primary.alt}
+          widths={[320, 480, 640]}
+          sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw"
+          loading="lazy"
+        />
+      ) : (
+        <Icon name="package" size={56} class="text-mor" />
+      )
+    }
+  </div>
+  <Heading class="font-display text-title-s font-semibold">
+    <a
+      href={productUrl(product)}
+      class="text-inkoust no-underline after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"
+    >
+      {nbsp(name)}
+    </a>
+  </Heading>
+  <p class="text-inkoust-jemny">{nbsp(summary)}</p>
+  <div class="mt-auto flex flex-col items-start gap-3">
+    <p class="font-semibold text-inkoust">{nbsp(fromPrice(product))}</p>
+    <AvailabilityBadge availability={availability} availableFrom={availableFrom} />
+  </div>
+</article>

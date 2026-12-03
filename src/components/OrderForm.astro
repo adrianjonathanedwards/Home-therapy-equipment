@@ -1,0 +1,285 @@
+---
+/**
+ * The order form (contracts §5). A native <form method="POST"> to Web3Forms
+ * (ORDER_ENDPOINT), fully usable with JavaScript off: Web3Forms e-mails the
+ * order and performs the redirect to /objednavka/dekujeme itself.
+ *
+ * No JS lives here. The only script (`?pristroj=` preselect) is on /objednavka
+ * and finds the options by the `data-slug` / `data-varianta` attributes below.
+ *
+ * Validation is the browser's own (`required`, type=email/tel/date), so there
+ * is no script-built error summary. Each required field says "povinné" in words
+ * and a short note above the fields explains that the browser flags what is
+ * missing. Server-side errors are shown by Web3Forms itself.
+ *
+ * What the "Co bude následovat" note may say comes only from the VOP v1.0:
+ *   4.1  an order is a binding expression of interest in renting
+ *   4.2  the contract arises when the provider confirms the order
+ *   2.2  device, period, price, deposit are stated in the contract/confirmation
+ *   6.3  the deposit is refundable
+ *   8.1a handover in person (výdejní místo / agreed date); 8.2 handover protocol
+ *   19.1 communication by e-mail, phone or in writing
+ * TODO(klient): response time, payment method (VOP 5.3 defers to the contract)
+ * and the deposit refund deadline (VOP 15.1 still has the placeholder "[např. 14] dnů")
+ * are not stated anywhere on the form until the client supplies them.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { ORDER_ENDPOINT, SITE, SOUHLAS, WEB3FORMS_ACCESS_KEY } from '@/data/site';
+import { getCategories } from '@/lib/content';
+import { formatVariantPrice } from '@/lib/price';
+import Icon from '@/components/Icon.astro';
+
+interface Props {
+  products: CollectionEntry<'products'>[];
+  preselect?: { slug: string; variantId?: string };
+  id?: string;
+  heading?: string;
+}
+
+const { products, preselect, id = 'objednat', heading } = Astro.props;
+
+const plain = (s: string) => s.replace(/[  ]/g, ' ');
+
+interface Opt {
+  value: string;
+  slug: string;
+  variantId: string;
+  selected: boolean;
+}
+
+/** One option per product variant: "Name – Variant (130 Kč/den)". */
+function optionsOf(p: CollectionEntry<'products'>): Opt[] {
+  const { variants, name } = p.data;
+  const many = variants.length > 1;
+  const wanted = preselect?.slug === p.id;
+  const hasWantedVariant = wanted && variants.some((v) => v.id === preselect?.variantId);
+  return variants.map((v, i) => {
+    const price = v.price === null ? 'cena na dotaz' : formatVariantPrice(v);
+    const label = many ? `${name} – ${v.name} (${price})` : `${name} (${price})`;
+    return {
+      value: plain(label),
+      slug: p.id,
+      variantId: v.id,
+      selected: wanted && (hasWantedVariant ? v.id === preselect?.variantId : i === 0),
+    };
+  });
+}
+
+const categories = await getCategories();
+const groups: { label: string | null; options: Opt[] }[] = [];
+const placed = new Set<string>();
+for (const c of categories) {
+  const inCat = products.filter((p) => p.data.category.id === c.id);
+  inCat.forEach((p) => placed.add(p.id));
+  if (inCat.length) groups.push({ label: c.data.name, options: inCat.flatMap(optionsOf) });
+}
+const rest = products.filter((p) => !placed.has(p.id));
+if (rest.length) groups.push({ label: null, options: rest.flatMap(optionsOf) });
+
+const all = groups.flatMap((g) => g.options);
+const chosen = all.find((o) => o.selected);
+const hasProducts = all.length > 0;
+
+const subject = chosen ? `Objednávka pronájmu – ${chosen.value}` : 'Objednávka pronájmu';
+/* Absolute: Web3Forms redirects the browser here itself after a successful POST. */
+const redirect = `${SITE.url}/objednavka/dekujeme`;
+const odkud = Astro.url.pathname;
+const unconfigured = !WEB3FORMS_ACCESS_KEY;
+const showDevNotice = unconfigured && import.meta.env.DEV;
+
+const f = (name: string) => `${id}-${name}`;
+const povinne = 'font-normal text-inkoust-jemny';
+---
+
+<div id={id} class="scroll-mt-24">
+  <form
+    class="card grid gap-6"
+    method="POST"
+    action={ORDER_ENDPOINT}
+    data-order-form
+    data-unconfigured={unconfigured ? '' : undefined}
+    aria-labelledby={heading ? f('nadpis') : undefined}
+    aria-label={heading ? undefined : 'Objednávka pronájmu'}
+  >
+    {heading && <h2 id={f('nadpis')} class="text-title-m">{heading}</h2>}
+
+    {
+      showDevNotice && (
+        <p role="status" class="rounded-md border border-chyba p-4 text-chyba">
+          <Icon name="triangle-alert" size={20} class="mr-2 inline align-text-bottom" />
+          Schránka pro objednávky zatím není nastavena.
+        </p>
+      )
+    }
+
+    {WEB3FORMS_ACCESS_KEY && <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />}
+    <input type="hidden" name="subject" value={subject} id={f('subject')} />
+    <input type="hidden" name="from_name" value={SITE.name} />
+    <input type="hidden" name="redirect" value={redirect} />
+    <input type="hidden" name="odkud" value={odkud} />
+
+    {/* Honeypot (Web3Forms convention): unchecked by people, dropped when checked. */}
+    <div class="hp" aria-hidden="true">
+      <label for={f('botcheck')}>Nevyplňujte toto pole</label>
+      <input type="checkbox" id={f('botcheck')} name="botcheck" value="1" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <p class="text-caption text-inkoust-jemny">
+      Pole označená „povinné“ je třeba vyplnit. Pokud něco chybí nebo je ve špatném tvaru, prohlížeč vás na
+      to upozorní u&nbsp;příslušného pole.
+    </p>
+
+    <div class="grid gap-2">
+      <label for={f('pristroj')} class="font-semibold">
+        Přístroj <span class={povinne}>(povinné)</span>
+      </label>
+      {
+        hasProducts ? (
+          <select id={f('pristroj')} name="pristroj" required data-order-select>
+            {!chosen && <option value="">Vyberte přístroj</option>}
+            {groups.map((g) => {
+              const opts = g.options.map((o) => (
+                <option value={o.value} selected={o.selected} data-slug={o.slug} data-varianta={o.variantId}>
+                  {o.value}
+                </option>
+              ));
+              return g.label ? <optgroup label={g.label}>{opts}</optgroup> : opts;
+            })}
+          </select>
+        ) : (
+          <>
+            <input
+              id={f('pristroj')}
+              name="pristroj"
+              type="text"
+              required
+              aria-describedby={f('pristroj-napoveda')}
+            />
+            <p id={f('pristroj-napoveda')} class="text-caption text-inkoust-jemny">
+              Napište název přístroje, o který máte zájem.
+            </p>
+          </>
+        )
+      }
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div class="grid content-start gap-2">
+        <label for={f('vyzvednuti')} class="font-semibold">
+          Kdy si přístroj vyzvednete <span class={povinne}>(povinné)</span>
+        </label>
+        <input
+          id={f('vyzvednuti')}
+          name="vyzvednuti"
+          type="date"
+          required
+          autocomplete="off"
+          aria-describedby={f('vyzvednuti-napoveda')}
+        />
+        <p id={f('vyzvednuti-napoveda')} class="text-caption text-inkoust-jemny">
+          Přibližné datum stačí, upřesníme ho při potvrzení.
+        </p>
+      </div>
+      <div class="grid content-start gap-2">
+        <label for={f('delka')} class="font-semibold">
+          Na jak dlouho <span class={povinne}>(povinné)</span>
+        </label>
+        <input
+          id={f('delka')}
+          name="delka"
+          type="text"
+          required
+          autocomplete="off"
+          placeholder="např. 14 dní"
+        />
+      </div>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div class="grid content-start gap-2">
+        <label for={f('jmeno')} class="font-semibold">
+          Jméno a&nbsp;příjmení <span class={povinne}>(povinné)</span>
+        </label>
+        <input id={f('jmeno')} name="jmeno" type="text" required autocomplete="name" />
+      </div>
+      <div class="grid content-start gap-2">
+        <label for={f('telefon')} class="font-semibold">
+          Telefon <span class={povinne}>(povinné)</span>
+        </label>
+        <input
+          id={f('telefon')}
+          name="telefon"
+          type="tel"
+          required
+          autocomplete="tel"
+          inputmode="tel"
+          placeholder="+420 …"
+        />
+      </div>
+    </div>
+
+    <div class="grid gap-2">
+      <label for={f('email')} class="font-semibold">
+        E-mail <span class={povinne}>(povinné)</span>
+      </label>
+      <input
+        id={f('email')}
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+        inputmode="email"
+        placeholder="jmeno@domena.cz"
+      />
+    </div>
+
+    <div class="grid gap-2">
+      <label for={f('zprava')} class="font-semibold">
+        Zpráva <span class={povinne}>(nepovinné)</span>
+      </label>
+      <textarea id={f('zprava')} name="zprava" rows="4"></textarea>
+    </div>
+
+    <label class="flex min-h-12 items-start gap-3" for={f('souhlas')}>
+      <input type="checkbox" id={f('souhlas')} name="souhlas_vop" value="ano" required />
+      <span>
+        {SOUHLAS.vop.pred}<a href={SOUHLAS.vop.href}>{SOUHLAS.vop.odkaz}</a>{SOUHLAS.vop.za}
+        <span class={povinne}> (povinné)</span>
+      </span>
+    </label>
+
+    <div class="grid gap-4 border-t border-linka pt-6 md:grid-cols-[auto_1fr] md:items-start md:gap-8">
+      <button type="submit" class="btn btn--primary btn--lg">Odeslat objednávku</button>
+      <div class="grid gap-2 text-caption text-inkoust-jemny">
+        <p class="font-semibold text-inkoust">Co bude následovat</p>
+        <ul class="grid list-disc gap-1 pl-5">
+          <li>
+            Odesláním vyjadřujete závazný zájem o&nbsp;zapůjčení. Smlouva vzniká až tím, že vaši objednávku
+            potvrdíme.
+          </li>
+          <li>
+            Ozveme se vám e-mailem nebo telefonicky. Při potvrzení uvedeme přístroj, dobu zapůjčení, cenu
+            a&nbsp;kauci.
+          </li>
+          <li>Přístroj předáme osobně v&nbsp;Brně a&nbsp;o&nbsp;předání sepíšeme protokol.</li>
+        </ul>
+        <p>
+          {SOUHLAS.osobniUdaje.pred}<a href={SOUHLAS.osobniUdaje.href}>{SOUHLAS.osobniUdaje.odkaz}</a>{
+            SOUHLAS.osobniUdaje.za
+          }
+        </p>
+      </div>
+    </div>
+  </form>
+</div>
+
+<style>
+  /* Honeypot: out of sight, out of the tab order, out of the accessibility tree. */
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

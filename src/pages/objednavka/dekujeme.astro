@@ -1,0 +1,66 @@
+---
+/**
+ * /objednavka/dekujeme: where Web3Forms redirects after a successful order
+ * (absolute `redirect` field in OrderForm.astro). noindex; excluded from the
+ * sitemap. No script.
+ *
+ * Facts follow the VOP v1.0: 4.2 (the contract arises when we confirm the
+ * order), 2.2 (price, period, deposit are in the confirmation), 8.1a + 8.2
+ * (personal handover in Brno, handover protocol), 19.1 (e-mail / phone).
+ * TODO(klient): no response time is promised until the client states one.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE } from '@/data/site';
+import { nbsp } from '@/lib/typo';
+
+const steps = [
+  'Vaši objednávku projdeme a ozveme se vám e-mailem nebo telefonicky.',
+  'V potvrzení uvedeme přístroj, dobu zapůjčení, cenu a kauci. Smlouva vzniká až potvrzením objednávky.',
+  'Přístroj vám osobně předáme v Brně a sepíšeme předávací protokol.',
+];
+---
+
+<BaseLayout
+  title="Děkujeme za objednávku"
+  description="Vaši objednávku jsme přijali. Ozveme se vám s potvrzením."
+  noindex
+>
+  <section class="section" aria-labelledby="dekujeme-nadpis">
+    <div class="wrap grid max-w-prose gap-6">
+      <span class="grid size-16 place-items-center rounded-pill bg-azur text-inkoust" aria-hidden="true">
+        <Icon name="circle-check" size={36} />
+      </span>
+      <h1 id="dekujeme-nadpis" class="text-display font-display font-semibold">
+        Děkujeme, objednávku jsme přijali
+      </h1>
+      <p class="text-lead">Vaše objednávka nám dorazila. Brzy se vám ozveme s&nbsp;potvrzením.</p>
+
+      <div>
+        <h2 class="text-title-s">Co bude dál</h2>
+        <ol class="mt-3 grid list-decimal gap-2 pl-6">
+          {steps.map((s) => <li>{nbsp(s)}</li>)}
+        </ol>
+      </div>
+
+      <p class="text-inkoust-jemny">
+        {
+          SITE.telefon && SITE.telHref ? (
+            <>
+              Spěchá to? Zavolejte nám na <a href={`tel:${SITE.telHref}`}>{SITE.telefon}</a>.
+            </>
+          ) : (
+            <>
+              Chcete něco doplnit? Napište nám přes <a href="/kontakt">kontakt</a>.
+            </>
+          )
+        }
+      </p>
+
+      <div class="flex flex-wrap gap-4">
+        <a href="/pronajem" class="btn btn--primary">Zpět na přístroje</a>
+        <a href="/" class="btn btn--secondary">Na úvodní stránku</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

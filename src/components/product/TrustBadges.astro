@@ -1,0 +1,37 @@
+---
+/** Four trust lines with icons. contracts §5. */
+import Icon from '@/components/Icon.astro';
+import type { LucideName } from '@/components/IconLucide.astro';
+
+/*
+ * Every line must be backed by the VOP (or a confirmed client fact):
+ *  - personal handover in Brno: VOP 8.1a + the site's pickup-only decision
+ *  - refundable deposit: VOP 6.3
+ *  - checked before handover: VOP 3.3 ("kontrola při předání/vrácení")
+ *  - manual included: VOP 21.3 ("obdržel návod")
+ * "Vyčištěno" and "v češtině" are NOT claimed until the client confirms them
+ * (docs/todo-klient.md #36, #37).
+ */
+const items: { icon: LucideName; text: string }[] = [
+  { icon: 'hand-heart', text: 'Osobní předání v&nbsp;Brně' },
+  { icon: 'hand-coins', text: 'Vratná kauce' },
+  { icon: 'badge-check', text: 'Zkontrolováno před předáním' },
+  { icon: 'book-open', text: 'Návod k&nbsp;použití' },
+];
+---
+
+<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {
+    items.map((i) => (
+      <li class="flex items-center gap-3">
+        <span
+          class="grid size-12 shrink-0 place-items-center rounded-pill bg-azur text-inkoust"
+          aria-hidden="true"
+        >
+          <Icon name={i.icon} />
+        </span>
+        <span class="font-semibold" set:html={i.text} />
+      </li>
+    ))
+  }
+</ul>

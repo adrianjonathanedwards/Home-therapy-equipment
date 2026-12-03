@@ -1,0 +1,213 @@
+---
+/**
+ * Site footer on the dark `.section--inkoust` band. Everything that is not yet
+ * known (address, hours, phone, e-mail, map link) falls back or is hidden;
+ * nothing is invented. "Nastavení cookies" appears only when GTM_ID is set.
+ */
+import { COMPANY, FOOTER_NAV, GTM_ID, PICKUP, SITE, VOP } from '@/data/site';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="section section--inkoust footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="footer-logo" aria-label="Home therapy equipment, domů">
+          <Logo tone="dark" class="text-caption" />
+        </a>
+        <p class="footer-tagline">{SITE.tagline}</p>
+      </div>
+
+      {
+        FOOTER_NAV.map((group) => (
+          <nav aria-label={group.heading} class="footer-col">
+            <h2 class="footer-h">{group.heading}</h2>
+            <ul>
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="footer-info">
+      <div class="footer-block">
+        <h2 class="footer-h">Provozovatel</h2>
+        <p>
+          {COMPANY.name}<br />
+          IČO&nbsp;{COMPANY.ico}<br />
+          Sídlo: {COMPANY.sidlo.text}
+        </p>
+        <p class="footer-note">{COMPANY.dphNote}</p>
+      </div>
+
+      <div class="footer-block">
+        <h2 class="footer-h">Vyzvednutí</h2>
+        <p>
+          <Icon name="map-pin" size={18} class="footer-ico" />
+          {PICKUP.address ?? PICKUP.addressFallback}
+        </p>
+        <p>
+          <Icon name="clock" size={18} class="footer-ico" />
+          {PICKUP.hours ?? PICKUP.hoursFallback}
+        </p>
+        {
+          PICKUP.mapUrl && (
+            <p>
+              <a href={PICKUP.mapUrl} rel="noopener" class="link">
+                Zobrazit na mapě
+              </a>
+            </p>
+          )
+        }
+      </div>
+
+      {
+        (SITE.telefon || SITE.email) && (
+          <div class="footer-block">
+            <h2 class="footer-h">Kontakt</h2>
+            {SITE.telefon && (
+              <p>
+                <Icon name="phone" size={18} class="footer-ico" />
+                <a href={SITE.telHref ? `tel:${SITE.telHref}` : '/kontakt'}>{SITE.telefon}</a>
+              </p>
+            )}
+            {SITE.email && (
+              <p>
+                <Icon name="mail" size={18} class="footer-ico" />
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              </p>
+            )}
+          </div>
+        )
+      }
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-note">
+        Pronajímané přístroje nenahrazují lékařskou péči ani odborné vyšetření.
+      </p>
+      <p class="footer-note">
+        Obchodní podmínky, verze&nbsp;{VOP.verze}, platné od&nbsp;{VOP.platnostOdText}
+        &nbsp;·&nbsp;
+        <a href={VOP.pdf} class="link" download>Stáhnout PDF</a>
+      </p>
+      <p class="footer-note footer-legal">
+        <span>© {year} {COMPANY.name}</span>
+        {
+          GTM_ID && (
+            <button type="button" class="footer-cookies" data-cookie-nastaveni>
+              Nastavení cookies
+            </button>
+          )
+        }
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-top {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (width >= 48rem) {
+    .footer-top {
+      grid-template-columns: 1.4fr repeat(3, 1fr);
+    }
+  }
+  .footer-logo {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    text-decoration: none;
+  }
+  .footer-tagline {
+    max-width: 24rem;
+    margin-top: 1rem;
+    color: var(--color-led);
+  }
+
+  .footer-h {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-body);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-led);
+  }
+  .footer-col ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    text-underline-offset: 0.2em;
+  }
+
+  .footer-info {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--color-inkoust-jemny);
+  }
+  @media (width >= 48rem) {
+    .footer-info {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .footer-block p {
+    margin: 0 0 0.5rem;
+  }
+  .footer-block :global(.footer-ico) {
+    display: inline-block;
+    vertical-align: -0.2em;
+    margin-inline-end: 0.5rem;
+  }
+
+  .footer-bottom {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-inkoust-jemny);
+  }
+  .footer-note {
+    margin: 0;
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-led);
+  }
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.5rem;
+  }
+  .footer-cookies {
+    min-height: 3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-papir);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .footer-cookies:hover {
+    color: var(--color-bila);
+  }
+</style>

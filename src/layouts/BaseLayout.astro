@@ -1,0 +1,156 @@
+---
+/**
+ * The only layout. Every page wraps in this (contracts §5).
+ *
+ * Owns <head> (title, canonical, Open Graph, fonts, the motion gate, JSON-LD),
+ * the skip link, the header, <main id="obsah"> and the footer.
+ *
+ * PAGES: pass `title` WITHOUT the brand (the suffix is added unless the title
+ * already contains "Home therapy equipment"), a `description`, optionally
+ * `ogImage` (site-root path such as "/og-products.jpg" or an absolute URL;
+ * default "/og-default.jpg"), `noindex`, and `jsonld` (one node or an array;
+ * the sitewide Organization + WebSite graph is added here). Extra <head> tags
+ * (a hero image preload, say) go in `<Fragment slot="head">`.
+ */
+import '@/styles/global.css';
+import { GTM_ID, SITE, SOUHLAS } from '@/data/site';
+import { withSiteSuffix } from '@/lib/seo';
+import { absoluteUrl } from '@/lib/urls';
+import { graph, organization, website } from '@/lib/jsonld';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import CookieBanner from '@/components/CookieBanner.astro';
+import Lightbox from '@/components/Lightbox.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  noindex?: boolean;
+  /** Page nodes; null entries (empty breadcrumbs() / faqPage()) are dropped by graph(). */
+  jsonld?: object | null | (object | null)[];
+}
+
+const { title, description, ogImage, noindex = false, jsonld } = Astro.props;
+
+const fullTitle = withSiteSuffix(title);
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonical = absoluteUrl(path);
+const image = absoluteUrl(ogImage ?? '/og-default.jpg');
+const ld = graph(organization(), website(), jsonld ?? null);
+
+/*
+ * Motion gate. Sets `js-motion` on <html> so global.css may hide `[data-reveal]`
+ * blocks, and arms a watchdog that takes it off again if motion.ts has not
+ * booted within 3 s (script blocked, failed, very slow network): content must
+ * never stay invisible. motion.ts cancels the watchdog on boot.
+ * Kept byte-stable: tools/headers.mjs pins its hash into the CSP from the built HTML.
+ */
+const motionGate =
+  "document.documentElement.classList.add('js-motion');window.__hteGate=setTimeout(function(){document.documentElement.classList.remove('js-motion')},3000);";
+
+/*
+ * Google Tag Manager, consent first (same mechanism as Hermanka). Production
+ * builds at the domain root only, so previews never pollute analytics. GTM
+ * does not load until the visitor accepts a category in CookieBanner;
+ * `hteMereni(choice)` is the only thing that ever loads it: on page load when a
+ * stored choice is still valid, or from the banner the moment someone says yes.
+ * With GTM_ID null (now) nothing below is emitted: no loader, no banner.
+ * The ga-disable switch is emitted only once SOUHLAS.ga4Id is set.
+ */
+const gtmId = import.meta.env.PROD && import.meta.env.BASE_URL === '/' ? GTM_ID : null;
+const gtmLoader =
+  gtmId &&
+  `(function(){var w=window,S=${JSON.stringify({ k: SOUHLAS.klic, v: SOUHLAS.verze, ms: SOUHLAS.platnostMs })};
+w.hteMereni=function(c){
+if(w.hteMereniBezi||!c||!(c.analytika||c.marketing))return;w.hteMereniBezi=true;
+w.dataLayer=w.dataLayer||[];function g(){w.dataLayer.push(arguments);}
+var a=c.analytika?'granted':'denied',m=c.marketing?'granted':'denied';
+g('consent','default',{analytics_storage:a,ad_storage:m,ad_user_data:m,ad_personalization:m,functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});
+${SOUHLAS.ga4Id ? `if(!c.analytika){w[${JSON.stringify('ga-disable-' + SOUHLAS.ga4Id)}]=true;}` : ''}
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(w,document,'script','dataLayer',${JSON.stringify(gtmId)});};
+var c;try{c=JSON.parse(localStorage.getItem(S.k));}catch(e){}
+if(c&&c.v===S.v&&Date.now()-c.ts<S.ms)w.hteMereni(c);})();`;
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <script is:inline set:html={motionGate} />
+    {gtmLoader && <script is:inline set:html={gtmLoader} />}
+
+    {/* `crossorigin` is required on font preloads, even same-origin, or the file is fetched twice. */}
+    <link rel="preload" href="/fonts/source-serif-4-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-var.woff2" as="font" type="font/woff2" crossorigin />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+    <slot name="head" />
+  </head>
+  <body>
+    {/* No GTM <noscript> iframe on purpose: without JavaScript nobody can consent. */}
+    <a href="#obsah" class="skip-link">Přeskočit na obsah</a>
+
+    <SiteHeader />
+
+    <main id="obsah">
+      <slot />
+    </main>
+
+    <SiteFooter />
+
+    <Lightbox />
+    {GTM_ID && <CookieBanner />}
+
+    <script>
+      import '../scripts/motion.ts';
+    </script>
+
+    <style>
+      /* Off-screen until focused; first stop in the tab order on every page. */
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-md);
+        background-color: var(--color-mor-tmava);
+        color: var(--color-bila);
+        font-weight: var(--font-weight-semibold);
+        text-decoration: none;
+      }
+      .skip-link:focus {
+        left: 0.5rem;
+        top: 0.5rem;
+      }
+    </style>
+  </body>
+</html>

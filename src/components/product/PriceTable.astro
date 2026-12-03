@@ -1,0 +1,93 @@
+---
+/**
+ * Rental price table: one row per variant, separate deposit row, minimum
+ * period when set, pickup line. All numbers come from src/lib/price.ts.
+ * 1 variant: no variant-name clutter (row label "Cena pronájmu").
+ */
+import Icon from '@/components/Icon.astro';
+import { nbsp } from '@/lib/typo';
+import { dataOf } from '@/lib/model';
+import {
+  DEPOSIT_LABEL,
+  PRICE_ON_REQUEST,
+  depositLabel,
+  formatVariantPrice,
+  perDayHint,
+} from '@/lib/price';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  product: CollectionEntry<'products'>;
+  /** Visible caption; defaults to "Ceník pronájmu". */
+  caption?: string;
+}
+
+const { product, caption = 'Ceník pronájmu' } = Astro.props;
+const { variants, minPeriod } = dataOf(product);
+const multi = variants.length > 1;
+const th = 'border-b border-linka py-3 pe-4 text-start align-top font-semibold';
+const td = 'border-b border-linka py-3 align-top';
+---
+
+<div>
+  <table class="w-full border-collapse text-start">
+    <caption class="pb-3 text-start font-semibold">{caption}</caption>
+    {
+      multi && (
+        <thead>
+          <tr>
+            <th scope="col" class="border-b border-linka pb-2 pe-4 text-start text-caption font-semibold text-inkoust-jemny">
+              Varianta
+            </th>
+            <th scope="col" class="border-b border-linka pb-2 text-start text-caption font-semibold text-inkoust-jemny">
+              Cena
+            </th>
+          </tr>
+        </thead>
+      )
+    }
+    <tbody>
+      {
+        variants.map((v) => {
+          const hint = perDayHint(v);
+          return (
+            <tr>
+              <th scope="row" class={th}>
+                {multi ? nbsp(v.name) : 'Cena pronájmu'}
+                {v.note && (
+                  <span class="block text-caption font-normal text-inkoust-jemny">{nbsp(v.note)}</span>
+                )}
+              </th>
+              <td class={td}>
+                <span class:list={['font-semibold', v.price === null && 'font-normal']}>
+                  {nbsp(v.price === null ? PRICE_ON_REQUEST : formatVariantPrice(v))}
+                </span>
+                {hint && <span class="block text-caption text-inkoust-jemny">{hint}</span>}
+              </td>
+            </tr>
+          );
+        })
+      }
+      <tr>
+        <th scope="row" class={th}>{DEPOSIT_LABEL}</th>
+        <td class={td}>{nbsp(depositLabel(product))}</td>
+      </tr>
+      {
+        minPeriod && (
+          <tr>
+            <th scope="row" class={th}>Minimální doba</th>
+            <td class={td}>{nbsp(minPeriod)}</td>
+          </tr>
+        )
+      }
+    </tbody>
+  </table>
+  <p class="mt-4 text-caption text-inkoust-jemny">
+    Cena pronájmu se při vrácení odečte z&nbsp;kauce, zbytek vám vrátíme.
+    <a href="/obchodni-podminky#bod-6-4">Podrobnosti v&nbsp;podmínkách</a>.
+  </p>
+  <p class="mt-4 flex items-center gap-2">
+    <Icon name="map-pin" class="shrink-0 text-mor" />
+    <span>Vyzvednutí osobně v&nbsp;Brně</span>
+  </p>
+</div>

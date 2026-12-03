@@ -260,11 +260,16 @@ consent.
 | 1 | Design | opus | `src/styles/global.css`, `tools/build-fonts.mjs`, `tools/charset.mjs`, `public/fonts/*`, `src/components/{Logo,Icon,IconLucide}.astro`, `src/components/decor/*`, `docs/02-design-system.md`, `src/pages/dev/styleguide.astro` (noindex; excluded from sitemap; removed before launch) |
 | 1 | Data | opus | `src/content.config.ts`, `src/data/site.ts`, `src/lib/*`, `tools/todo-report.mjs`, one sample `src/content/products/_sample.md` (draft: true) + `src/content/categories/*.yaml` stubs |
 | 1 | Assets | haiku | `src/assets/products/*`, `src/assets/brand/*`, `tools/build-icons.mjs`, `public/favicon.png`, `public/apple-touch-icon.png`, `public/og-default.jpg`, `public/docs/vop-v1.0.pdf` |
-| 2 | Chrome | sonnet | `src/layouts/BaseLayout.astro`, `src/components/{SiteHeader,SiteFooter,Breadcrumbs,CookieBanner,Lightbox}.astro`, `src/scripts/motion.ts` |
-| 2 | Product UI | sonnet | `src/components/product/*` |
+| 2 | Chrome | sonnet | `src/layouts/BaseLayout.astro`, `src/components/{SiteHeader,SiteFooter,Breadcrumbs,CookieBanner,Lightbox}.astro`, `src/scripts/motion.ts`, `src/pages/dev/layout.astro` |
+| 2 | Product UI | sonnet | `src/components/product/*`, `src/pages/dev/product-ui.astro` |
 | 2 | Order form | sonnet | `src/components/OrderForm.astro`, `src/pages/objednavka/*` |
 | 2 | Copy | opus | `src/content/products/*.md`, `src/content/categories/*.yaml`, `src/content/faq.yaml`, `docs/todo-klient.md` |
-| 2 | Legal | haiku | `src/pages/obchodni-podminky.astro` |
+| 2 | Legal | sonnet | `src/pages/obchodni-podminky.astro` |
+
+Wave 2 note: `BaseLayout.astro` and `Breadcrumbs.astro` start as orchestrator **stubs** with the
+contract props, so pages can build before the Chrome agent finishes. Code against the props only.
+If a build breaks inside a file another agent is rewriting, wait a minute and retry; don't fix it.
+`/dev/*` pages are noindex previews, excluded from the sitemap, and deleted before launch.
 | 3 | Home | sonnet | `src/pages/index.astro`, `src/pages/pronajem/index.astro`, `src/components/home/*` |
 | 3 | Routes | opus | `src/pages/pronajem/[slug].astro`, `src/pages/[kategorie].astro` |
 | 3 | Info | sonnet | `src/pages/{jak-to-funguje,caste-dotazy,kontakt,ochrana-osobnich-udaju,404}.astro`, `public/robots.txt`, `src/pages/llms.txt.ts` |

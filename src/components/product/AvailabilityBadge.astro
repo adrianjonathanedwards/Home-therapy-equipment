@@ -1,0 +1,53 @@
+---
+/**
+ * Availability as glyph + words (never colour alone). contracts §5.
+ * `vypujceno` with a date: "Vypůjčeno do 15. 1. 2027" (Czech date, hard spaces).
+ */
+import Icon from '@/components/Icon.astro';
+import { nbsp } from '@/lib/typo';
+import type { Availability } from '@/lib/model';
+
+interface Props {
+  availability: Availability;
+  availableFrom?: Date | null;
+  class?: string;
+}
+
+const { availability, availableFrom = null, class: className } = Astro.props;
+
+// Content dates are UTC midnight (YAML `2027-01-15`); format in UTC so the day never shifts.
+const dateFmt = new Intl.DateTimeFormat('cs-CZ', {
+  day: 'numeric',
+  month: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const valid = availableFrom instanceof Date && !Number.isNaN(availableFrom.getTime());
+const dateText = valid ? nbsp(dateFmt.format(availableFrom)) : null;
+const iso = valid ? availableFrom.toISOString().slice(0, 10) : undefined;
+---
+
+{
+  availability === 'skladem' ? (
+    <span class:list={['badge text-uspech', className]}>
+      <Icon name="circle-check" />
+      Skladem
+    </span>
+  ) : availability === 'vypujceno' ? (
+    <span class:list={['badge', className]}>
+      <Icon name="clock" />
+      {dateText ? (
+        <span>
+          Vypůjčeno do&nbsp;<time datetime={iso}>{dateText}</time>
+        </span>
+      ) : (
+        'Vypůjčeno'
+      )}
+    </span>
+  ) : (
+    <span class:list={['badge', className]}>
+      <Icon name="circle-help" />
+      Dostupnost na&nbsp;dotaz
+    </span>
+  )
+}

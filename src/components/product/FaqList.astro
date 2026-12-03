@@ -1,0 +1,48 @@
+---
+/**
+ * FAQ as <details>/<summary>. Answers are markdown-lite (paragraphs and
+ * [text](url) links, HTML-escaped; see markdown-lite.ts). `id` anchors the
+ * block; each item gets `{id}-{n}` so it can be linked to. contracts §5.
+ */
+import Icon from '@/components/Icon.astro';
+import { nbsp } from '@/lib/typo';
+import { renderMarkdownLite } from './markdown-lite';
+
+interface Props {
+  items: readonly { q: string; a: string }[];
+  heading?: string;
+  id?: string;
+  headingLevel?: 2 | 3;
+}
+
+const { items, heading, id, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+{
+  items.length > 0 && (
+    <section id={id} class="scroll-mt-24" aria-labelledby={heading && id ? `${id}-nadpis` : undefined}>
+      {heading && <Heading id={id ? `${id}-nadpis` : undefined}>{heading}</Heading>}
+      <div class:list={['border-t border-linka', heading && 'mt-6']}>
+        {items.map((item, i) => (
+          <details id={id ? `${id}-${i + 1}` : undefined} class="group border-b border-linka">
+            <summary class="flex min-h-12 list-none items-center justify-between gap-4 py-4 font-semibold">
+              <span>{nbsp(item.q)}</span>
+              <Icon
+                name="chevron-down"
+                class="shrink-0 text-mor transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <div class="faq-answer grid gap-3 pb-5" set:html={renderMarkdownLite(item.a).join('')} />
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
