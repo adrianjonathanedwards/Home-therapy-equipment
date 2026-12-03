@@ -1,0 +1,78 @@
+---
+/**
+ * Interface icons. One component for every icon on the site:
+ *
+ *   - the two glyphs drawn for this site from the logo (`ekg`, `srdce-ekg`), and
+ *   - every Lucide name (`phone`, `map-pin`, `check-circle` …), passed straight
+ *     through to IconLucide.astro, so callers never have to know which set an
+ *     icon comes from.
+ *
+ * Same rules as IconLucide: 24×24 grid, round caps and joins, `currentColor`,
+ * decorative (`aria-hidden`) unless `label` is passed. Colour an icon with a text
+ * utility (`text-mor`, `text-uspech`); never with `text-azur` on a light ground
+ * (1.65:1), never with `text-srdce` outside the ECG motif.
+ *
+ * NO ANIMATION. Icons do not draw themselves in, pulse or beat. A heart icon
+ * that beats on a health-adjacent site reads as a claim.
+ */
+import IconLucide, { type LucideName } from './IconLucide.astro';
+
+export type SiteGlyphName = 'ekg' | 'srdce-ekg';
+export type IconName = SiteGlyphName | LucideName;
+export type { LucideName };
+
+/** Glyphs drawn for this site. */
+const SITE_GLYPHS: Record<SiteGlyphName, string> = {
+  // The logo's ECG line on its own: flat, one spike up, one down, flat.
+  ekg: `<path d="M2 12h5.5l2-6 3 12 2-6H22"/>`,
+  // The logo's heart with the ECG line through it.
+  'srdce-ekg': `<path d="M19.5 13.4c1-1.2 1.5-2.5 1.5-3.9A4.9 4.9 0 0 0 12 6.6a4.9 4.9 0 0 0-9 2.9c0 1.4.5 2.7 1.5 3.9L12 21l7.5-7.6Z"/>
+                <path d="M3.5 12.5H8l1.6-3.5 2.4 7 1.8-3.5h6.7"/>`,
+};
+
+interface Props {
+  name: IconName;
+  class?: string;
+  /** Square, in px. Default 24. */
+  size?: number;
+  strokeWidth?: number;
+  /** Only when the icon stands alone and must be announced. */
+  label?: string;
+  [key: string]: unknown;
+}
+
+const { name, class: className, size = 24, strokeWidth = 1.75, label, ...rest } = Astro.props;
+const isSite = Object.hasOwn(SITE_GLYPHS, name);
+const a11y = label
+  ? { role: 'img' as const, 'aria-label': label }
+  : { 'aria-hidden': 'true' as const };
+---
+
+{
+  isSite ? (
+    <svg
+      class={className}
+      {...rest}
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      stroke-width={strokeWidth}
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      focusable="false"
+      {...a11y}
+      set:html={SITE_GLYPHS[name as SiteGlyphName]}
+    />
+  ) : (
+    <IconLucide
+      name={name as LucideName}
+      class={className}
+      size={size}
+      strokeWidth={strokeWidth}
+      label={label}
+      {...rest}
+    />
+  )
+}

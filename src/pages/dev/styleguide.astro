@@ -1,0 +1,388 @@
+---
+/**
+ * /dev/styleguide   every token, type size and shared component on one page.
+ * noindex, excluded from the sitemap (astro.config.mjs filters /dev/), and
+ * removed before launch. Standalone on purpose: BaseLayout arrives in Wave 2.
+ * Rules behind everything shown: docs/02-design-system.md.
+ */
+import '@/styles/global.css';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Logo from '@/components/Logo.astro';
+import Icon, { type SiteGlyphName } from '@/components/Icon.astro';
+import type { LucideName } from '@/components/IconLucide.astro';
+import EcgDivider from '@/components/decor/EcgDivider.astro';
+
+// Product photos from the Assets agent, if present. A missing file just means
+// the placeholder tile is shown; the styleguide never breaks the build.
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/products/*.{jpg,jpeg,png,webp}',
+  { eager: true }
+);
+const photo = (name: string) =>
+  Object.entries(photos).find(([path]) => path.includes(`/${name}.`))?.[1].default;
+
+const tiles = [
+  { name: 'Biolampa Bioptron', img: photo('bioptron-univerzalni'), price: 'od 130&nbsp;Kč/den' },
+  { name: 'PEMF Magnus Pro X1', img: photo('pemf-magnus-pro-x1'), price: '700&nbsp;Kč/den' },
+  { name: 'BabyPlus', img: photo('babyplus'), price: '1&nbsp;500&nbsp;Kč za celé těhotenství' },
+  { name: 'Přístroj bez fotografie', img: undefined, price: 'Cena na dotaz' },
+];
+
+const colours = [
+  { name: 'papir', cls: 'bg-papir', hex: '#FFFCF8', role: 'Podklad stránky' },
+  { name: 'led', cls: 'bg-led', hex: '#E9F9FB', role: 'Pásy, dlaždice s fotkou' },
+  { name: 'azur', cls: 'bg-azur', hex: '#5BD9E3', role: 'Výplně, nikdy text' },
+  { name: 'mor', cls: 'bg-mor', hex: '#0B6E77', role: 'Tlačítka, odkazy, focus' },
+  { name: 'mor-tmava', cls: 'bg-mor-tmava', hex: '#05535B', role: 'Hover, zvýraznění' },
+  { name: 'inkoust', cls: 'bg-inkoust', hex: '#0F3A40', role: 'Text, tmavý pás' },
+  { name: 'inkoust-jemny', cls: 'bg-inkoust-jemny', hex: '#45656A', role: 'Vedlejší text' },
+  { name: 'srdce', cls: 'bg-srdce', hex: '#E31E24', role: 'Jen srdce a EKG linka' },
+  { name: 'chyba', cls: 'bg-chyba', hex: '#B3261E', role: 'Chyby ve formuláři' },
+  { name: 'uspech', cls: 'bg-uspech', hex: '#1D6F38', role: '„Skladem“' },
+  { name: 'linka', cls: 'bg-linka', hex: 'inkoust 16 %', role: 'Tenké linky' },
+  { name: 'bila', cls: 'bg-bila', hex: '#FFFFFF', role: 'Karty na pásu led' },
+];
+
+const sizes = [
+  { cls: 'text-display font-display font-semibold', token: 'text-display', px: '49', text: 'Pronájem přístrojů' },
+  { cls: 'text-title-l font-display font-semibold', token: 'text-title-l', px: '39', text: 'Světelná terapie' },
+  { cls: 'text-title-m font-display font-semibold', token: 'text-title-m', px: '31', text: 'Jak pronájem probíhá' },
+  { cls: 'text-title-s font-display font-semibold', token: 'text-title-s', px: '25', text: 'Co je v&nbsp;balení' },
+  { cls: 'text-lead', token: 'text-lead', px: '22 / 25', text: 'Přístroj si vyzvednete osobně v&nbsp;Brně.' },
+  { cls: 'text-body', token: 'text-body', px: '18 / 20', text: 'Ceny jsou konečné, nejsme plátci DPH. Kauci vrátíme při vrácení přístroje.' },
+  { cls: 'text-caption', token: 'text-caption', px: '16', text: 'Povinná položka · ≈ 60&nbsp;Kč/den · 30&nbsp;×&nbsp;20&nbsp;cm · ±&nbsp;5&nbsp;% · 50&nbsp;μT · Ďábelsky žluťoučký kůň úpěl ódy' },
+];
+
+const glyphs: SiteGlyphName[] = ['ekg', 'srdce-ekg'];
+const lucide: LucideName[] = [
+  'phone', 'phone-call', 'mail', 'map-pin', 'store', 'clock', 'calendar', 'calendar-days',
+  'calendar-check', 'user', 'users', 'message-square', 'send', 'smartphone', 'check',
+  'circle-check', 'check-circle', 'circle-alert', 'circle-x', 'circle-help', 'triangle-alert',
+  'alert-triangle', 'info', 'hourglass', 'timer', 'x', 'menu', 'chevron-down', 'chevron-up',
+  'chevron-left', 'chevron-right', 'arrow-right', 'arrow-left', 'external-link', 'download',
+  'printer', 'search', 'plus', 'minus', 'maximize-2', 'zoom-in', 'package', 'package-check',
+  'shield-check', 'badge-check', 'spray-can', 'hand-heart', 'hand-coins', 'banknote', 'wallet',
+  'key', 'rotate-ccw', 'file-text', 'book-open', 'clipboard-list', 'list-checks', 'house', 'home',
+  'heart', 'sun', 'lightbulb', 'activity', 'waves', 'audio-waveform', 'zap', 'magnet', 'baby',
+  'ruler', 'plug', 'thermometer',
+];
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Styleguide | Home therapy equipment</title>
+    <link
+      rel="preload"
+      href="/fonts/atkinson-hyperlegible-next-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/fonts/source-serif-4-var.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <header class="wrap flex flex-wrap items-center justify-between gap-4 py-6">
+      <a href="/" class="no-underline"><Logo /></a>
+      <p class="text-caption text-inkoust-jemny">Interní stránka, před spuštěním se maže.</p>
+    </header>
+
+    <main id="obsah">
+      <section class="section pt-0">
+        <div class="wrap">
+          <span class="eyebrow">Design system</span>
+          <h1>Styleguide</h1>
+          <p class="text-lead mt-4 text-inkoust-jemny">
+            Všechny tokeny, velikosti písma a&nbsp;sdílené komponenty na jedné stránce. Pravidla
+            jsou v&nbsp;<code>docs/02-design-system.md</code>.
+          </p>
+        </div>
+      </section>
+
+      <div class="wrap"><EcgDivider /></div>
+
+      <!-- Logo -->
+      <section class="section" aria-labelledby="sg-logo">
+        <div class="wrap">
+          <h2 id="sg-logo">Logo</h2>
+          <div class="mt-8 grid gap-6 md:grid-cols-3">
+            <div class="card items-start gap-4">
+              <p class="text-caption text-inkoust-jemny">variant="full", tone="light"</p>
+              <Logo />
+            </div>
+            <div class="card items-start gap-4">
+              <p class="text-caption text-inkoust-jemny">variant="mark" + class="text-title-l"</p>
+              <Logo variant="mark" class="text-title-l" />
+            </div>
+            <div class="section--inkoust flex flex-col items-start gap-4 rounded-lg p-6">
+              <p class="text-caption text-led">tone="dark" (patička)</p>
+              <Logo tone="dark" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Colours -->
+      <section class="section section--led" aria-labelledby="sg-barvy">
+        <div class="wrap">
+          <h2 id="sg-barvy">Barvy</h2>
+          <ul class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {
+              colours.map((c) => (
+                <li class="card p-0">
+                  <span class:list={['block h-20 rounded-t-lg border-b border-linka', c.cls]} />
+                  <span class="block p-4">
+                    <code class="font-semibold">{c.name}</code>
+                    <span class="block text-caption text-inkoust-jemny">
+                      {c.hex} · {c.role}
+                    </span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- Type -->
+      <section class="section" aria-labelledby="sg-pismo">
+        <div class="wrap">
+          <h2 id="sg-pismo">Typografie</h2>
+          <p class="mt-4 text-inkoust-jemny">
+            Nadpisy Source Serif&nbsp;4 (600), text Atkinson Hyperlegible Next (400/600). Poměr 1,25.
+            Pod 640&nbsp;px se h1–h3 zmenší o&nbsp;jeden stupeň.
+          </p>
+          <dl class="mt-8 grid gap-6">
+            {
+              sizes.map((s) => (
+                <div class="grid gap-1 border-b border-linka pb-6 md:grid-cols-[12rem_1fr] md:gap-6">
+                  <dt class="text-caption text-inkoust-jemny">
+                    <code>{s.token}</code> · {s.px}&nbsp;px
+                  </dt>
+                  <dd class={s.cls} set:html={s.text} />
+                </div>
+              ))
+            }
+          </dl>
+          <p class="mt-8">
+            Běžný odstavec s&nbsp;<strong>tučným slovem (600)</strong>, s&nbsp;odkazem na{' '}
+            <a href="#sg-pismo">obchodní podmínky</a> a&nbsp;s&nbsp;třídou{' '}
+            <a class="link" href="#sg-pismo">.link</a>. Uvozovky „takto“, pomlčka s&nbsp;mezerami –
+            takto. Cena 1&nbsp;800&nbsp;Kč/měsíc.
+          </p>
+        </div>
+      </section>
+
+      <!-- Buttons -->
+      <section class="section section--led" aria-labelledby="sg-tlacitka">
+        <div class="wrap">
+          <h2 id="sg-tlacitka">Tlačítka</h2>
+          <p class="mt-4 text-inkoust-jemny">Minimálně 48&nbsp;px vysoká, .btn--lg 56&nbsp;px.</p>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a class="btn btn--primary" href="#sg-tlacitka">Objednat zapůjčení</a>
+            <a class="btn btn--secondary" href="#sg-tlacitka">
+              <Icon name="phone" size={20} />
+              Zavolat
+            </a>
+            <a class="btn btn--ghost" href="#sg-tlacitka">Jak to funguje</a>
+            <button class="btn btn--primary btn--lg" type="button">
+              Odeslat objednávku
+              <Icon name="arrow-right" size={22} />
+            </button>
+            <button class="btn btn--primary" type="button" disabled>Nedostupné</button>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-4 bg-papir p-6 rounded-lg">
+            <a class="btn btn--primary" href="#sg-tlacitka">Na podkladu papir</a>
+            <a class="btn btn--secondary" href="#sg-tlacitka">Sekundární</a>
+            <a class="btn btn--ghost" href="#sg-tlacitka">Ghost</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--inkoust" aria-labelledby="sg-tmavy">
+        <div class="wrap">
+          <span class="eyebrow">Tmavý pás</span>
+          <h2 id="sg-tmavy">Nevíte si rady? Zavolejte</h2>
+          <p class="mt-4 text-led">
+            Vedlejší text na tmavém podkladu je <code>text-led</code>. Odkazy jsou světlé
+            a&nbsp;<a href="#sg-tmavy">podtržené</a>. Focus je azurový.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a class="btn btn--primary" href="#sg-tmavy">Objednat</a>
+            <a class="btn btn--secondary" href="#sg-tmavy">Napsat e-mail</a>
+            <a class="btn btn--ghost" href="#sg-tmavy">Kontakt</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Badges, cards, tiles -->
+      <section class="section" aria-labelledby="sg-karty">
+        <div class="wrap">
+          <h2 id="sg-karty">Štítky, karty, dlaždice</h2>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <span class="badge text-uspech"><Icon name="circle-check" />Skladem</span>
+            <span class="badge"><Icon name="clock" />Vypůjčeno do 12.&nbsp;1.</span>
+            <span class="badge"><Icon name="circle-help" />Na dotaz</span>
+            <span class="badge text-chyba"><Icon name="circle-alert" />Chyba</span>
+          </div>
+
+          <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {
+              tiles.map((t) => (
+                <li class="card gap-4">
+                  <div class="tile">
+                    {t.img ? (
+                      <Image src={t.img} alt={`${t.name}, ukázková fotografie`} width={480} />
+                    ) : (
+                      <Icon name="package" size={56} class="text-mor" />
+                    )}
+                  </div>
+                  <h3 class="text-title-s">
+                    <a href="#sg-karty" class="text-inkoust">
+                      {t.name}
+                    </a>
+                  </h3>
+                  <p class="text-caption text-inkoust-jemny" set:html={t.price} />
+                  <span class="badge self-start text-uspech">
+                    <Icon name="circle-check" />
+                    Skladem
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="mt-10 grid gap-6 md:grid-cols-2">
+            <div class="rounded-lg bg-bila p-6 shadow-raised">shadow-raised · rounded-lg</div>
+            <div class="rounded-lg bg-bila p-6 shadow-float">shadow-float · rounded-lg</div>
+            <div class="rounded-md border border-linka p-6">rounded-md · border-linka</div>
+            <div class="rounded-sm border border-inkoust-jemny p-6">rounded-sm</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap"><EcgDivider /></div>
+
+      <!-- Prose + form -->
+      <section class="section" aria-labelledby="sg-prose">
+        <div class="wrap grid gap-12 lg:grid-cols-2">
+          <div class="prose">
+            <h2 id="sg-prose">Popis zařízení (.prose)</h2>
+            <p>
+              Biolampa Bioptron vyzařuje polarizované polychromatické světlo. Výrobce ji určuje pro
+              domácí použití podle přiloženého návodu.
+            </p>
+            <h3>Co je v&nbsp;balení</h3>
+            <ul>
+              <li>Lampa s&nbsp;filtrem</li>
+              <li>Stojan</li>
+              <li>Návod v&nbsp;češtině</li>
+            </ul>
+            <ol>
+              <li>Vyberte přístroj</li>
+              <li>Odešlete objednávku</li>
+              <li>Vyzvedněte v&nbsp;Brně</li>
+            </ol>
+            <blockquote>Přístroj nenahrazuje lékařskou péči.</blockquote>
+            <table>
+              <thead>
+                <tr><th>Varianta</th><th>Cena</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Univerzální</td><td>130&nbsp;Kč/den</td></tr>
+                <tr><td>S&nbsp;filtrací</td><td>150&nbsp;Kč/den</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <form class="card gap-5" action="#" method="get" aria-labelledby="sg-form">
+            <h2 id="sg-form" class="text-title-s">Formulářové prvky</h2>
+            <div class="grid gap-2">
+              <label for="sg-jmeno" class="font-semibold">Jméno a&nbsp;příjmení</label>
+              <input id="sg-jmeno" name="jmeno" type="text" autocomplete="name" />
+            </div>
+            <div class="grid gap-2">
+              <label for="sg-pristroj" class="font-semibold">Přístroj</label>
+              <select id="sg-pristroj" name="pristroj">
+                <option>Biolampa Bioptron – Univerzální (130&nbsp;Kč/den)</option>
+              </select>
+            </div>
+            <div class="grid gap-2">
+              <label for="sg-email" class="font-semibold">E-mail</label>
+              <input
+                id="sg-email"
+                name="email"
+                type="email"
+                aria-invalid="true"
+                aria-describedby="sg-email-chyba"
+                value="jana@"
+              />
+              <p id="sg-email-chyba" class="flex items-center gap-2 text-caption text-chyba">
+                <Icon name="circle-alert" size={20} />
+                Zadejte e-mail ve tvaru jmeno@domena.cz.
+              </p>
+            </div>
+            <label class="flex items-start gap-3">
+              <input type="checkbox" name="souhlas" />
+              <span>Souhlasím s&nbsp;<a href="#sg-form">obchodními podmínkami</a>.</span>
+            </label>
+            <button class="btn btn--primary self-start" type="button">Odeslat objednávku</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Icons -->
+      <section class="section section--led" aria-labelledby="sg-ikony">
+        <div class="wrap">
+          <h2 id="sg-ikony">Ikony</h2>
+          <p class="mt-4 text-inkoust-jemny">
+            <code>&lt;Icon name="…" /&gt;</code>: dvě vlastní (z&nbsp;loga) a&nbsp;všechny Lucide.
+            Tah 1,75, barva <code>currentColor</code>.
+          </p>
+          <ul class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {
+              [...glyphs, ...lucide].map((n) => (
+                <li class="flex items-center gap-3 rounded-md bg-bila p-3">
+                  <Icon name={n} class="text-mor" />
+                  <code class="text-caption">{n}</code>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="mt-8 flex flex-wrap items-center gap-6">
+            <span class="grid size-14 place-items-center rounded-pill bg-azur text-inkoust">
+              <Icon name="sun" size={28} />
+            </span>
+            <span class="text-caption text-inkoust-jemny">
+              Azur jen jako výplň pod ikonou v&nbsp;barvě inkoust (7,34:1).
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="sg-ekg">
+        <div class="wrap">
+          <h2 id="sg-ekg">EKG oddělovač</h2>
+          <p class="mt-4 text-inkoust-jemny">
+            <code>&lt;EcgDivider /&gt;</code>: jediné místo pro barvu srdce mimo logo.
+          </p>
+          <EcgDivider class="mt-10" />
+          <div class="section--led mt-10 rounded-lg p-8">
+            <EcgDivider />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="section section--inkoust">
+      <div class="wrap flex flex-wrap items-center justify-between gap-6">
+        <a href="/" class="no-underline"><Logo tone="dark" /></a>
+        <p class="text-caption text-led">Inrespect s.r.o. · IČO 27693384 · Brno</p>
+      </div>
+    </footer>
+  </body>
+</html>

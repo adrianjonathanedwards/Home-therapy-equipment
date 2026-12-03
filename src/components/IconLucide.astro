@@ -1,0 +1,287 @@
+---
+/**
+ * Line icons from Lucide (ISC licence, `lucide-static`). Zero JS.
+ *
+ * WHY RAW IMPORTS
+ * `?raw` gives the SVG source as a string at build time; only the geometry is
+ * inlined into the HTML of the page that names the icon. No integration, no
+ * sprite sheet, no runtime. The rest of lucide-static stays in node_modules.
+ *
+ * `prepare()` strips Lucide's own <svg> wrapper (its width, its stroke-width 2)
+ * and keeps the geometry, so the <svg> below, with this site's 1.75 stroke, is
+ * the one that renders: a touch lighter than Lucide's dashboard 2, a touch
+ * heavier than a print-style 1.5, for older eyes.
+ *
+ * ACCESSIBILITY
+ * Decorative by default (`aria-hidden`): the adjacent text carries the meaning,
+ * and an icon is never the only thing labelling a control. If an icon must
+ * stand alone (rare), pass `label` and it becomes `role="img"` with that name.
+ *
+ * ADDING AN ICON
+ * Import it, add the name to `LucideName`, add it to SOURCES. Never "sparkles"
+ * (hype), and no medical-claim imagery (pills, syringes, viruses).
+ * Lucide renamed a few icons; the old names the contracts use (`check-circle`,
+ * `home`, `alert-triangle`) are kept as aliases of the new ones.
+ */
+import activity from 'lucide-static/icons/activity.svg?raw';
+import alertTriangle from 'lucide-static/icons/triangle-alert.svg?raw';
+import arrowLeft from 'lucide-static/icons/arrow-left.svg?raw';
+import arrowRight from 'lucide-static/icons/arrow-right.svg?raw';
+import audioWaveform from 'lucide-static/icons/audio-waveform.svg?raw';
+import baby from 'lucide-static/icons/baby.svg?raw';
+import badgeCheck from 'lucide-static/icons/badge-check.svg?raw';
+import banknote from 'lucide-static/icons/banknote.svg?raw';
+import bookOpen from 'lucide-static/icons/book-open.svg?raw';
+import calendar from 'lucide-static/icons/calendar.svg?raw';
+import calendarCheck from 'lucide-static/icons/calendar-check.svg?raw';
+import calendarDays from 'lucide-static/icons/calendar-days.svg?raw';
+import check from 'lucide-static/icons/check.svg?raw';
+import chevronDown from 'lucide-static/icons/chevron-down.svg?raw';
+import chevronLeft from 'lucide-static/icons/chevron-left.svg?raw';
+import chevronRight from 'lucide-static/icons/chevron-right.svg?raw';
+import chevronUp from 'lucide-static/icons/chevron-up.svg?raw';
+import circleAlert from 'lucide-static/icons/circle-alert.svg?raw';
+import circleCheck from 'lucide-static/icons/circle-check.svg?raw';
+import circleHelp from 'lucide-static/icons/circle-help.svg?raw';
+import circleX from 'lucide-static/icons/circle-x.svg?raw';
+import clipboardList from 'lucide-static/icons/clipboard-list.svg?raw';
+import clock from 'lucide-static/icons/clock.svg?raw';
+import download from 'lucide-static/icons/download.svg?raw';
+import externalLink from 'lucide-static/icons/external-link.svg?raw';
+import fileText from 'lucide-static/icons/file-text.svg?raw';
+import handCoins from 'lucide-static/icons/hand-coins.svg?raw';
+import handHeart from 'lucide-static/icons/hand-heart.svg?raw';
+import heart from 'lucide-static/icons/heart.svg?raw';
+import hourglass from 'lucide-static/icons/hourglass.svg?raw';
+import house from 'lucide-static/icons/house.svg?raw';
+import info from 'lucide-static/icons/info.svg?raw';
+import key from 'lucide-static/icons/key.svg?raw';
+import lightbulb from 'lucide-static/icons/lightbulb.svg?raw';
+import listChecks from 'lucide-static/icons/list-checks.svg?raw';
+import magnet from 'lucide-static/icons/magnet.svg?raw';
+import mail from 'lucide-static/icons/mail.svg?raw';
+import mapPin from 'lucide-static/icons/map-pin.svg?raw';
+import maximize2 from 'lucide-static/icons/maximize-2.svg?raw';
+import menu from 'lucide-static/icons/menu.svg?raw';
+import messageSquare from 'lucide-static/icons/message-square.svg?raw';
+import minus from 'lucide-static/icons/minus.svg?raw';
+import packageIcon from 'lucide-static/icons/package.svg?raw';
+import packageCheck from 'lucide-static/icons/package-check.svg?raw';
+import phone from 'lucide-static/icons/phone.svg?raw';
+import phoneCall from 'lucide-static/icons/phone-call.svg?raw';
+import plug from 'lucide-static/icons/plug.svg?raw';
+import plus from 'lucide-static/icons/plus.svg?raw';
+import printer from 'lucide-static/icons/printer.svg?raw';
+import rotateCcw from 'lucide-static/icons/rotate-ccw.svg?raw';
+import ruler from 'lucide-static/icons/ruler.svg?raw';
+import search from 'lucide-static/icons/search.svg?raw';
+import send from 'lucide-static/icons/send.svg?raw';
+import shieldCheck from 'lucide-static/icons/shield-check.svg?raw';
+import smartphone from 'lucide-static/icons/smartphone.svg?raw';
+import sprayCan from 'lucide-static/icons/spray-can.svg?raw';
+import store from 'lucide-static/icons/store.svg?raw';
+import sun from 'lucide-static/icons/sun.svg?raw';
+import thermometer from 'lucide-static/icons/thermometer.svg?raw';
+import timer from 'lucide-static/icons/timer.svg?raw';
+import user from 'lucide-static/icons/user.svg?raw';
+import users from 'lucide-static/icons/users.svg?raw';
+import wallet from 'lucide-static/icons/wallet.svg?raw';
+import waves from 'lucide-static/icons/waves.svg?raw';
+import x from 'lucide-static/icons/x.svg?raw';
+import zap from 'lucide-static/icons/zap.svg?raw';
+import zoomIn from 'lucide-static/icons/zoom-in.svg?raw';
+
+export type LucideName =
+  | 'phone'
+  | 'phone-call'
+  | 'mail'
+  | 'map-pin'
+  | 'store'
+  | 'clock'
+  | 'calendar'
+  | 'calendar-days'
+  | 'calendar-check'
+  | 'user'
+  | 'users'
+  | 'message-square'
+  | 'send'
+  | 'smartphone'
+  | 'check'
+  | 'circle-check'
+  | 'check-circle'
+  | 'circle-alert'
+  | 'circle-x'
+  | 'circle-help'
+  | 'triangle-alert'
+  | 'alert-triangle'
+  | 'info'
+  | 'hourglass'
+  | 'timer'
+  | 'x'
+  | 'menu'
+  | 'chevron-down'
+  | 'chevron-up'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'arrow-right'
+  | 'arrow-left'
+  | 'external-link'
+  | 'download'
+  | 'printer'
+  | 'search'
+  | 'plus'
+  | 'minus'
+  | 'maximize-2'
+  | 'zoom-in'
+  | 'package'
+  | 'package-check'
+  | 'shield-check'
+  | 'badge-check'
+  | 'spray-can'
+  | 'hand-heart'
+  | 'hand-coins'
+  | 'banknote'
+  | 'wallet'
+  | 'key'
+  | 'rotate-ccw'
+  | 'file-text'
+  | 'book-open'
+  | 'clipboard-list'
+  | 'list-checks'
+  | 'house'
+  | 'home'
+  | 'heart'
+  | 'sun'
+  | 'lightbulb'
+  | 'activity'
+  | 'waves'
+  | 'audio-waveform'
+  | 'zap'
+  | 'magnet'
+  | 'baby'
+  | 'ruler'
+  | 'plug'
+  | 'thermometer';
+
+const SOURCES: Record<LucideName, string> = {
+  // Contact and pickup.
+  phone,
+  'phone-call': phoneCall,
+  mail,
+  'map-pin': mapPin,
+  store,
+  clock,
+  calendar,
+  'calendar-days': calendarDays,
+  'calendar-check': calendarCheck,
+  user,
+  users,
+  'message-square': messageSquare,
+  send,
+  smartphone,
+  // Status and feedback.
+  check,
+  'circle-check': circleCheck,
+  'check-circle': circleCheck, // alias (old Lucide name)
+  'circle-alert': circleAlert,
+  'circle-x': circleX,
+  'circle-help': circleHelp,
+  'triangle-alert': alertTriangle,
+  'alert-triangle': alertTriangle, // alias (old Lucide name)
+  info,
+  hourglass,
+  timer,
+  // Navigation and interface.
+  x,
+  menu,
+  'chevron-down': chevronDown,
+  'chevron-up': chevronUp,
+  'chevron-left': chevronLeft,
+  'chevron-right': chevronRight,
+  'arrow-right': arrowRight,
+  'arrow-left': arrowLeft,
+  'external-link': externalLink,
+  download,
+  printer,
+  search,
+  plus,
+  minus,
+  'maximize-2': maximize2,
+  'zoom-in': zoomIn,
+  // Rental: what is in the box, deposit, care, return.
+  package: packageIcon,
+  'package-check': packageCheck,
+  'shield-check': shieldCheck,
+  'badge-check': badgeCheck,
+  'spray-can': sprayCan,
+  'hand-heart': handHeart,
+  'hand-coins': handCoins,
+  banknote,
+  wallet,
+  key,
+  'rotate-ccw': rotateCcw,
+  'file-text': fileText,
+  'book-open': bookOpen,
+  'clipboard-list': clipboardList,
+  'list-checks': listChecks,
+  house,
+  home: house, // alias (old Lucide name)
+  heart,
+  // Categories and specs.
+  sun, //          světelná terapie
+  lightbulb, //    světelná terapie (alternative)
+  activity, //     frekvenční terapie
+  waves, //        frekvenční terapie (alternative)
+  'audio-waveform': audioWaveform,
+  zap, //          frekvenční / plazmový generátor
+  magnet, //       magnetoterapie
+  baby, //         pro těhotné
+  ruler,
+  plug,
+  thermometer,
+};
+
+interface Props {
+  name: LucideName;
+  class?: string;
+  /** Square, in px. Default 24. Prefer sizing with a class (`size-6`) in layouts. */
+  size?: number;
+  strokeWidth?: number;
+  /** Only when the icon stands alone and must be announced. */
+  label?: string;
+  [key: string]: unknown;
+}
+
+function prepare(source: string): string {
+  return source
+    .replace(/^[\s\S]*?<svg[^>]*>/, '')
+    .replace(/<\/svg>[\s\S]*$/, '')
+    .trim();
+}
+
+/*
+ * `rest` is not cosmetic: Astro hands a child the parent's `data-astro-cid-…`
+ * as a prop, and a root rendered through `set:html` does not pick it up on its
+ * own. Without the spread, a scoped rule in the caller silently matches nothing.
+ */
+const { name, class: className, size = 24, strokeWidth = 1.75, label, ...rest } = Astro.props;
+const a11y = label
+  ? { role: 'img' as const, 'aria-label': label }
+  : { 'aria-hidden': 'true' as const };
+---
+
+<svg
+  class={className}
+  {...rest}
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  focusable="false"
+  {...a11y}
+  set:html={prepare(SOURCES[name])}
+/>

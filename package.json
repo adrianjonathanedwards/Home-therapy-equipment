@@ -1,0 +1,35 @@
+{
+  "name": "home-therapy-equipment",
+  "version": "0.1.0",
+  "private": true,
+  "description": "hometherapyequipment.cz — pronájem terapeutických přístrojů pro domácí použití, Brno. Astro, static, Cloudflare Pages.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "sync": "astro sync",
+    "check": "astro check",
+    "build:fonts": "node tools/build-fonts.mjs",
+    "build:icons": "node tools/build-icons.mjs",
+    "verify:fonts": "node tools/verify-font-coverage.mjs public/fonts/source-serif-4-var.woff2 public/fonts/atkinson-hyperlegible-next-var.woff2"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.2.1",
+    "lucide-static": "^1.31.0",
+    "motion": "^13.1.0",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "subset-font": "^2.5.0",
+    "typescript": "^6.0.3",
+    "wawoff2": "^2.0.1"
+  }
+}

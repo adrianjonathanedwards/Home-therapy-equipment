@@ -1,0 +1,15 @@
+# STUB (Data agent, Wave 1). The Copy agent rewrites intro, metaDescription and
+# faq in Wave 2. name, h1, icon and order are final unless the orchestrator
+# says otherwise. The filename is the slug and the URL: /frekvencni-terapie
+name: Frekvenční terapie
+h1: Pronájem přístrojů pro frekvenční terapii
+# metaTitle: optional override; default "{h1} v Brně" from src/lib/seo.ts
+metaDescription: >-
+  PLACEHOLDER (Copy, Wave 2): popis kategorie Frekvenční terapie pro vyhledávače.
+  Pronájem přístrojů s osobním vyzvednutím v Brně.
+intro: |
+  PLACEHOLDER (Copy, Wave 2): úvodní text kategorie Frekvenční terapie, 150–300 slov
+  v markdownu. Popisuje přístroje a průběh pronájmu, bez zdravotních tvrzení.
+icon: waves
+order: 10
+faq: []

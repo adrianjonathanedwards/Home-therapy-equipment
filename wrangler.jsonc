@@ -1,0 +1,12 @@
+{
+  "name": "home-therapy-equipment",
+  "compatibility_date": "2026-09-17",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    // Workers assets default to "auto-trailing-slash": /pronajem -> /pronajem/.
+    // The site is trailingSlash: 'never' (astro.config.mjs); match it, or any
+    // redirect back to the slashless URL would loop.
+    "html_handling": "drop-trailing-slash"
+  }
+}

@@ -1,0 +1,141 @@
+---
+/**
+ * The Home therapy equipment logo: the mark redrawn as inline SVG, plus the
+ * wordmark as live text (indexable, translatable by nobody, crisp at any size).
+ *
+ * The mark is the client's PNG (client-source/logo/pujcovna_logo.png) redrawn on
+ * its own 1024 grid with the colours sampled from it: pale-cyan rounded square
+ * (led #E9F9FB), red roof (srdce #E31E24) over a cyan house (azur #5BD9E3), red
+ * heart outlined in the square's colour, ECG line through the heart.
+ *
+ * PROPS
+ *   variant  'full' (default): mark + stacked wordmark. 'mark': the square alone.
+ *   tone     'light' (default): for papir / led / bila grounds, wordmark inkoust.
+ *            'dark': for the inkoust footer / dark band, wordmark papir.
+ *            The mark itself does not change: it carries its own pale square,
+ *            which is what lets it sit on the dark footer (the client has no
+ *            light-on-dark version; pujcovna_logo_bila.png is the same colour mark
+ *            on an opaque white square).
+ *   class    sizing and spacing. Everything is in em off the root's font-size
+ *            (default `text-lead`), so `class="text-title-s"` scales the lot.
+ *
+ * ACCESSIBLE NAME
+ *   'full': the SVG is aria-hidden; the visible words are the name.
+ *   'mark': the SVG is role="img" with aria-label "Home therapy equipment".
+ * Wrap it in the home link yourself: <a href="/" class="no-underline"><Logo /></a>.
+ *
+ * Never recolour the mark, never animate it, never put it on a photograph.
+ */
+interface Props {
+  variant?: 'full' | 'mark';
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { variant = 'full', tone = 'light', class: className } = Astro.props;
+const NAME = 'Home therapy equipment';
+const isMark = variant === 'mark';
+---
+
+<span
+  class:list={['logo', tone === 'dark' && 'logo--on-dark', className]}
+  role={isMark ? 'img' : undefined}
+  aria-label={isMark ? NAME : undefined}
+>
+  <svg
+    class="logo-mark"
+    viewBox="0 0 1024 1024"
+    width="48"
+    height="48"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <!-- The rounded square: the logo's own ground. -->
+    <rect class="plate" width="1024" height="1024" rx="112"></rect>
+    <!-- Roof. -->
+    <path
+      class="red"
+      d="M172 345v-8c2-12 7-21 16-29L474 60c22-19 54-19 76 0l286 248c9 8 14 17 16 29v8Z"
+    ></path>
+    <!-- House body, bottom-left corner rounded like the original. -->
+    <path class="cyan" d="M172 368h680v559H214a42 42 0 0 1-42-42Z"></path>
+    <!-- Below the heart's right lobe the original shows the plate, not the house. -->
+    <rect class="plate" x="655" y="600" width="250" height="360"></rect>
+    <!-- Heart, with a plate-coloured outline painted UNDER its fill. -->
+    <path
+      class="red heart"
+      d="M655 600c-30-45-65-55-110-55-75 0-127 55-127 135 0 40 12 65 37 95 45 55 145 120 200 170 55-50 155-115 200-170 25-30 37-55 37-95 0-80-52-135-127-135-45 0-80 10-110 55Z"
+    ></path>
+    <!-- ECG line, pokes out of the heart on the left as in the original. -->
+    <path class="ecg" d="M390 738h207l35-126 21 256 31-130h201"></path>
+  </svg>
+  {
+    !isMark && (
+      <span class="logo-word">
+        <span>Home therapy</span> <span>equipment</span>
+      </span>
+    )
+  }
+</span>
+
+<style>
+  /* In the components layer so a caller's utilities (text-*, gap-*) win. */
+  @layer components {
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      font-size: var(--text-lead);
+      color: var(--color-inkoust);
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      flex: none;
+      width: 2.25em;
+      height: 2.25em;
+    }
+
+    .plate {
+      fill: var(--color-led);
+    }
+
+    .red {
+      fill: var(--color-srdce);
+    }
+
+    .cyan {
+      fill: var(--color-azur);
+    }
+
+    .heart {
+      stroke: var(--color-led);
+      stroke-width: 44;
+      paint-order: stroke;
+    }
+
+    .ecg {
+      fill: none;
+      stroke: var(--color-led);
+      stroke-width: 22;
+      stroke-linejoin: miter;
+      stroke-miterlimit: 12;
+    }
+
+    /* Stacked lockup: two lines ≈ the height of the mark. */
+    .logo-word {
+      font-family: var(--font-display);
+      font-weight: var(--font-weight-semibold);
+      line-height: 1.05;
+      color: var(--color-inkoust);
+    }
+
+    .logo-word > span {
+      display: block;
+    }
+
+    .logo--on-dark .logo-word {
+      color: var(--color-papir);
+    }
+  }
+</style>

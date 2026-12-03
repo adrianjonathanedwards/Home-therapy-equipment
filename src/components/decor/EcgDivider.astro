@@ -1,0 +1,71 @@
+---
+/**
+ * Section divider: a thin rule with the logo's ECG blip in it. The site's one
+ * signature motif, and the only place `srdce` appears outside the logo.
+ *
+ * Purely decorative: `aria-hidden`, no role, not an <hr> (an <hr> announces a
+ * thematic break, and a screen reader does not need one between every band).
+ *
+ * The blip is a fixed-size SVG between two flexible rules, so it never stretches
+ * however wide the divider is. The SVG's flat line sits exactly on the rules'
+ * centre line; both are 2 px (0.125rem), and the SVG keeps its stroke at 2 px
+ * with `vector-effect: non-scaling-stroke`.
+ *
+ * Use it between sections on papir / led grounds (srdce: 4.59:1 / 4.33:1), at
+ * most once or twice per page. Place it inside `.wrap` if it should align with
+ * the content. Spacing is the caller's: `<EcgDivider class="my-12" />`.
+ * Not on the inkoust band (2.63:1 there; decorative, but muddy).
+ *
+ * No animation. An ECG line that "beats" reads as a health claim.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['ecg-divider', className]} aria-hidden="true">
+  <span class="ecg-rule"></span>
+  <svg class="ecg-blip" viewBox="0 0 72 40" width="72" height="40" focusable="false">
+    <path d="M0 20h24l6-14 8 28 6-14h28" vector-effect="non-scaling-stroke"></path>
+  </svg>
+  <span class="ecg-rule ecg-rule--long"></span>
+</div>
+
+<style>
+  @layer components {
+    .ecg-divider {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .ecg-rule {
+      flex: 1 1 0;
+      height: 0.125rem;
+      background-color: var(--color-srdce);
+    }
+
+    /* The blip sits left of centre, as the line enters the heart in the logo. */
+    .ecg-rule--long {
+      flex-grow: 2;
+    }
+
+    .ecg-blip {
+      flex: none;
+      width: 4.5rem;
+      height: 2.5rem;
+      overflow: visible;
+    }
+
+    .ecg-blip path {
+      fill: none;
+      stroke: var(--color-srdce);
+      stroke-width: 2;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+  }
+</style>

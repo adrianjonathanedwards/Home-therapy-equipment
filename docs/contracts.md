@@ -1,0 +1,283 @@
+# Contracts — read before touching anything
+
+The site is built by several agents in parallel. This file is the interface between them.
+**If you need something that is not here, do not invent a parallel version — use the closest
+contract and leave a `// CONTRACT-NOTE:` comment explaining the gap; the orchestrator resolves it.**
+
+Short brief: [00-brief.md](00-brief.md). Plan with all decisions: [00-plan.md](00-plan.md).
+Open client facts: [todo-klient.md](todo-klient.md). Hermanka originals to adapt from:
+`reference/hermanka/src/**` (read-only; never import from `reference/`).
+
+---
+
+## 0. Global rules
+
+- Astro 7 static, Tailwind v4 tokens in `@theme` (default namespaces reset to `initial` — only our
+  tokens exist). **No React/Vue/Svelte.** JavaScript only where listed in §6.
+- Language: Czech UI and content. `<html lang="cs">`. Brand name stays English:
+  **Home therapy equipment** (never translate, never abbreviate in UI).
+- Every `<img>` via `astro:assets` `<Image>`/`<Picture>` with width/height and Czech alt.
+- Czech typography: run user-visible strings through `nbsp()` from `src/lib/typo.ts` where they
+  come from data; in hand-written markup use `&nbsp;` after one-letter words (v, k, s, z, o, u, a, i)
+  and between number and unit (`130&nbsp;Kč`). Quotes „…“. No em dash in rendered text; use en dash
+  `–` with spaces.
+- Tokens or nothing: no raw hex, no raw px for colour/type/radius in components.
+- Path alias `@/*` → `src/*`.
+- Health-claims rule (copy): describe the device and the manufacturer's stated purpose; never
+  promise treatment/cure/effects; no disease or pathogen claims.
+- Missing client facts: data field `null` + UI fallback text; record the item in
+  `docs/todo-klient.md`. In code comments mark with `TODO(klient):`.
+
+## 1. Design tokens (`src/styles/global.css`, owner: Design agent)
+
+Colour utilities: `bg-*`, `text-*`, `border-*` with these names only:
+
+| Token | Role |
+|---|---|
+| `papir` | page ground (warm off-white) |
+| `led` | alternating bands, photo tiles (logo's pale cyan) |
+| `azur` | brand fill: icons, illustration, tile accents — never text |
+| `mor` | primary buttons, links, focus ring |
+| `mor-tmava` | hover/active for `mor`; text-on-light emphasis |
+| `inkoust` | body text, dark ground (footer) |
+| `inkoust-jemny` | secondary text (must still pass 4.5:1 on papir and led) |
+| `srdce` | logo red: heart/ECG motif, thin accent line only — never buttons/prices/text blocks |
+| `chyba` | form error text/border (always with icon + words) |
+| `uspech` | availability "skladem" glyph/text (passes 4.5:1) |
+| `linka` | hairlines, table rules |
+| `bila` | pure white (cards on led bands) |
+
+Fonts: `font-display` (Source Serif 4, 600) for h1–h3; `font-body` (Atkinson Hyperlegible Next,
+400/600) for everything else.
+Text sizes: `text-caption`, `text-body`, `text-lead`, `text-title-s`, `text-title-m`,
+`text-title-l`, `text-display`. Weights: `font-normal`, `font-semibold`.
+Radius: `rounded-sm` (8px), `rounded-md` (12px), `rounded-lg` (16px), `rounded-pill`.
+Shadows: `shadow-raised`, `shadow-float`. Breakpoints `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem.
+Containers: `max-w-site`, `max-w-prose`.
+
+Global classes (defined in `global.css`, use them, do not redefine):
+`.wrap` (site container + gutters), `.section` (vertical rhythm), `.section--led` (led band),
+`.section--inkoust` (dark band), `.btn` + `.btn--primary` / `.btn--secondary` / `.btn--ghost` /
+`.btn--lg`, `.link`, `.card`, `.tile` (led photo tile, rounded-lg, object-fit contain),
+`.badge`, `.eyebrow`, `.prose` (markdown bodies), `.sr-only`, `.js-motion` reveal gate
+(`data-reveal` attribute on elements).
+
+## 2. Shared components owned by the Design agent
+
+| File | Props | Notes |
+|---|---|---|
+| `src/components/Logo.astro` | `{ variant?: 'full' \| 'mark'; class?: string }` | Mark + wordmark "Home therapy equipment" as live text. Uses `src/assets/brand/logo-mark.png` (Assets agent) or an inline SVG redraw of the mark |
+| `src/components/Icon.astro` | `{ name: IconName; class?: string; ...rest }` | Interface icons; spread `...rest` |
+| `src/components/IconLucide.astro` | `{ name: LucideName; class?; size? }` | `?raw` lucide-static import, zero JS. Export the `LucideName` union |
+| `src/components/decor/EcgDivider.astro` | `{ class?: string }` | Thin ECG line from the logo, inline SVG, `aria-hidden`, colour `srdce` |
+
+Icons needed at minimum: phone, mail, map-pin, clock, calendar, check, check-circle, x,
+chevron-down, chevron-right, arrow-right, menu, package, shield-check, sparkles(no — avoid),
+hand-heart, home, sun (světelná), activity/waves (frekvenční), magnet (magnetoterapie),
+baby (pro těhotné), file-text, download, info, alert-triangle, user, message-square.
+
+## 3. Content collections (`src/content.config.ts`, owner: Data agent)
+
+```
+src/content/products/{slug}.md      # one file per device; filename = slug
+src/content/categories/{slug}.yaml  # one file per category; filename = slug
+src/content/faq.yaml                # global FAQ, array
+```
+
+**categories** (yaml): `name` (e.g. "Světelná terapie"), `h1` ("Pronájem přístrojů pro světelnou
+terapii"), `metaTitle?`, `metaDescription` (140–160 chars), `intro` (markdown string, 150–300 words),
+`icon` (LucideName), `order` (number), `faq` (array of {q, a}, may be empty).
+
+**products** (md frontmatter; body = "Popis zařízení" markdown):
+```yaml
+name: Biolampa Bioptron            # short display name
+h1: Pronájem biolampy Bioptron     # optional; default "Pronájem {name}"
+model: null                        # exact model, null = TODO(klient)
+manufacturer: Bioptron AG (Zepter Group)
+category: svetelna-terapie         # reference('categories')
+order: 10
+summary: …                         # 1 sentence ≤ 160 chars, for cards + hero
+metaTitle: null                    # optional override; default from src/lib/seo.ts
+metaDescription: …                 # 140–160 chars
+images:                            # first = primary; paths relative to the .md file; MAY BE EMPTY (no photo yet → placeholder tile)
+  - src: ../../assets/products/bioptron-univerzalni.jpg
+    alt: …                         # Czech, descriptive
+variants:                          # ≥1; first variant drives "od …"
+  - id: univerzalni
+    name: Univerzální
+    price: 130                     # Kč, integer; null = "cena na dotaz"
+    unit: den                      # den | mesic | tehotenstvi
+    note: null                     # optional, e.g. "včetně PC s aplikací"
+deposit: null                      # Kč integer; null = "výše kauce dle zařízení – sdělíme při potvrzení"
+minPeriod: null                    # e.g. "7 dní"; null = not shown
+availability: skladem              # skladem | vypujceno | na-dotaz
+availableFrom: null                # ISO date when vypujceno
+inBox: []                          # strings
+intendedUse: …                     # manufacturer's stated purpose, neutral, 1–3 sentences
+specs: []                          # [{label, value}]
+manuals: []                        # [{title, file}] file = "/docs/…pdf" (public/)
+safety: []                         # warnings/contraindications (manufacturer's)
+faq: []                            # [{q, a}] device-specific
+related: []                        # product slugs
+draft: false
+reviewNotes: null                  # NOT rendered: notes for client (rewritten claims, open facts)
+```
+
+**faq.yaml**: array of `{ id, topic: 'pronajem' | 'kauce' | 'vyzvednuti' | 'zarizeni', q, a }`.
+
+## 4. Library (`src/lib/*`, owner: Data agent)
+
+| Module | Exports |
+|---|---|
+| `content.ts` | `getProducts()` (non-draft, by `order`), `getProduct(slug)`, `getCategories()` (by order), `productsInCategory(catSlug)`, `productUrl(slug)` → `/pronajem/{slug}`, `categoryUrl(slug)` → `/{slug}`, `getGlobalFaq(topic?)` |
+| `price.ts` | `formatCzk(n)` → "1 800 Kč" (cs-CZ, no-break spaces), `unitLabel(unit)` → "den" / "měsíc" / "celé těhotenství", `formatVariantPrice(v)` → "130 Kč/den" / "1 500 Kč za celé těhotenství" / "Cena na dotaz", `fromPrice(product)` → "od 130 Kč/den", `perDayHint(v)` → "≈ 60 Kč/den" (mesic only, else null), `depositLabel(product)` |
+| `typo.ts` | `nbsp(text)` (one-letter words + number–unit), `stripMd(text)` for meta/JSON-LD |
+| `seo.ts` | `productTitle(p)` → "Pronájem {name} v Brně – od 130 Kč/den" (≤ 60 chars before the site suffix; falls back to shorter forms), `categoryTitle(c)`, `SITE_SUFFIX` = " \| Home therapy equipment" |
+| `jsonld.ts` | `organization()`, `website()`, `breadcrumbs(items: {name, url}[])`, `productNode(p, category)`, `faqPage(items)`, `graph(...nodes)` → `{ '@context', '@graph' }`. Product = `Product` + one `Offer` per variant with `businessFunction: 'http://purl.org/goodrelations/v1#LeaseOut'`, `priceSpecification: UnitPriceSpecification {price, priceCurrency:'CZK', unitCode: DAY \| MON, referenceQuantity}`, availability mapped (skladem→InStock, vypujceno→OutOfStock, na-dotaz→PreOrder... use `BackOrder`), `seller` → organization `@id`. No Medical* types. Offers with price null are omitted. |
+
+`src/data/site.ts` (owner: Data agent) exports `SITE`, `COMPANY`, `PICKUP`, `ORDER_ENDPOINT`,
+`WEB3FORMS_ACCESS_KEY: string | null`, `GTM_ID: string | null`, `SOUHLAS`, `NAV`, `FOOTER_NAV`,
+`VOP`. Unknown values are `null`. Known facts: company Inrespect s.r.o., IČO 27693384, sídlo
+Preslova 393/18A, 602 00 Brno; not a VAT payer (prices final); pickup in Brno only; VOP v1.0 valid
+from 1. 8. 2026.
+
+`NAV`: Přístroje `/pronajem`, Jak to funguje `/jak-to-funguje`, Časté dotazy `/caste-dotazy`,
+Kontakt `/kontakt`. Header CTA: "Objednat" → `/objednavka`.
+
+### 2.1 Design system as built in Wave 1 (overrides §1–§2 where they differ)
+
+Full reference: `docs/02-design-system.md` (palette + contrast table, type scale, §7 checklist).
+Live demo: `/dev/styleguide`.
+
+- **`Logo`** also takes `tone?: 'light' | 'dark'`. Use `<Logo tone="dark" />` on `.section--inkoust`
+  (footer). The mark is an inline SVG; `src/assets/brand/logo-bila.png` is NOT a dark-ground logo,
+  so never use it.
+- **`Icon`** takes `IconName = 'ekg' | 'srdce-ekg' | LucideName`; both icon components take
+  `size`, `strokeWidth`, `label` (accessible name; omit for decorative). `LucideName` is a
+  70-name union exported from `IconLucide.astro`. **A category `icon` must be in that union**
+  (the content schema accepts any Lucide name, the component does not).
+- **`text-body` / `text-lead`** are responsive by themselves (18/22 px → 20/25 px at `lg`).
+  Don't add breakpoint overrides.
+- Form controls have base styles (48 px, red border on `aria-invalid="true"`): use plain
+  `<input>`/`<select>`/`<textarea>`, don't restyle them.
+- `html.nav-open` exists for the mobile menu (`motion.ts`).
+- **Lightbox CSS is not in `global.css`.** Scope it inside `Lightbox.astro`.
+- **BaseLayout must:** preload both `/fonts/*.woff2` with `crossorigin`; add the inline `<head>`
+  script that sets `js-motion` on `<html>` plus a watchdog that removes it if `motion.ts` doesn't
+  boot; `motion.ts` adds `.is-revealed` to `[data-reveal]` elements as they enter the viewport.
+- **Fonts lack U+00B5 (µ), U+202F and soft hyphen.** Write micro as Greek `μ` (U+03BC), e.g. `μT`.
+- `/fonts/*` is cached immutable under stable names: changing a subset after launch means a new
+  file name (and updating the `verify:fonts` npm script).
+
+### 4.1 Data + library as built in Wave 1 (overrides the tables above where they differ)
+
+Read the source for full signatures; the JSDoc on every export is the reference.
+
+- **Extra modules:** `src/lib/model.ts` (shared enums + plain types, no Astro imports) and
+  `src/lib/urls.ts` (route builders). `content.ts` re-exports `productUrl`, `categoryUrl`,
+  `orderUrl(slug?)`, `absoluteUrl(path)`; also `getCategory(slug)`, `getProductCategory(p)`,
+  `getRelated(p, limit = 3)`, types `Product`, `Category`, `GlobalFaq`.
+- **price.ts:** every product helper takes the entry *or* its `.data`. Also `formatNumber`,
+  `leadVariant(p)`, constants `PRICE_ON_REQUEST`, `DEPOSIT_ON_REQUEST`
+  ("Výši kauce sdělíme při potvrzení objednávky"), `DEPOSIT_LABEL` ("Vratná kauce").
+  `fromPrice()` prefixes "od" only for `den`/`mesic`; a `tehotenstvi` price is one flat fee →
+  "1 500 Kč za celé těhotenství". `depositLabel()` returns "Bez kauce" for 0.
+- **seo.ts:** `productTitle()` builds from `h1` when it starts with "Pronájem" (correct Czech
+  case: „Pronájem biolampy Bioptron v Brně – od 130 Kč/den“). Also `withSiteSuffix(title)`,
+  `TITLE_MAX = 60`.
+- **jsonld.ts:** `breadcrumbs()` and `faqPage()` return `null` for empty input; `graph()` drops
+  nulls, flattens arrays, merges nested graphs and de-duplicates by `@id`. `ORG_ID`,
+  `WEBSITE_ID` exported. `tehotenstvi` → no `unitCode`, `unitText: "celé těhotenství"`.
+  `na-dotaz` → `BackOrder`. Organization is a `LocalBusiness` only once `PICKUP.address` is set.
+  It uses `/apple-touch-icon.png` as the logo.
+- **site.ts additions:** `NAV_CTA`, `SITE.tagline` (delivery promise removed, todo #6),
+  `SITE.telHref`, `PICKUP.addressFallback` / `hoursFallback`, `COMPANY.dphNote`,
+  `COMPANY.sidlo.text`, `VOP.platnostOdText`, types `NavLink`, `NavGroup`.
+- **`SOUHLAS` has two halves:** cookie consent for the GTM loader, Hermanka shape
+  (`klic: 'hte-souhlas'`, `verze`, `platnostMs`, `ga4Id`; **skip the `ga-disable-` switch while
+  `ga4Id` is null**), and the form texts `SOUHLAS.vop` / `SOUHLAS.osobniUdaje`, each
+  `{ pred, odkaz, href, za }` rendered as one sentence with a link.
+- **Schema strictness:** unknown frontmatter keys fail the build; `slug` in frontmatter is
+  rejected (filename is the slug); `metaDescription` 110–170 chars (aim for 140–160);
+  `summary` ≤ 160; `manufacturer` nullable; `manuals[].file` must be `/docs/….pdf` or https;
+  category `icon` must be a real lucide-static name.
+- **`faq` collection** is empty until `src/content/faq.yaml` exists (Copy, Wave 2); until then
+  `getGlobalFaq()` logs "collection faq does not exist or is empty". Harmless.
+- **Build report:** `tools/todo-report.mjs` is wired into `astro.config.mjs`. It counts a
+  marker only as `TODO(klient):` with the colon, outside backticks.
+
+## 5. Layout + components (owners per §7)
+
+**`src/layouts/BaseLayout.astro`** props:
+`{ title: string; description: string; ogImage?: string; noindex?: boolean; jsonld?: object | object[]; }`
+— appends `SITE_SUFFIX` unless `title` already contains the brand; canonical from URL; emits
+sitewide `organization()` + `website()` graph plus page `jsonld`; GTM consent loader exactly as
+Hermanka (renamed `hteMereni`), only when `GTM_ID` set; `<CookieBanner/>` only when `GTM_ID` set.
+Slots: default (inside `<main id="obsah">`), `head`.
+
+**`src/components/Breadcrumbs.astro`** `{ items: { name: string; href: string }[] }` — visual only
+(last item `aria-current="page"`, not a link). Pages pass the same items to `breadcrumbs()` in
+`jsonld`.
+
+**Product UI** (`src/components/product/*`):
+| Component | Props |
+|---|---|
+| `ProductCard.astro` | `{ product: CollectionEntry<'products'>; headingLevel?: 2 \| 3 }` |
+| `PriceTable.astro` | `{ product }` — table of variants (name, price, ≈/den hint), deposit row, minPeriod, "Vyzvednutí osobně v Brně" line |
+| `AvailabilityBadge.astro` | `{ availability; availableFrom?: Date \| null }` — glyph + text, never colour alone |
+| `SpecsTable.astro` | `{ specs: {label, value}[] }` — `<table>`, renders nothing if empty |
+| `ProductGallery.astro` | `{ images; name; slug }` — primary large tile + thumbs; triggers carry `data-lightbox data-lightbox-group={slug}` and `href` to the full image |
+| `StickyOrderBar.astro` | `{ product }` — mobile only (< md), "od …" + "Objednat" → `#objednat` |
+| `HowItWorks.astro` | `{ variant?: 'full' \| 'compact'; headingLevel?: 2 \| 3 }` — 4 steps: Vyberte přístroj → Odešlete objednávku → Vyzvedněte v Brně → Vraťte, kauce zpět |
+| `FaqList.astro` | `{ items: {q, a}[]; heading?: string; id?: string }` — `<details>`; `a` is markdown-lite (paragraphs, links) |
+| `CategoryCard.astro` | `{ category: CollectionEntry<'categories'>; count: number; from?: string }` |
+| `TrustBadges.astro` | `{}` — Osobní předání v Brně · Vratná kauce · Zkontrolováno a vyčištěno · Návod v češtině |
+| `CallBox.astro` | `{ heading?: string }` — "Nevíte si rady?" + phone/email from `SITE` (hides missing ones; falls back to link to `/kontakt`) |
+| `Disclaimer.astro` | `{}` — short neutral notice consistent with VOP 9.5/10.4 |
+
+**Order form** `src/components/OrderForm.astro`
+`{ products: CollectionEntry<'products'>[]; preselect?: { slug: string; variantId?: string }; id?: string; heading?: string }`
+Native `<form method="POST" action={ORDER_ENDPOINT}>`, works with JS off. Fields (name attr):
+`pristroj` (select; option value = human-readable "Name – Variant (130 Kč/den)"; preselected
+server-side from `preselect`), `vyzvednuti` (date, required), `delka` (text, required, e.g.
+"14 dní"), `jmeno`*, `email`*, `telefon`*, `zprava`, `souhlas_vop`* (checkbox, links to
+`/obchodni-podminky`), hidden `odkud`, `subject`, `from_name`, `redirect`
+(→ `/objednavka/dekujeme`), `access_key`, honeypot `botcheck`. Privacy line links
+`/ochrana-osobnich-udaju`. Optional enhancement (`/objednavka` only): `?pristroj=slug` preselects.
+When `WEB3FORMS_ACCESS_KEY` is null the form still renders; a `data-unconfigured` attribute is set
+and in `import.meta.env.DEV` a visible notice says the inbox is not configured yet.
+
+## 6. JavaScript allowance
+
+`src/scripts/motion.ts` (reveals, mobile nav, lightbox), the consent loader + `CookieBanner`
+script, `/objednavka` preselect enhancement. Nothing else. No third-party script except GTM after
+consent.
+
+## 7. File ownership by wave
+
+| Wave | Agent | Model | Owns (creates/edits only these) |
+|---|---|---|---|
+| 1 | Design | opus | `src/styles/global.css`, `tools/build-fonts.mjs`, `tools/charset.mjs`, `public/fonts/*`, `src/components/{Logo,Icon,IconLucide}.astro`, `src/components/decor/*`, `docs/02-design-system.md`, `src/pages/dev/styleguide.astro` (noindex; excluded from sitemap; removed before launch) |
+| 1 | Data | opus | `src/content.config.ts`, `src/data/site.ts`, `src/lib/*`, `tools/todo-report.mjs`, one sample `src/content/products/_sample.md` (draft: true) + `src/content/categories/*.yaml` stubs |
+| 1 | Assets | haiku | `src/assets/products/*`, `src/assets/brand/*`, `tools/build-icons.mjs`, `public/favicon.png`, `public/apple-touch-icon.png`, `public/og-default.jpg`, `public/docs/vop-v1.0.pdf` |
+| 2 | Chrome | sonnet | `src/layouts/BaseLayout.astro`, `src/components/{SiteHeader,SiteFooter,Breadcrumbs,CookieBanner,Lightbox}.astro`, `src/scripts/motion.ts` |
+| 2 | Product UI | sonnet | `src/components/product/*` |
+| 2 | Order form | sonnet | `src/components/OrderForm.astro`, `src/pages/objednavka/*` |
+| 2 | Copy | opus | `src/content/products/*.md`, `src/content/categories/*.yaml`, `src/content/faq.yaml`, `docs/todo-klient.md` |
+| 2 | Legal | haiku | `src/pages/obchodni-podminky.astro` |
+| 3 | Home | sonnet | `src/pages/index.astro`, `src/pages/pronajem/index.astro`, `src/components/home/*` |
+| 3 | Routes | opus | `src/pages/pronajem/[slug].astro`, `src/pages/[kategorie].astro` |
+| 3 | Info | sonnet | `src/pages/{jak-to-funguje,caste-dotazy,kontakt,ochrana-osobnich-udaju,404}.astro`, `public/robots.txt`, `src/pages/llms.txt.ts` |
+| all | Orchestrator | — | `astro.config.mjs`, `package.json`, `tools/headers.mjs`, `docs/contracts.md`, `docs/00-plan.md`, git |
+
+Before finishing, every agent runs `npm run check` and `npm run build` and fixes errors **in its own
+files**. Errors in someone else's files: report them, do not fix.
+
+**Running Node in an agent shell.** Node was installed after the editor started, so it may be
+missing from PATH: in Bash run `export PATH="/c/Program Files/nodejs:$PATH"` first; in PowerShell
+`$env:Path = "$env:ProgramFiles\nodejs;" + $env:Path`.
+
+**Building while other agents work.** Several agents run at once and `dist/` is shared, so build
+into your own folder: `npx astro build --outDir .qa/build-<your-agent-name>` (`.qa/` is
+gitignored). `npm run check` is safe to run anytime. Never start or stop the dev server on
+port 4321 (the user is looking at it).
