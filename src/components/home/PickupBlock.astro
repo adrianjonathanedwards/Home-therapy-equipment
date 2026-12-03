@@ -1,0 +1,37 @@
+---
+/** "Vyzvednutí v Brně": address and hours with fallbacks; map link only when set. */
+import Icon from '@/components/Icon.astro';
+import { PICKUP } from '@/data/site';
+import { nbsp } from '@/lib/typo';
+
+const address = PICKUP.address ?? PICKUP.addressFallback;
+const hours = PICKUP.hours ?? PICKUP.hoursFallback;
+---
+
+<div class="grid gap-8 lg:grid-cols-2 lg:items-center">
+  <div class="max-w-prose">
+    <h2 class="font-display text-title-l font-semibold">Vyzvednutí v&nbsp;Brně</h2>
+    <p class="mt-4 text-lead">
+      Přístroj vám osobně předáme v&nbsp;Brně, ukážeme vám, jak se používá, a&nbsp;sepíšeme
+      předávací protokol.
+    </p>
+  </div>
+  <ul class="card gap-4">
+    <li class="flex items-start gap-3">
+      <Icon name="map-pin" class="mt-1 shrink-0 text-mor" />
+      <span><span class="block font-semibold">Adresa</span>{nbsp(address)}</span>
+    </li>
+    <li class="flex items-start gap-3">
+      <Icon name="clock" class="mt-1 shrink-0 text-mor" />
+      <span><span class="block font-semibold">Hodiny vyzvednutí</span>{nbsp(hours)}</span>
+    </li>
+    {
+      PICKUP.mapUrl && (
+        <li class="flex items-start gap-3">
+          <Icon name="arrow-right" class="mt-1 shrink-0 text-mor" />
+          <a href={PICKUP.mapUrl} rel="noopener">Zobrazit na mapě</a>
+        </li>
+      )
+    }
+  </ul>
+</div>

@@ -1,0 +1,132 @@
+---
+/**
+ * /ochrana-osobnich-udaju: privacy policy (GDPR Art. 13), adapted from
+ * Hermanka. Short and literally true: every claim is something the site does.
+ *
+ * KEEP IN STEP WITH THE CODE. If GTM/GA4 is switched on, the form endpoint
+ * changes or a vendor is added, this page changes with it:
+ *   - controller: COMPANY in src/data/site.ts
+ *   - form processor: ORDER_ENDPOINT (Web3Forms)
+ *   - form fields: src/components/OrderForm.astro (contracts §5)
+ *   - consent: GTM_ID / SOUHLAS in src/data/site.ts, src/components/CookieBanner.astro
+ * The cookie section follows GTM_ID: with it null the site sets no analytics
+ * or marketing cookies and has no banner.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { COMPANY, GTM_ID, SITE } from '@/data/site';
+import { absoluteUrl } from '@/lib/content';
+import { breadcrumbs } from '@/lib/jsonld';
+import { nbsp } from '@/lib/typo';
+
+const crumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Ochrana osobních údajů', href: '/ochrana-osobnich-udaju' },
+];
+const ld = breadcrumbs(crumbs.map((c) => ({ name: c.name, url: absoluteUrl(c.href) })));
+
+// TODO(klient): datum, od kterého zásady platí (nastavit při spuštění webu).
+const platneOd = '1. 8. 2026';
+---
+
+<BaseLayout
+  title="Ochrana osobních údajů"
+  description="Jaké osobní údaje Home therapy equipment (Inrespect s.r.o.) zpracovává při objednávce pronájmu, proč, kdo je zpracovává a jaká máte práva."
+  jsonld={ld}
+>
+  <section class="section">
+    <div class="wrap grid gap-8">
+      <Breadcrumbs items={crumbs} />
+      <div class="max-w-prose">
+        <h1 class="font-display text-display font-semibold">Ochrana osobních údajů</h1>
+        <p class="mt-4 text-lead">
+          {nbsp('Sbíráme jen to, co potřebujeme k vyřízení vaší objednávky. Vaše údaje nikomu neprodáváme.')}
+        </p>
+      </div>
+
+      <article class="prose">
+        <h2>Kdo vaše údaje zpracovává</h2>
+        <p>
+          {nbsp(`Správcem osobních údajů je ${COMPANY.name}, IČO ${COMPANY.ico}, se sídlem ${COMPANY.sidlo.text}, provozovatel webu ${SITE.name}.`)}
+        </p>
+        <p>
+          {
+            SITE.email ? (
+              <>S čímkoli, co se týká vašich údajů, nám napište na <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</>
+            ) : (
+              <>
+                {nbsp('Žádost týkající se vašich údajů nám pošlete prostřednictvím')} <a href="/objednavka">objednávkového formuláře</a>
+                {nbsp(' s poznámkou, že jde o ochranu osobních údajů, nebo písemně na adresu sídla.')}
+              </>
+            )
+          }
+        </p>
+        {/* TODO(klient): e-mail/kontakt pro žádosti o osobní údaje (todo #4); do té doby formulář a adresa sídla. */}
+
+        <h2>Objednávka a kontakt</h2>
+        <p>
+          <strong>Co:</strong>
+          {nbsp(' údaje, které sami zadáte do objednávkového formuláře: jméno, e-mail, telefon, vybraný přístroj, požadovaný den vyzvednutí, délku pronájmu a případnou zprávu. Při předání přístroje spolu sepíšeme předávací protokol.')}
+        </p>
+        <p>
+          <strong>Proč a na jakém základě:</strong>
+          {nbsp(' abychom objednávku vyřídili, ozvali se vám a uzavřeli smlouvu o zapůjčení. Právním základem je jednání o smlouvě na vaši žádost a plnění smlouvy (čl. 6 odst. 1 písm. b) GDPR). Údaje, které musíme uchovávat ze zákona (např. účetní doklady), zpracováváme proto, že nám to ukládá zákon (čl. 6 odst. 1 písm. c) GDPR).')}
+        </p>
+        <p>
+          <strong>Jak dlouho:</strong>
+          {nbsp(' po dobu vyřizování objednávky a trvání smlouvy a poté po dobu, kterou nám ukládají právní předpisy nebo kterou potřebujeme k ochraně svých práv.')}
+        </p>
+        {/* TODO(klient): konkrétní doba uchování (např. neuskutečněné objednávky, údaje po skončení pronájmu); nic nevymýšlet. */}
+        <p>
+          <strong>Kdo k nim má přístup:</strong>
+          {nbsp(' my. Formulář technicky odesílá služba Web3Forms (web3forms.com), která ho doručí do naší e-mailové schránky a je naším zpracovatelem. Údaje nikomu dalšímu nepředáváme, pokud to nevyžaduje zákon.')}
+        </p>
+
+        <h2>Provoz webu</h2>
+        <p>
+          {nbsp('Web běží na službě Cloudflare. Ta při každé návštěvě technicky zpracuje vaši IP adresu a údaje o prohlížeči, aby vám mohla stránku doručit a chránit ji před útoky. Je to náš oprávněný zájem (čl. 6 odst. 1 písm. f) GDPR).')}
+        </p>
+
+        <h2>Cookies a měření návštěvnosti</h2>
+        {
+          GTM_ID ? (
+            <>
+              <p>
+                {nbsp('Bez vašeho souhlasu web neukládá žádné analytické ani marketingové cookies a nic neměří. Při první návštěvě se vás zeptáme; volbu můžete kdykoli změnit nebo odvolat přes odkaz „Nastavení cookies“ v patičce.')}
+              </p>
+              <h3>Nezbytné</h3>
+              <p>
+                {nbsp('Do vašeho prohlížeče (localStorage) uložíme jen to, jak jste se rozhodli, a kdy, aby se vás web neptal pořád dokola. Neobsahuje nic, co by vás identifikovalo. Platí rok, pak se zeptáme znovu.')}
+              </p>
+              <h3>Analytické (jen se souhlasem)</h3>
+              <p>
+                {nbsp('Google Analytics 4 (Google Ireland Limited) přes Google Tag Manager. Vidíme v nich, kolik lidí web navštíví, odkud přišli a jaké stránky čtou, abychom věděli, co zlepšit. Právním základem je váš souhlas (čl. 6 odst. 1 písm. a) GDPR a § 89 odst. 3 zákona č. 127/2005 Sb.). Google může údaje přenášet do USA.')}
+              </p>
+              {/* TODO(klient): doba uchování údajů v GA4 a seznam všech značek v GTM; po změně značek aktualizovat text i SOUHLAS.verze. */}
+            </>
+          ) : (
+            <p>
+              {nbsp('Web nepoužívá analytické ani marketingové cookies a nic neměří, proto se vás na souhlas neptáme.')}
+            </p>
+          )
+        }
+
+        <h2>Vaše práva</h2>
+        <p>Máte právo:</p>
+        <ul>
+          <li>vědět, jaké údaje o vás máme, a dostat jejich kopii,</li>
+          <li>nechat je opravit nebo smazat,</li>
+          <li>omezit jejich zpracování nebo proti němu vznést námitku,</li>
+          <li>dostat je ve strojově čitelné podobě,</li>
+          {GTM_ID && <li>kdykoli odvolat souhlas, aniž by to ovlivnilo, co proběhlo předtím,</li>}
+          <li>
+            podat stížnost u Úřadu pro ochranu osobních údajů, Pplk. Sochora 27, 170&nbsp;00 Praha&nbsp;7,
+            {' '}<a href="https://uoou.gov.cz" rel="noopener noreferrer">uoou.gov.cz</a>.
+          </li>
+        </ul>
+
+        <p class="text-caption text-inkoust-jemny">Platné od {nbsp(platneOd)}.</p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

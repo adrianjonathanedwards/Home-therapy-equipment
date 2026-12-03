@@ -187,7 +187,7 @@ export const SOUHLAS = {
    */
   osobniUdaje: {
     pred: `Údaje z${NB}formuláře použijeme jen k${NB}vyřízení vaší objednávky. `,
-    odkaz: 'Jak s nimi zacházíme',
+    odkaz: `Jak s${NB}nimi zacházíme`,
     href: '/ochrana-osobnich-udaju',
     za: '.',
   },

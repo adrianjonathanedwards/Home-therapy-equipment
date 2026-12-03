@@ -1,0 +1,117 @@
+---
+/**
+ * /kontakt: operator, pickup, phone/e-mail only when set. No map embed, no
+ * contact form of its own: the order form is the way to reach us while phone
+ * and e-mail are null.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import { COMPANY, PICKUP, SITE } from '@/data/site';
+import { absoluteUrl, orderUrl } from '@/lib/content';
+import { breadcrumbs } from '@/lib/jsonld';
+import { nbsp } from '@/lib/typo';
+
+const crumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Kontakt', href: '/kontakt' },
+];
+const ld = breadcrumbs(crumbs.map((c) => ({ name: c.name, url: absoluteUrl(c.href) })));
+const hasDirect = Boolean(SITE.telefon || SITE.email);
+---
+
+<BaseLayout
+  title="Kontakt a místo vyzvednutí v Brně"
+  description="Kontakt na provozovatele Home therapy equipment (Inrespect s.r.o.) a informace o osobním vyzvednutí přístrojů v Brně."
+  jsonld={ld}
+>
+  <section class="section">
+    <div class="wrap grid gap-8">
+      <Breadcrumbs items={crumbs} />
+      <div class="max-w-prose">
+        <h1 class="font-display text-display font-semibold">Kontakt</h1>
+        <p class="mt-4 text-lead">
+          {nbsp('Přístroje půjčujeme k osobnímu vyzvednutí v Brně. Tady najdete, kdo jsme a kde si přístroj převezmete.')}
+        </p>
+      </div>
+
+      <div class="grid items-start gap-6 md:grid-cols-2">
+        <section class="card gap-3" aria-labelledby="napsat-nadpis">
+          <h2 id="napsat-nadpis" class="font-display text-title-s font-semibold">Jak se s námi spojíte</h2>
+          {
+            hasDirect ? (
+              <ul class="grid gap-1">
+                {SITE.telefon && (
+                  <li class="flex items-center gap-3">
+                    <Icon name="phone" class="shrink-0 text-mor" />
+                    {SITE.telHref ? <a href={`tel:${SITE.telHref}`}>{nbsp(SITE.telefon)}</a> : <span>{nbsp(SITE.telefon)}</span>}
+                  </li>
+                )}
+                {SITE.email && (
+                  <li class="flex items-center gap-3">
+                    <Icon name="mail" class="shrink-0 text-mor" />
+                    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <>
+                <p>
+                  {nbsp('Nejjednodušší je odeslat objednávku. Do formuláře můžete napsat i zprávu nebo dotaz a my se vám ozveme.')}
+                </p>
+                <p><a class="btn btn--primary" href={orderUrl()}>Přejít na objednávku</a></p>
+              </>
+            )
+          }
+          {/* TODO(klient): telefon a e-mail (todo #3, #4); do té doby odkaz na objednávku. */}
+        </section>
+
+        <section class="card gap-3" aria-labelledby="vyzvednuti-nadpis">
+          <h2 id="vyzvednuti-nadpis" class="font-display text-title-s font-semibold">Vyzvednutí v Brně</h2>
+          <ul class="grid gap-3">
+            <li class="flex gap-3">
+              <Icon name="map-pin" class="mt-1 shrink-0 text-mor" />
+              <span>{nbsp(PICKUP.address ?? PICKUP.addressFallback)}</span>
+            </li>
+            <li class="flex gap-3">
+              <Icon name="clock" class="mt-1 shrink-0 text-mor" />
+              <span>{nbsp(PICKUP.hours ?? PICKUP.hoursFallback)}</span>
+            </li>
+          </ul>
+          {
+            PICKUP.mapUrl && (
+              <p>
+                <a class="link" href={PICKUP.mapUrl} rel="noopener">Zobrazit na mapě</a>
+              </p>
+            )
+          }
+          <p>{nbsp('Při předání spolu sepíšeme předávací protokol. Postup najdete na stránce')} <a href="/jak-to-funguje">Jak to funguje</a>.</p>
+          {/* TODO(klient): adresa, hodiny a odkaz na mapu výdejního místa (todo #1, #2). */}
+        </section>
+      </div>
+
+      <section class="max-w-prose" aria-labelledby="provozovatel-nadpis">
+        <h2 id="provozovatel-nadpis" class="font-display text-title-m">Provozovatel</h2>
+        <dl class="mt-4 grid gap-3">
+          <div>
+            <dt class="font-semibold">Společnost</dt>
+            <dd>{COMPANY.name}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold">IČO</dt>
+            <dd>{COMPANY.ico}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold">Sídlo</dt>
+            <dd>{COMPANY.sidlo.text}</dd>
+          </div>
+        </dl>
+        <p class="mt-4">{nbsp(COMPANY.dphNote)}</p>
+        <p class="mt-4">
+          <a href="/obchodni-podminky">Obchodní podmínky</a> ·
+          {' '}<a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a>
+        </p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

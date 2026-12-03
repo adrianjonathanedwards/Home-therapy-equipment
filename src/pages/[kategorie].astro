@@ -1,0 +1,208 @@
+---
+/**
+ * /{kategorie}: category landing (docs/00-plan.md §2): breadcrumbs, H1, intro,
+ * the category's devices, how renting works, the category FAQ, call box.
+ *
+ * ROUTING. getStaticPaths returns exactly the category slugs (the filenames in
+ * src/content/categories/), nothing else, so this route can never claim
+ * /kontakt, /pronajem or any other page. Astro also ranks static routes above
+ * this dynamic one; a category slug that collided with a static page would be
+ * a build warning, not a silent override.
+ *
+ * INTRO. The first intro paragraph sits under the H1 as the lead and the
+ * device cards follow it straight away (on a phone the full 150–300-word intro
+ * would push every device far below the fold); the rest of the intro comes
+ * after the cards.
+ *
+ * No JavaScript of its own.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import CallBox from '@/components/product/CallBox.astro';
+import FaqList from '@/components/product/FaqList.astro';
+import HowItWorks from '@/components/product/HowItWorks.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { renderMarkdownLite } from '@/components/product/markdown-lite';
+import {
+  absoluteUrl,
+  categoryUrl,
+  getCategories,
+  productUrl,
+  productsInCategory,
+  type Category,
+} from '@/lib/content';
+import { breadcrumbs, faqPage } from '@/lib/jsonld';
+import { categoryTitle } from '@/lib/seo';
+import { nbsp, stripMd } from '@/lib/typo';
+
+export async function getStaticPaths() {
+  const categories = await getCategories();
+  return categories.map((category) => ({ params: { kategorie: category.id }, props: { category } }));
+}
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+const c = category.data;
+const products = await productsInCategory(category.id);
+const url = categoryUrl(category);
+
+const crumbs = [
+  { name: 'Domů', href: '/' },
+  { name: c.name, href: url },
+];
+
+/* ---- Intro: paragraphs and "- " lists ------------------------------------ */
+/*
+ * CONTRACT-NOTE: renderMarkdownLite() (src/components/product/markdown-lite.ts)
+ * knows paragraphs and links only, but the category intros (Copy agent) use
+ * "- " bullet lists, which it would flatten into one paragraph of "- … - …".
+ * Lists are split out here and each item goes through renderMarkdownLite (so it
+ * stays escaped and link-safe). If markdown-lite learns lists, this can go.
+ */
+type Block = { kind: 'p'; html: string } | { kind: 'ul'; items: string[] };
+const LIST_ITEM = /^[-*]\s+/;
+/** renderMarkdownLite wraps each paragraph in <p>…</p>; we need the inside. */
+const inline = (src: string) =>
+  renderMarkdownLite(src)
+    .map((p) => p.replace(/^<p>/, '').replace(/<\/p>$/, ''))
+    .join(' ');
+
+function introBlocks(src: string): Block[] {
+  return src
+    .replace(/\r\n?/g, '\n')
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block): Block => {
+      const lines = block.split('\n').map((l) => l.trim());
+      if (!LIST_ITEM.test(lines[0])) return { kind: 'p', html: inline(block) };
+      // A line that does not start with "- " continues the item above it.
+      const items: string[] = [];
+      for (const line of lines) {
+        if (LIST_ITEM.test(line)) items.push(line.replace(LIST_ITEM, ''));
+        else items[items.length - 1] += ` ${line}`;
+      }
+      return { kind: 'ul', items: items.map(inline) };
+    });
+}
+
+const blocks = introBlocks(c.intro);
+const lead = blocks[0]?.kind === 'p' ? blocks[0] : null;
+const rest = lead ? blocks.slice(1) : blocks;
+
+/* ---- JSON-LD ------------------------------------------------------------- */
+/* ItemList of the devices shown on the page, in the same order as the cards. */
+const itemList =
+  products.length > 0
+    ? {
+        '@type': 'ItemList',
+        '@id': `${absoluteUrl(url)}#pristroje`,
+        name: stripMd(c.h1),
+        numberOfItems: products.length,
+        itemListElement: products.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          url: absoluteUrl(productUrl(p)),
+          name: p.data.name,
+        })),
+      }
+    : null;
+
+const jsonld = [
+  breadcrumbs(crumbs.map((cr) => ({ name: cr.name, url: absoluteUrl(cr.href) }))),
+  faqPage(c.faq),
+  itemList,
+];
+
+const hasFaq = c.faq.length > 0;
+---
+
+<BaseLayout title={categoryTitle(category)} description={c.metaDescription} jsonld={jsonld}>
+  {/* Breadcrumbs, H1, lead, devices, the rest of the intro. */}
+  <section class="section pt-4 md:pt-6" aria-labelledby="kategorie-nadpis">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+
+      <div class="mt-4 max-w-prose md:mt-6">
+        <h1 id="kategorie-nadpis">{nbsp(c.h1)}</h1>
+        {lead && <p class="mt-5 text-lead" set:html={lead.html} />}
+      </div>
+
+      {
+        products.length > 0 ? (
+          <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {products.map((p) => (
+              <li class="grid">
+                <ProductCard product={p} headingLevel={2} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="mt-10">
+            V&nbsp;této kategorii zatím nenabízíme žádný přístroj. Prohlédněte si{' '}
+            <a href="/pronajem">všechny přístroje</a>.
+          </p>
+        )
+      }
+
+      {
+        rest.length > 0 && (
+          <div class="prose mt-14 lg:mt-20">
+            <h2 id="vice">Co je dobré vědět</h2>
+            {rest.map((b) =>
+              b.kind === 'p' ? (
+                <p set:html={b.html} />
+              ) : (
+                <ul>
+                  {b.items.map((item) => (
+                    <li set:html={item} />
+                  ))}
+                </ul>
+              ),
+            )}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {/* How renting works, compact. */}
+  <div class="section section--led">
+    <div class="wrap">
+      <HowItWorks variant="compact" />
+      <p class="mt-6"><a href="/jak-to-funguje" class="link">Podrobně o&nbsp;průběhu pronájmu</a></p>
+    </div>
+  </div>
+
+  {/* Category FAQ (omitted when empty) + call box. */}
+  <div class="section">
+    {
+      hasFaq ? (
+        <div class="wrap grid gap-8 lg:grid-cols-5 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-10">
+          <div class="lg:col-span-2">
+            <h2 id="dotazy-nadpis">Časté dotazy</h2>
+            <p class="mt-4">
+              Další odpovědi o&nbsp;pronájmu, kauci a&nbsp;vyzvednutí najdete na&nbsp;stránce{' '}
+              <a href="/caste-dotazy">Časté dotazy</a>.
+            </p>
+          </div>
+          <div class="lg:col-span-3 lg:col-start-3 lg:row-span-2 lg:row-start-1">
+            <FaqList items={c.faq} id="dotazy" />
+          </div>
+          <div class="lg:col-span-2 lg:row-start-2 lg:self-start">
+            <CallBox />
+          </div>
+        </div>
+      ) : (
+        <div class="wrap">
+          <div class="max-w-prose">
+            <CallBox />
+          </div>
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

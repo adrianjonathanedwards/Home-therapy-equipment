@@ -1,0 +1,49 @@
+# Home therapy equipment: search engines and AI crawlers are welcome.
+# Cloudflare: "Block AI bots" and the managed robots.txt must stay OFF
+# (Security > Bots), otherwise they override the rules below.
+
+User-agent: *
+Allow: /
+Disallow: /dev/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /dev/
+
+User-agent: SeznamBot
+Allow: /
+Disallow: /dev/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /dev/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dev/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /dev/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /dev/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dev/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /dev/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /dev/
+
+User-agent: Applebot
+Allow: /
+Disallow: /dev/
+
+Sitemap: https://www.hometherapyequipment.cz/sitemap-index.xml

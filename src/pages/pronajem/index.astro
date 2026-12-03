@@ -1,0 +1,77 @@
+---
+/** /pronajem: catalogue grouped by category, with ItemList JSON-LD. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import CallBox from '@/components/product/CallBox.astro';
+import { getProducts, getCategories, categoryUrl, productUrl, absoluteUrl } from '@/lib/content';
+import { breadcrumbs, graph } from '@/lib/jsonld';
+import { nbsp } from '@/lib/typo';
+
+const products = await getProducts();
+const categories = await getCategories();
+
+const groups = categories
+  .map((category) => ({ category, items: products.filter((p) => p.data.category.id === category.id) }))
+  .filter((g) => g.items.length > 0);
+const ordered = groups.flatMap((g) => g.items);
+
+const crumbs = [
+  { name: 'Domů', href: '/' },
+  { name: 'Přístroje', href: '/pronajem' },
+];
+const itemList = {
+  '@type': 'ItemList',
+  name: 'Přístroje k pronájmu',
+  itemListElement: ordered.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: absoluteUrl(productUrl(p)),
+    name: p.data.name,
+  })),
+};
+const jsonld = graph(
+  breadcrumbs(crumbs.map((c) => ({ name: c.name, url: absoluteUrl(c.href) }))),
+  itemList,
+);
+---
+
+<BaseLayout
+  title="Pronájem přístrojů k domácí terapii v Brně"
+  description="Přehled terapeutických přístrojů k pronájmu: frekvenční, světelná a magnetoterapie a přístroj pro těhotné. Ceny předem, osobní vyzvednutí v Brně."
+  jsonld={jsonld}
+>
+  <section class="section">
+    <div class="wrap grid gap-12">
+      <div class="grid gap-6">
+        <Breadcrumbs items={crumbs} />
+        <div class="max-w-prose">
+          <h1 class="font-display text-display font-semibold">Pronájem přístrojů</h1>
+          <p class="mt-4 text-lead">
+            Vyberte si přístroj, u&nbsp;každého najdete cenu, podmínky a&nbsp;návod. Přístroje si vyzvednete osobně
+            v&nbsp;Brně.
+          </p>
+        </div>
+      </div>
+
+      {
+        groups.map((g) => (
+          <section aria-labelledby={`kat-${g.category.id}`} class="grid gap-6">
+            <h2 id={`kat-${g.category.id}`} class="font-display text-title-l font-semibold">
+              <a href={categoryUrl(g.category)} class="text-inkoust">{nbsp(g.category.data.name)}</a>
+            </h2>
+            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {g.items.map((p) => (
+                <li class="grid">
+                  <ProductCard product={p} headingLevel={3} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+
+      <CallBox />
+    </div>
+  </section>
+</BaseLayout>

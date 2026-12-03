@@ -28,7 +28,10 @@ export default defineConfig({
 
   image: {
     // Every content image goes through astro:assets (WebP, responsive widths).
-    responsiveStyles: true,
+    // Off: Astro 7 puts these styles in an `astro.images` cascade layer declared after
+    // Tailwind's, so its `height:auto` beat `.tile img` and photos were cropped in
+    // production builds only. Our own CSS sizes images (global.css base + `.tile`).
+    responsiveStyles: false,
     layout: 'constrained',
   },
 

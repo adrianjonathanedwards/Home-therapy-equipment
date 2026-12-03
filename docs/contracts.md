@@ -247,6 +247,40 @@ server-side from `preselect`), `vyzvednuti` (date, required), `delka` (text, req
 When `WEB3FORMS_ACCESS_KEY` is null the form still renders; a `data-unconfigured` attribute is set
 and in `import.meta.env.DEV` a visible notice says the inbox is not configured yet.
 
+### 5.1 As built in Wave 2 (overrides §5 where they differ)
+
+Read each component's source; these are the facts pages need.
+
+- **BaseLayout**: pass `title` *without* the brand. `jsonld` accepts `object | null | (object|null)[]`
+  (so `jsonld={[breadcrumbs(...), faqPage(...)]}` is fine even when one is null). `ogImage` is a
+  site-root path or absolute URL (default `/og-default.jpg`). Extra head tags:
+  `<Fragment slot="head">…</Fragment>`. The layout already renders header, footer, skip link,
+  `<main id="obsah">` and the Lightbox; pages render only their content.
+- **Breadcrumbs** `{ items: {name, href}[]; class? }`. For JSON-LD pass the same items to
+  `breadcrumbs()` as `{ name, url: absoluteUrl(href) }`. Always start with `{ name: 'Domů', href: '/' }`.
+- **Product UI extras**: `PriceTable`/`SpecsTable` `caption?`; `HowItWorks` `heading?` (`''` omits),
+  step titles at `headingLevel + 1`; `FaqList` `headingLevel?`, items get anchors `{id}-{n}`;
+  `CategoryCard` `headingLevel?` (default 3); cards are fully clickable (one stretched link).
+  `CallBox` always renders its own `<h2>`. `TrustBadges` and `Disclaimer` render no heading.
+  `ProductGallery` takes `entry.data.images` as is (empty → placeholder) and makes its own
+  1600 px lightbox hrefs. `StickyOrderBar` adds its own body padding below `md`.
+- **`renderMarkdownLite(source): string[]`** in `src/components/product/markdown-lite.ts`:
+  escaped paragraphs + safe `[text](url)` links. Use it for category `intro` and FAQ answers.
+- **OrderForm** `{ products; preselect?: { slug; variantId? }; id? = 'objednat'; heading? }`: it
+  wraps itself in `<div id={id}>`, so a product page that renders `<OrderForm … />` already has the
+  `#objednat` target the StickyOrderBar and "Objednat" buttons link to. Pass **all** products
+  (`getProducts()`) plus `preselect`, so a visitor can still switch device.
+- **Content**: product prices are never written in body text (they come from `variants`); a
+  product's body is rendered with `render(entry)` from `astro:content`. `getRelated(p, 3)`,
+  `getProductCategory(p)`, `productsInCategory(slug)`, `getGlobalFaq(topic?)` exist.
+- **Facts you may state** about the rental process are the VOP's, with links
+  (`/obchodni-podminky#bod-N-M`): contract on confirmation (4.2), price and deposit stated in the
+  confirmation (2.2), the rental price is **deducted from the deposit** (6.4, 7) and the rest
+  refunded after inspection (6.3, 15.1–15.2; no deadline: 15.1 is still a placeholder),
+  personal handover with a protocol (8.1a, 8.2), check on receipt (8.3), return with all
+  accessories (13), cancellation 50 % refund if returned within 2 days (16.2), no minimum period
+  (12.1). The site says **pickup in Brno only**; never mention delivery. Never say "kauce zpět".
+
 ## 6. JavaScript allowance
 
 `src/scripts/motion.ts` (reveals, mobile nav, lightbox), the consent loader + `CookieBanner`

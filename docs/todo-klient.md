@@ -26,6 +26,9 @@ in their final report and the orchestrator adds the row. Never delete a row; mar
 | 30 | **Legal check by a lawyer:** the VOP does not mention out-of-court consumer dispute resolution (ČOI / ADR), nor the 14-day withdrawal right for contracts concluded at a distance (our web order form). It also does not say what happens if an order is cancelled **before** pickup (16.2 covers only returns within 2 days of pickup). | VOP, `/obchodni-podminky`, FAQ „Mohu objednávku zrušit?“ | FAQ quotes 16.2 and says „Chcete-li objednávku zrušit ještě před vyzvednutím, dejte nám co nejdřív vědět.“ |
 | 31 | **How payment works in practice:** is the deposit paid up front and the rental price deducted from it after return (VOP 6.4, čl. 7), or is the rental paid separately? Payment method and timing (VOP 5.3 defers to the contract), and the **„ceník“** that čl. 7 refers to. | FAQ „Kolik zaplatím celkem?“, `/jak-to-funguje`, order form | „Výši kauce a způsob platby vám napíšeme v potvrzení objednávky.“ |
 | 32 | **Response time** after an order is sent (how fast you confirm). | thank-you page, FAQ, `/jak-to-funguje` | not stated anywhere |
+| 43 | **Privacy policy: retention periods.** How long are orders and customer data kept (during the rental, after it ends, accounting records)? | `/ochrana-osobnich-udaju` | neutral „po dobu nezbytnou pro plnění smlouvy a podle zákona“ |
+| 44 | **Privacy policy: effective date** („platné od“). Set to 1. 8. 2026 (the VOP date) as a placeholder. | `/ochrana-osobnich-udaju` | 1. 8. 2026 |
+| 45 | **Privacy requests contact:** an e-mail for GDPR requests (ties to #4). | `/ochrana-osobnich-udaju` | order form + registered address |
 
 ## Prices and terms
 
@@ -36,6 +39,7 @@ in their final report and the orchestrator adds the row. Never delete a row; mar
 | 10 | **Minimum rental period** per device (if any). The VOP sets none (12.1: the period is in the contract). | not shown; FAQ says the VOP sets no minimum |
 | 11 | Price for a **longer rental** (weekly/monthly rates for per-day devices?) | only the listed unit price |
 | 12 | ✅ Confirm prices are final (not a VAT payer). Resolved from **VOP 5.2**: „Poskytovatel není plátcem DPH.“ FAQ says no VAT is added. | – |
+| 46 | **VOP 5.2 wording:** it also says prices are „bez DPH (není-li ve Smlouvě výslovně uvedeno jinak)“, which reads oddly next to „není plátcem DPH“ (the site says prices are final). Consider rewording the VOP. | site says „Nejsme plátci DPH, uvedené ceny jsou konečné.“ |
 
 ## Device facts
 
@@ -85,5 +89,5 @@ Each product file repeats its own rewrites in `reviewNotes` (never rendered). Or
 
 - [ ] Domain: confirm `www.hometherapyequipment.cz` as the canonical host (apex redirects to www).
 - [ ] Cloudflare Pages project; **Block AI bots = OFF**, managed robots.txt = OFF.
-- [ ] GTM container ID (`GTM_ID`) + GA4 inside it – optional; consent banner appears only when set.
+- [ ] GTM container ID (`GTM_ID`) + GA4 inside it – optional; consent banner appears only when set. If set: GA4 measurement ID (`SOUHLAS.ga4Id`), GA4 data-retention setting and the list of tags in the container (the privacy page and the cookie banner must name them).
 - [ ] Google Search Console, Seznam Webmaster, Bing Webmaster (+ IndexNow) – submit `/sitemap-index.xml`.

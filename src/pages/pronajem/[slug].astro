@@ -1,0 +1,369 @@
+---
+/**
+ * /pronajem/{slug}: one page per device. Section order is binding
+ * (docs/00-plan.md §2, product template):
+ *
+ *   1 breadcrumbs · 2 hero (gallery | H1, summary, availability, price table,
+ *   CTAs) · 3 Co je v balení · 4 Jak pronájem probíhá · 5 Popis zařízení +
+ *   K čemu je výrobcem určeno · 6 Technické parametry · 7 Návod a dokumenty ·
+ *   8 Bezpečnost · 9 FAQ · 10 order form · 11 related devices · 12 sticky bar
+ *
+ * Bands alternate papir / led and never two led in a row (design system §1.3).
+ * No JavaScript of its own: the gallery's lightbox comes from BaseLayout.
+ *
+ * Everything shown comes from the product file (src/content/products/{slug}.md),
+ * the global FAQ, or facts in contracts §5.1 (VOP). Nothing here states a price,
+ * an effect or delivery.
+ */
+import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import EcgDivider from '@/components/decor/EcgDivider.astro';
+import OrderForm from '@/components/OrderForm.astro';
+import AvailabilityBadge from '@/components/product/AvailabilityBadge.astro';
+import Disclaimer from '@/components/product/Disclaimer.astro';
+import FaqList from '@/components/product/FaqList.astro';
+import HowItWorks from '@/components/product/HowItWorks.astro';
+import PriceTable from '@/components/product/PriceTable.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import ProductGallery from '@/components/product/ProductGallery.astro';
+import SpecsTable from '@/components/product/SpecsTable.astro';
+import StickyOrderBar from '@/components/product/StickyOrderBar.astro';
+import { SITE } from '@/data/site';
+import {
+  absoluteUrl,
+  categoryUrl,
+  getGlobalFaq,
+  getProductCategory,
+  getProducts,
+  getRelated,
+  productUrl,
+  type GlobalFaq,
+  type Product,
+} from '@/lib/content';
+import { breadcrumbs, faqPage, productNode } from '@/lib/jsonld';
+import { productTitle } from '@/lib/seo';
+import { nbsp } from '@/lib/typo';
+
+export async function getStaticPaths() {
+  // getProducts() already leaves out drafts (products/_sample.md).
+  const products = await getProducts();
+  return products.map((product) => ({ params: { slug: product.id }, props: { product } }));
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const d = product.data;
+
+const category = await getProductCategory(product);
+const allProducts = await getProducts();
+const related = await getRelated(product, 3);
+const { Content } = await render(product);
+
+/*
+ * The body ("Popis zařízení"). CONTRACT-NOTE: contracts §5.1 says render(entry),
+ * but its <Content /> cannot be post-processed, and markdown output gets no
+ * Czech hard spaces (contracts §0: data strings go through nbsp()). So the
+ * rendered HTML is taken from the entry, run through nbsp() (HTML-safe: it
+ * leaves tags and attributes alone), and its headings are shifted one level
+ * down, so the body's "##" sections sit under this page's h2 "Popis zařízení".
+ * A body with images needs <Content /> (it resolves the image placeholders),
+ * so that case falls back to it, without the two fixes. A rehype step in
+ * astro.config.mjs doing the same for every markdown body would make this moot.
+ */
+const bodyHtml =
+  product.rendered?.html && !product.rendered.metadata?.imagePaths?.length
+    ? nbsp(product.rendered.html).replace(
+        /<(\/?)h([2-5])(?=[\s>])/g,
+        (_m, slash: string, level: string) => `<${slash}h${Number(level) + 1}`,
+      )
+    : null;
+
+/* ---- Breadcrumbs (visual + JSON-LD get the same items) ------------------ */
+const crumbs = [
+  { name: 'Domů', href: '/' },
+  ...(category ? [{ name: category.data.name, href: categoryUrl(category) }] : []),
+  { name: d.name, href: productUrl(product) },
+];
+
+/* ---- FAQ: the device's own questions + shared ones (plan §2: "+ 2–3 shared") */
+/*
+ * The shared three are the rental questions every device page raises and
+ * no device file answers: total cost with the deposit, where to pick up, and
+ * contraindications (whose answer points to this page's "Bezpečnost"). If an
+ * id ever disappears from faq.yaml, the list is topped up from the kauce and
+ * vyzvednutí topics so the page still shows up to three. A shared question
+ * that repeats one of the device's own is skipped.
+ */
+const SHARED_FAQ_IDS = ['kolik-zaplatim-celkem', 'kde-vyzvednout', 'kontraindikace'];
+const SHARED_FAQ_MAX = 3;
+const globalFaq = await getGlobalFaq();
+const faqKey = (q: string) => q.toLocaleLowerCase('cs').replace(/\s+/g, ' ').trim();
+const ownQuestions = new Set(d.faq.map((f) => faqKey(f.q)));
+const sharedCandidates = [
+  ...SHARED_FAQ_IDS.map((id) => globalFaq.find((f) => f.id === id)),
+  ...globalFaq.filter((f) => f.topic === 'kauce' || f.topic === 'vyzvednuti'),
+].filter((f): f is GlobalFaq => !!f && !ownQuestions.has(faqKey(f.q)));
+const shared = [...new Set(sharedCandidates)].slice(0, SHARED_FAQ_MAX);
+/** Exactly what FaqList renders; the FAQPage JSON-LD is built from the same array. */
+const faqItems = [...d.faq, ...shared].map(({ q, a }) => ({ q, a }));
+
+/* ---- Open Graph image: the primary photo, 1200 px wide (never upscaled) -- */
+/*
+ * JPEG for every social network; `background` flattens a transparent PNG cut-out
+ * (the CQ-36 lamp) onto white instead of black. No photo: BaseLayout's default.
+ */
+const primary = d.images[0];
+const ogImage = primary
+  ? (
+      await getImage({
+        src: primary.src,
+        width: Math.min(1200, primary.src.width),
+        format: 'jpg',
+        background: 'white',
+      })
+    ).src
+  : undefined;
+
+/* ---- JSON-LD ------------------------------------------------------------ */
+const jsonld = [
+  breadcrumbs(crumbs.map((c) => ({ name: c.name, url: absoluteUrl(c.href) }))),
+  productNode(product, category ?? null),
+  faqPage(faqItems),
+];
+
+/* ---- Copy built from data ----------------------------------------------- */
+/*
+ * The form heading reuses the h1, which is grammatical Czech in the genitive
+ * ("Pronájem biolampy Bioptron" → "Objednat pronájem biolampy Bioptron"), so no
+ * device name has to be declined by hand.
+ */
+const orderHeading = /^Pronájem\s/.test(d.h1)
+  ? `Objednat ${d.h1.charAt(0).toLocaleLowerCase('cs')}${d.h1.slice(1)}`
+  : `Objednávka – ${d.name}`;
+const hasSpecs = d.specs.length > 0;
+const hasFaq = faqItems.length > 0;
+---
+
+<BaseLayout title={productTitle(product)} description={d.metaDescription} ogImage={ogImage} jsonld={jsonld}>
+  {/* 1. Breadcrumbs */}
+  <div class="wrap pt-4 md:pt-6">
+    <Breadcrumbs items={crumbs} />
+  </div>
+
+  {/* 2. Hero: gallery first (left on lg, on top on phones), then the facts and the CTAs. */}
+  <section class="section pt-4 md:pt-6 lg:pt-8" aria-labelledby="produkt-nadpis">
+    <div class="wrap grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12 xl:gap-16">
+      <ProductGallery images={d.images} name={d.name} slug={product.id} />
+
+      <div class="grid gap-6">
+        <div>
+          <h1 id="produkt-nadpis">{nbsp(d.h1)}</h1>
+          <p class="mt-4 text-lead">{nbsp(d.summary)}</p>
+          <AvailabilityBadge class="mt-5" availability={d.availability} availableFrom={d.availableFrom} />
+        </div>
+
+        {/* PriceTable carries the deposit row and the "Vyzvednutí osobně v Brně" line. */}
+        <div class="card gap-6">
+          <PriceTable product={product} />
+          {/* Full-width stack on phones (two large buttons do not fit one row), a row from sm. */}
+          <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="#objednat" class="btn btn--primary btn--lg">Objednat</a>
+            {
+              SITE.telHref ? (
+                <a href={`tel:${SITE.telHref}`} class="btn btn--secondary btn--lg">
+                  <Icon name="phone" />
+                  Zavolat
+                </a>
+              ) : (
+                <a href="/kontakt" class="btn btn--secondary btn--lg">
+                  Kontakt
+                </a>
+              )
+            }
+          </div>
+        </div>
+
+        {
+          hasSpecs && (
+            <p>
+              <a href="#parametry" class="link inline-flex items-center gap-1">
+                <Icon name="chevron-down" size={20} />
+                Technické parametry
+              </a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* 3. Co je v balení + 4. Jak pronájem probíhá: one led band. */}
+  <div class="section section--led">
+    <div class="wrap grid gap-14 lg:gap-20">
+      {
+        d.inBox.length > 0 && (
+          <section aria-labelledby="baleni">
+            <h2 id="baleni">Co je v&nbsp;balení</h2>
+            <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {d.inBox.map((item) => (
+                <li class="flex items-start gap-3 rounded-lg border border-linka bg-bila p-4">
+                  <span
+                    class="grid size-8 shrink-0 place-items-center rounded-pill bg-azur text-inkoust"
+                    aria-hidden="true"
+                  >
+                    <Icon name="check" size={20} />
+                  </span>
+                  <span class="pt-0.5">{nbsp(item)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <div>
+        <HowItWorks variant="compact" />
+        <p class="mt-6"><a href="/jak-to-funguje" class="link">Podrobně o&nbsp;průběhu pronájmu</a></p>
+      </div>
+    </div>
+  </div>
+
+  {/* 5. Popis zařízení + K čemu je výrobcem určeno, 6. Technické parametry, 7. Návod a dokumenty. */}
+  <div class="section">
+    <div class="wrap">
+      <EcgDivider class="mb-12 lg:mb-16" />
+
+      <div class="grid gap-14 lg:gap-20">
+        <section aria-labelledby="popis">
+          <h2 id="popis">Popis zařízení</h2>
+          {bodyHtml ? <div class="prose mt-6" set:html={bodyHtml} /> : <div class="prose mt-6"><Content /></div>}
+
+          <div class="mt-10 max-w-prose rounded-lg bg-led p-5 md:p-6">
+            <h3 id="urceni" class="text-title-s">K&nbsp;čemu je výrobcem určeno</h3>
+            <p class="mt-3">{nbsp(d.intendedUse)}</p>
+          </div>
+        </section>
+
+        {
+          hasSpecs && (
+            <section id="parametry" aria-labelledby="parametry-nadpis" class="scroll-mt-24">
+              <h2 id="parametry-nadpis">Technické parametry</h2>
+              {/* The h2 names the section; the table's own caption names the device. */}
+              <div class="mt-6 max-w-prose">
+                <SpecsTable specs={d.specs} caption={nbsp(d.name)} />
+              </div>
+            </section>
+          )
+        }
+
+        <section aria-labelledby="navod">
+          <h2 id="navod">Návod a&nbsp;dokumenty</h2>
+          {
+            d.manuals.length > 0 ? (
+              <ul class="mt-6 grid gap-2">
+                {d.manuals.map((m) => (
+                  <li>
+                    <a
+                      href={m.file}
+                      class="inline-flex min-h-12 items-center gap-2"
+                      rel={m.file.startsWith('https://') ? 'noopener' : undefined}
+                    >
+                      <Icon name="file-text" class="shrink-0" />
+                      {nbsp(m.title)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              /* VOP 21.3: the customer confirms on signing that they received the manual. */
+              <p class="mt-4 flex items-start gap-3">
+                <Icon name="book-open" class="mt-1 shrink-0 text-mor" />
+                <span>
+                  Návod k&nbsp;použití dostanete při předání přístroje
+                  (<a href="/obchodni-podminky#bod-21-3">obchodní podmínky, bod&nbsp;21.3</a>).
+                </span>
+              </p>
+            )
+          }
+        </section>
+      </div>
+    </div>
+  </div>
+
+  {/* 8. Bezpečnost: the manufacturer's warnings + the VOP 9.5/10.4 notice. */}
+  <section class="section section--led" aria-labelledby="bezpecnost">
+    <div class="wrap">
+      <h2 id="bezpecnost">Bezpečnost</h2>
+      {
+        d.safety.length > 0 && (
+          <div class="prose mt-6">
+            <ul>
+              {d.safety.map((s) => (
+                <li>{nbsp(s)}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      <div class="mt-8 max-w-prose">
+        <Disclaimer />
+      </div>
+    </div>
+  </section>
+
+  {/* 9. FAQ: the device's own questions, then the shared ones. */}
+  {
+    hasFaq && (
+      <section class="section" aria-labelledby="dotazy-nadpis">
+        <div class="wrap grid gap-8 lg:grid-cols-5 lg:gap-16">
+          <div class="lg:col-span-2">
+            <h2 id="dotazy-nadpis">Časté dotazy</h2>
+            <p class="mt-4">
+              Další odpovědi o&nbsp;pronájmu, kauci a&nbsp;vyzvednutí najdete na&nbsp;stránce{' '}
+              <a href="/caste-dotazy">Časté dotazy</a>.
+            </p>
+          </div>
+          <div class="lg:col-span-3">
+            <FaqList items={faqItems} id="dotazy" />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {/* 10. Order form, this device preselected server-side. It renders the #objednat target. */}
+  <div class:list={['section', hasFaq && 'section--led']}>
+    <div class="wrap">
+      <div class="mx-auto max-w-prose">
+        <OrderForm products={allProducts} preselect={{ slug: product.id }} heading={orderHeading} />
+      </div>
+    </div>
+  </div>
+
+  {/* 11. Related devices. */}
+  {
+    related.length > 0 && (
+      <section class="section" aria-labelledby="podobne">
+        <div class="wrap">
+          <h2 id="podobne">Podobné přístroje</h2>
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {related.map((p) => (
+              <li class="grid">
+                <ProductCard product={p} headingLevel={3} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {/* 12. Mobile sticky bar ("od … · Objednat" → #objednat). */}
+  <StickyOrderBar product={product} />
+</BaseLayout>
