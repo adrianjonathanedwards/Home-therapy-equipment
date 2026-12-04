@@ -84,15 +84,24 @@ export function leadVariant(product: Entry<Pick<ProductData, 'variants'>>): Vari
  * Headline price for cards, the sticky bar and titles: "od 130 Kč/den",
  * "od 1 800 Kč/měsíc", "1 500 Kč za celé těhotenství", or "Cena na dotaz".
  *
- * "od" prefixes rates (den, měsíc): the price is per unit and the first
- * variant is the cheapest way in. A per-pregnancy price is one flat fee, so
- * "od 1 500 Kč za celé těhotenství" would be misleading: no "od" there.
+ * "od" means "there are other, dearer options": it prefixes a rate (den,
+ * měsíc) only when the device has more than one priced variant. A device with
+ * a single price shows just that price ("od 700 Kč/den" would promise options
+ * that do not exist). A per-pregnancy price is one flat fee: never "od".
+ *
+ * `od: 'always'` is for summaries over SEVERAL devices (a category card shows
+ * the cheapest device's price as "od …" even if that device has one variant).
  */
-export function fromPrice(product: Entry<Pick<ProductData, 'variants'>>): string {
+export function fromPrice(
+  product: Entry<Pick<ProductData, 'variants'>>,
+  opts: { od?: 'auto' | 'always' } = {},
+): string {
   const v = leadVariant(product);
   if (!v) return PRICE_ON_REQUEST;
   const price = formatVariantPrice(v);
-  return v.unit === 'tehotenstvi' ? price : `od ${price}`;
+  if (v.unit === 'tehotenstvi') return price;
+  const pricedCount = dataOf(product).variants.filter((x) => x.price !== null).length;
+  return opts.od === 'always' || pricedCount > 1 ? `od ${price}` : price;
 }
 
 /**

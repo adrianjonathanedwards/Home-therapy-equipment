@@ -70,8 +70,8 @@ const toc = [
     <div class="wrap grid gap-6">
       <nav aria-labelledby="toc-nadpis" class="max-w-prose">
         <h2 id="toc-nadpis" class="font-display text-title-m">Podrobně</h2>
-        <ul class="mt-4 grid gap-1">
-          {toc.map((t) => <li><a class="link" href={`#${t.id}`}>{t.label}</a></li>)}
+        <ul class="mt-2 md:columns-2 md:gap-8">
+          {toc.map((t) => <li class="break-inside-avoid"><a class="link inline-flex min-h-12 items-center" href={`#${t.id}`}>{nbsp(t.label)}</a></li>)}
         </ul>
       </nav>
     </div>
@@ -80,7 +80,7 @@ const toc = [
   <section class="section">
     <div class="wrap grid gap-12">
       <div id="objednavka" class="prose scroll-mt-24">
-        <h2>Objednávka a potvrzení</h2>
+        <h2>{nbsp('Objednávka a potvrzení')}</h2>
         <p>
           {nbsp('V objednávce vyberete přístroj, požadovaný den vyzvednutí a délku pronájmu a uvedete kontakt na sebe. Objednáním vyjadřujete závazný zájem o zapůjčení')}
           {' '}(<a href={V('bod-4-1')}>bod 4.1</a>).
@@ -95,7 +95,7 @@ const toc = [
       </div>
 
       <div id="cena-a-kauce" class="prose scroll-mt-24">
-        <h2>Cena a kauce</h2>
+        <h2>{nbsp('Cena a kauce')}</h2>
         <p>
           {nbsp('Cenu zapůjčení vidíte u každého přístroje a znovu ji najdete v potvrzení objednávky')}
           {' '}(<a href={V('bod-5-1')}>bod 5.1</a>).
@@ -104,25 +104,21 @@ const toc = [
         </p>
         <p>
           {nbsp('K zapůjčení můžeme požadovat vratnou kauci. Její výše se liší podle přístroje a uvedeme ji v potvrzení objednávky')}
-          {' '}(<a href={V('bod-6-1')}>bod 6.1</a>,
-          {' '}<a href={V('bod-6-3')}>bod 6.3</a>).
+          {' '}(<a href={V('bod-6-1')}>body 6.1 a&nbsp;6.3 obchodních podmínek</a>).
         </p>
         <p>
           {nbsp('Po vrácení přístroje kauci vyúčtujeme. Nejprve se z ní odečte cena pronájmu, potom případné náklady za poškození nebo chybějící příslušenství. Zbytek vám vrátíme po kontrole přístroje')}
-          {' '}(<a href={V('bod-6-4')}>bod 6.4</a>,
-          {' '}<a href={V('clanek-7')}>článek 7</a>,
-          {' '}<a href={V('clanek-15')}>článek 15</a>).
+          {' '}(<a href={V('bod-6-4')}>bod 6.4 obchodních podmínek</a>, články 7 a&nbsp;15).
           {' '}{nbsp('Lhůtu pro vrácení zbytku vám napíšeme v potvrzení objednávky.')}
         </p>
         {/* TODO(klient): lhůta pro vrácení kauce (VOP 15.1 má jen vzor "[např. 14] dnů"); neslibujeme žádnou lhůtu. */}
       </div>
 
       <div id="vyzvednuti" class="prose scroll-mt-24">
-        <h2>Vyzvednutí a předání v Brně</h2>
+        <h2>{nbsp('Vyzvednutí a předání v Brně')}</h2>
         <p>
           {nbsp('Přístroje půjčujeme k osobnímu vyzvednutí v Brně. Při předání spolu sepíšeme předávací protokol, ve kterém je přístroj, příslušenství a jeho stav')}
-          {' '}(<a href={V('bod-8-1-a')}>bod 8.1</a>,
-          {' '}<a href={V('bod-8-2')}>bod 8.2</a>).
+          {' '}(<a href={V('bod-8-1-a')}>body 8.1 a&nbsp;8.2 obchodních podmínek</a>).
         </p>
         <ul>
           <li><strong>Kde:</strong> {nbsp(PICKUP.address ?? PICKUP.addressFallback)}</li>
@@ -132,38 +128,34 @@ const toc = [
           {nbsp('Při převzetí prosím hned zkontrolujte, že je přístroj kompletní a nemá viditelné vady, a pokud to jde, ověřte jeho základní funkci. Co zjistíte, zapíšeme do protokolu')}
           {' '}(<a href={V('bod-8-3')}>bod 8.3</a>).
         </p>
-        <p><a href="/kontakt">Kontakt a místo vyzvednutí</a></p>
+        <p><a href="/kontakt">Kontakt a&nbsp;místo vyzvednutí</a></p>
       </div>
 
       <div id="behem-zapujceni" class="prose scroll-mt-24">
-        <h2>Během zapůjčení</h2>
+        <h2>{nbsp('Během zapůjčení')}</h2>
         <ul>
           <li>
             {nbsp('Používejte přístroj jen podle návodu a pokynů, které dostanete při předání, a před prvním použitím si přečtěte návod a varování')}
-            {' '}(<a href={V('bod-9-1')}>9.1</a>, <a href={V('bod-9-4')}>9.4</a>).
+            {' '}(<a href={V('bod-9-1')}>body 9.1 a&nbsp;9.4 obchodních podmínek</a>).
           </li>
           <li>
             {nbsp('Nepoužívejte ho, pokud je poškozený nebo zjevně nefunkční, nebo pokud chybí příslušenství potřebné k bezpečnému použití')}
-            {' '}(<a href={V('bod-9-2')}>9.2</a>).
+            {' '}(<a href={V('bod-9-2')}>bod 9.2 obchodních podmínek</a>).
           </li>
           <li>
             {nbsp('Udržujte ho v čistotě. Nesmíte ho otevírat ani opravovat')}
-            {' '}(<a href={V('bod-11-1')}>11.1</a>, <a href={V('bod-11-2')}>11.2</a>).
+            {' '}(<a href={V('bod-11-1')}>body 11.1 a&nbsp;11.2 obchodních podmínek</a>).
           </li>
           <li>
-            {nbsp('Při závadě, poškození nebo jiné neobvyklé situaci nás ihned kontaktujte')}
-            {' '}(<a href={V('bod-11-3')}>11.3</a>).
-          </li>
-          <li>
-            {nbsp('Přístroj je určen pro domácí použití a nenahrazuje zdravotnickou péči. Používání je na vašem rozhodnutí a přístroj nemá žádné garantované účinky')}
-            {' '}(<a href={V('bod-9-5')}>9.5</a>, <a href={V('bod-10-4')}>10.4</a>).
+            {nbsp('Při závadě, poškození nebo jiné neobvyklé situaci nás ihned informujte')}
+            {' '}(<a href={V('bod-11-3')}>bod 11.3 obchodních podmínek</a>).
           </li>
         </ul>
         <Disclaimer />
       </div>
 
       <div id="vraceni" class="prose scroll-mt-24">
-        <h2>Vrácení přístroje</h2>
+        <h2>{nbsp('Vrácení přístroje')}</h2>
         <p>
           {nbsp('Přístroj vrátíte ve sjednané době a podle našich pokynů, se vším příslušenstvím a obaly, se kterými jste ho převzali. O vrácení sepíšeme protokol')}
           {' '}(<a href={V('clanek-13')}>článek 13</a>).
@@ -174,23 +166,23 @@ const toc = [
       </div>
 
       <div id="zruseni" class="prose scroll-mt-24">
-        <h2>Zrušení objednávky</h2>
+        <h2>{nbsp('Zrušení objednávky')}</h2>
         <p>
           {nbsp('Objednávku můžete zrušit')}
           {' '}(<a href={V('bod-16-1')}>bod 16.1</a>).
           {' '}{nbsp('Pokud přístroj dostaneme zpět nejpozději do 2 dnů od převzetí, vrátíme vám 50 % z ceny zaplacené za zapůjčení. Když ho dostaneme později, cenu zapůjčení už nevracíme')}
-          {' '}(<a href={V('bod-16-2')}>16.2</a>, <a href={V('bod-16-3')}>16.3</a>).
+          {' '}(<a href={V('bod-16-2')}>body 16.2 a&nbsp;16.3 obchodních podmínek</a>).
           {' '}{nbsp('Kauci vyúčtujeme i při zrušení stejně jako jindy')}
-          {' '}(<a href={V('bod-16-4')}>16.4</a>).
+          {' '}(<a href={V('bod-16-4')}>bod 16.4 obchodních podmínek</a>).
         </p>
       </div>
 
       <div id="prodlouzeni" class="prose scroll-mt-24">
-        <h2>Prodloužení pronájmu</h2>
+        <h2>{nbsp('Prodloužení pronájmu')}</h2>
         <p>
           {nbsp('Doba zapůjčení je uvedena ve smlouvě; obchodní podmínky minimální dobu neurčují')}
           {' '}(<a href={V('bod-12-1')}>bod 12.1</a>).
-          {' '}{nbsp('Pronájem lze prodloužit, pokud potvrdíme dostupnost přístroje a podmínky, proto se nám ozvěte před koncem sjednané doby')}
+          {' '}{nbsp('Pronájem lze prodloužit, pokud potvrdíme dostupnost přístroje a podmínky, proto o prodloužení požádejte před koncem sjednané doby')}
           {' '}(<a href={V('bod-12-3')}>bod 12.3</a>).
         </p>
       </div>
@@ -199,7 +191,7 @@ const toc = [
 
   <section class="section section--led">
     <div class="wrap grid gap-10">
-      <FaqList items={faq} id="faq" heading="Časté otázky k pronájmu" />
+      <FaqList items={faq} id="faq" heading={nbsp('Časté otázky k pronájmu')} />
       <p><a class="link" href="/caste-dotazy">Všechny časté dotazy</a></p>
       <div class="grid gap-6 md:grid-cols-2">
         <CallBox />

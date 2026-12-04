@@ -32,8 +32,12 @@
  * injection to ride in on, but it is the trade, and it is the client's call.
  *
  * Cloudflare Pages reads dist/_headers at deploy time; it is not served.
- * Rules apply top to bottom and later matches win for a repeated header name,
- * which is what lets `/_a/*` below override the Cache-Control set on `/*`.
+ * Rules apply top to bottom and are CUMULATIVE: "If a header is applied twice
+ * in the _headers file, the values are joined with a comma separator." So a
+ * narrower rule that changes Cache-Control must first detach the value `/*`
+ * set, with a `! Cache-Control` line ("removes only what earlier rules have
+ * already added"), and then set its own. Without that, /_a/* files would get
+ * "max-age=0, must-revalidate, public, max-age=31536000, immutable".
  * See https://developers.cloudflare.com/pages/configuration/headers/
  */
 import { createHash } from 'node:crypto';
@@ -228,7 +232,9 @@ export default function headers() {
 # and do not move to public/ — the CSP script hashes are read back out of the
 # built HTML so they can never fall out of step with it.
 
-# The default rule. Everything below only overrides Cache-Control.
+# The default rule. Everything below only overrides Cache-Control, and each of
+# those rules starts with "! Cache-Control": Cloudflare JOINS a repeated header
+# with a comma instead of replacing it, so the default is detached first.
 #
 # That last line: HTML is revalidated every time. These pages are the cheap part
 # of the site (18 kB gzipped for the largest) and a stale price list is worse
@@ -242,11 +248,13 @@ ${SECURITY(csp)}
 
 # Downloadable documents (VOP, manuals). Stable names; a day of caching.
 /docs/*
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 
 # Everything Astro fingerprints. The hash IS the cache key, so a changed file
 # is a changed URL and this can never serve something stale. One year, immutable.
 /_a/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 # Subset variable fonts. Not fingerprinted — they are referenced by a stable
@@ -254,16 +262,20 @@ ${SECURITY(csp)}
 # hand: rename the file if the subset changes, or this will serve the old one
 # for a year. tools/build-fonts.mjs writes them.
 /fonts/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 # The share card and the icons: stable URLs a scraper or the OS asks for by
 # name, so they cannot be fingerprinted. A day is long enough to be cheap and
 # short enough that replacing one is not a year-long mistake.
 /og-default.jpg
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 /apple-touch-icon.png
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 /favicon.png
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 `;
 

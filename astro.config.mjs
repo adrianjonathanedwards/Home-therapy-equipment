@@ -44,7 +44,7 @@ export default defineConfig({
   // headers: writes dist/_headers (CSP pinned to the built HTML, cache rules).
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/objednavka/dekujeme') && !page.includes('/dev/'),
+      filter: (page) => !page.includes('/objednavka/dekujeme'),
     }),
     headers(),
     // Lists open client facts (TODO(klient) markers, null values in src/data/site.ts) after every build. Never fails it.

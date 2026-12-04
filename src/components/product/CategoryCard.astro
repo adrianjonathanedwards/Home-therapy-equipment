@@ -43,6 +43,6 @@ const countText = `${count} ${count === 1 ? 'přístroj' : count >= 2 && count 
   </Heading>
   <p class="mt-auto text-inkoust-jemny">
     {countText}
-    {from && <span> · {nbsp(from)}</span>}
+    {from && <span class="block">{nbsp(from)}</span>}
   </p>
 </article>

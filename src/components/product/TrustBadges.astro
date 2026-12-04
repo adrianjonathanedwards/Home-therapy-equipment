@@ -7,7 +7,7 @@ import type { LucideName } from '@/components/IconLucide.astro';
  * Every line must be backed by the VOP (or a confirmed client fact):
  *  - personal handover in Brno: VOP 8.1a + the site's pickup-only decision
  *  - refundable deposit: VOP 6.3
- *  - checked before handover: VOP 3.3 ("kontrola při předání/vrácení")
+ *  - "Zkontrolováno" (checked before handover): VOP 3.3 ("kontrola při předání/vrácení")
  *  - manual included: VOP 21.3 ("obdržel návod")
  * "Vyčištěno" and "v češtině" are NOT claimed until the client confirms them
  * (docs/todo-klient.md #36, #37).
@@ -15,7 +15,7 @@ import type { LucideName } from '@/components/IconLucide.astro';
 const items: { icon: LucideName; text: string }[] = [
   { icon: 'hand-heart', text: 'Osobní předání v&nbsp;Brně' },
   { icon: 'hand-coins', text: 'Vratná kauce' },
-  { icon: 'badge-check', text: 'Zkontrolováno před předáním' },
+  { icon: 'badge-check', text: 'Zkontrolováno' },
   { icon: 'book-open', text: 'Návod k&nbsp;použití' },
 ];
 ---

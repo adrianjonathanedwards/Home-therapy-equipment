@@ -222,10 +222,15 @@ function imageSrc(src: { src: string } | string): string {
  * with no priced variant is emitted without `offers`.
  *
  * `product` must be the collection entry: its `id` is the slug.
+ *
+ * `imageUrls`: site-relative URLs of RESIZED copies (getImage() at ≤ 1200 px).
+ * Pass them from the page. Without them the Product points at the original
+ * files, which then ship in dist/ at full size (the CQ-36 PNG is 775 kB).
  */
 export function productNode(
   product: { id: string; data: ProductData },
   category?: Entry<CategoryData> | null,
+  imageUrls?: readonly string[],
 ): JsonLdNode {
   const d = product.data;
   const url = absoluteUrl(productUrl(product.id));
@@ -237,7 +242,7 @@ export function productNode(
     name: plainSpaces(d.name),
     description: plainSpaces(stripMd(d.metaDescription || d.summary)),
     url,
-    image: (d.images ?? []).map((img) => absoluteUrl(imageSrc(img.src))),
+    image: (imageUrls ?? (d.images ?? []).map((img) => imageSrc(img.src))).map((u) => absoluteUrl(u)),
     brand: d.manufacturer ? { '@type': 'Brand', name: d.manufacturer } : null,
     model: d.model,
     category: category ? dataOf(category).name : null,

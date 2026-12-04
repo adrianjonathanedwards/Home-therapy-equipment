@@ -31,7 +31,7 @@ import ProductCard from '@/components/product/ProductCard.astro';
 import ProductGallery from '@/components/product/ProductGallery.astro';
 import SpecsTable from '@/components/product/SpecsTable.astro';
 import StickyOrderBar from '@/components/product/StickyOrderBar.astro';
-import { SITE } from '@/data/site';
+import { HAS_CONTACT, SITE } from '@/data/site';
 import {
   absoluteUrl,
   categoryUrl,
@@ -62,7 +62,20 @@ const d = product.data;
 
 const category = await getProductCategory(product);
 const allProducts = await getProducts();
-const related = await getRelated(product, 3);
+const similar = await getRelated(product, 3);
+/*
+ * Fill the row to 3 with devices from other categories, so every page (PEMF,
+ * BabyPlus included) ends with a full row. Starts after this device in the
+ * collection order, so the pages do not all show the same extras.
+ */
+const myIndex = allProducts.findIndex((p) => p.id === product.id);
+const rotated = [...allProducts.slice(myIndex + 1), ...allProducts.slice(0, Math.max(myIndex, 0))];
+const others = rotated.filter(
+  (p) => p.id !== product.id && !similar.some((s) => s.id === p.id) && p.data.category.id !== product.data.category.id,
+);
+const related = [...similar, ...others].slice(0, 3);
+const relatedHeading =
+  similar.length >= 3 ? 'Podobné přístroje' : similar.length === 0 ? 'Další přístroje' : 'Podobné a&nbsp;další přístroje';
 const { Content } = await render(product);
 
 /*
@@ -113,27 +126,30 @@ const shared = [...new Set(sharedCandidates)].slice(0, SHARED_FAQ_MAX);
 /** Exactly what FaqList renders; the FAQPage JSON-LD is built from the same array. */
 const faqItems = [...d.faq, ...shared].map(({ q, a }) => ({ q, a }));
 
-/* ---- Open Graph image: the primary photo, 1200 px wide (never upscaled) -- */
+/* ---- Resized copies of every photo: Open Graph + JSON-LD (never the original file) -- */
 /*
  * JPEG for every social network; `background` flattens a transparent PNG cut-out
  * (the CQ-36 lamp) onto white instead of black. No photo: BaseLayout's default.
  */
-const primary = d.images[0];
-const ogImage = primary
-  ? (
-      await getImage({
-        src: primary.src,
-        width: Math.min(1200, primary.src.width),
-        format: 'jpg',
-        background: 'white',
-      })
-    ).src
-  : undefined;
+const imageUrls = await Promise.all(
+  d.images.map(
+    async (img) =>
+      (
+        await getImage({
+          src: img.src,
+          width: Math.min(1200, img.src.width),
+          format: 'jpg',
+          background: 'white',
+        })
+      ).src,
+  ),
+);
+const ogImage = imageUrls[0];
 
 /* ---- JSON-LD ------------------------------------------------------------ */
 const jsonld = [
   breadcrumbs(crumbs.map((c) => ({ name: c.name, url: absoluteUrl(c.href) }))),
-  productNode(product, category ?? null),
+  productNode(product, category ?? null, imageUrls),
   faqPage(faqItems),
 ];
 
@@ -158,8 +174,11 @@ const hasFaq = faqItems.length > 0;
 
   {/* 2. Hero: gallery first (left on lg, on top on phones), then the facts and the CTAs. */}
   <section class="section pt-4 md:pt-6 lg:pt-8" aria-labelledby="produkt-nadpis">
-    <div class="wrap grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12 xl:gap-16">
-      <ProductGallery images={d.images} name={d.name} slug={product.id} />
+    <div class="wrap grid gap-8 md:grid-cols-2 md:items-start lg:gap-12 xl:gap-16">
+      {/* Sticky on lg: the gallery stays in view next to the taller price card. */}
+      <div class="lg:sticky lg:top-24 lg:self-start">
+        <ProductGallery images={d.images} name={d.name} slug={product.id} icon={category?.data.icon} />
+      </div>
 
       <div class="grid gap-6">
         <div>
@@ -175,14 +194,11 @@ const hasFaq = faqItems.length > 0;
           <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <a href="#objednat" class="btn btn--primary btn--lg">Objednat</a>
             {
-              SITE.telHref ? (
+              /* No phone yet: no second button (rule: nothing that invites a question nobody can answer). */
+              HAS_CONTACT && SITE.telHref && (
                 <a href={`tel:${SITE.telHref}`} class="btn btn--secondary btn--lg">
                   <Icon name="phone" />
                   Zavolat
-                </a>
-              ) : (
-                <a href="/kontakt" class="btn btn--secondary btn--lg">
-                  Kontakt
                 </a>
               )
             }
@@ -241,7 +257,7 @@ const hasFaq = faqItems.length > 0;
 
       <div class="grid gap-14 lg:gap-20">
         <section aria-labelledby="popis">
-          <h2 id="popis">Popis zařízení</h2>
+          <h2 id="popis">Popis přístroje</h2>
           {bodyHtml ? <div class="prose mt-6" set:html={bodyHtml} /> : <div class="prose mt-6"><Content /></div>}
 
           <div class="mt-10 max-w-prose rounded-lg bg-led p-5 md:p-6">
@@ -351,7 +367,7 @@ const hasFaq = faqItems.length > 0;
     related.length > 0 && (
       <section class="section" aria-labelledby="podobne">
         <div class="wrap">
-          <h2 id="podobne">Podobné přístroje</h2>
+          <h2 id="podobne" set:html={relatedHeading} />
           <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {related.map((p) => (
               <li class="grid">

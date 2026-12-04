@@ -320,3 +320,21 @@ missing from PATH: in Bash run `export PATH="/c/Program Files/nodejs:$PATH"` fir
 into your own folder: `npx astro build --outDir .qa/build-<your-agent-name>` (`.qa/` is
 gitignored). `npm run check` is safe to run anytime. Never start or stop the dev server on
 port 4321 (the user is looking at it).
+
+### 7.1 As built in Wave 5 (QA fixes; overrides the sections above where they differ)
+
+Reports: `.qa/reports/{visual,a11y-typo,seo,links-budget}.md` (gitignored); assignments: `.qa/reports/wave5-assignments.md`.
+
+- **Phone type scale is token-based.** Below 640 px `--text-display` is 39 px and `--text-title-l` 31 px (global.css, `:root` in the base layer), so `text-display` / `text-title-l` on a heading steps down exactly like a plain h1/h2. Headings hyphenate (`hyphens: auto`) and every text box breaks long words as a last resort (`overflow-wrap`).
+- **`HAS_CONTACT`** (`src/data/site.ts`): `Boolean(SITE.telefon || SITE.email)`. While false, nothing renders „napište nám / zavolejte“ or a Kontakt button that invites questions (CallBox, /objednavka, /dekujeme, /404, /caste-dotazy, product hero); the order form is not a question channel (VOP 4.1). New copy must follow the same rule.
+- **`fromPrice(product, { od?: 'auto' | 'always' })`**: „od“ only when the device has more than one priced variant; `'always'` for summaries over several devices (home category cards). Never for `tehotenstvi`.
+- **`productNode(product, category, imageUrls?)`**: pass resized URLs (the product page passes `getImage` copies ≤ 1200 px, jpg). Original image files must never be referenced from built HTML.
+- **`ProductCard`** has `loading?: 'eager' | 'lazy'` (eager also sets `fetchpriority="high"`); listings pass `eager` to their FIRST card only. No photo → `PhotoPlaceholder.astro` (category icon + „Fotografii přístroje doplníme“), never the „package“ glyph.
+- **Typography helper** (`nbsp()`) also binds `minut/hodin/…` to their number and the abbreviations `Dr. MUDr. Ing. Mgr. čl. odst. písm. např. tzv. tj. resp.` to the next word. `<title>` and meta/OG descriptions go through it in BaseLayout.
+- **Lightbox**: the `<img class="lb-img">` is created by motion.ts on first open; its CSS is `.lb-figure :global(.lb-img)`.
+- **Sticky order bar**: the room for the bar is footer padding (not body padding), plus `scroll-padding-bottom` on `html` so focus is never hidden behind it.
+- **`_headers`**: every rule that changes `Cache-Control` starts with `! Cache-Control` (Cloudflare joins repeated headers).
+- **Breadcrumbs**: the separator opens each item after the first. **BaseLayout**: CookieBanner renders first in `<body>`; `<main id="obsah" tabindex="-1">`.
+- **Removed**: `src/pages/dev/*` (styleguide, layout and product-ui previews) and the `/dev/` lines in robots.txt and the sitemap filter. The font README moved to `docs/fonts.md`.
+- **Photos**: `pemf-magnus-pro-x1.jpg` is cropped to the control unit with the „THE POWER TO HEAL“ label blurred (todo-klient #47); `infracervena-lampa-tdp-cq-36.png` is trimmed to the lamp with 4 % padding.
+- **Plain zero.** Body text is Atkinson Hyperlegible Next as two static files, `atkinson-hyperlegible-next-400.woff2` and `-600.woff2`, both with an unslashed zero redrawn by `tools/plain-zero.mjs` (client decision 2026-12-04). The variable file is gone, so only weights 400 and 600 exist; never rely on an in-between weight. All three font files are preloaded. Details: `docs/fonts.md`.

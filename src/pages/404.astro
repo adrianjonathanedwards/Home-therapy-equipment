@@ -6,11 +6,12 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import EcgDivider from '@/components/decor/EcgDivider.astro';
+import { HAS_CONTACT } from '@/data/site';
 ---
 
 <BaseLayout
   title="Stránka nenalezena"
-  description="Tuhle stránku jsme nenašli. Vraťte se na přehled přístrojů, k častým dotazům nebo na kontakt."
+  description="Tuhle stránku jsme nenašli. Vraťte se na přehled přístrojů k pronájmu, na úvodní stránku nebo se podívejte do častých dotazů."
   noindex
 >
   <section class="section">
@@ -21,12 +22,13 @@ import EcgDivider from '@/components/decor/EcgDivider.astro';
       <p class="text-lead">
         Stránka, kterou hledáte, tu není. Nejspíš se přesunula, nebo v&nbsp;odkazu chybí písmenko.
       </p>
-      <ul class="grid gap-3 sm:grid-cols-2">
-        <li><a class="btn btn--primary w-full" href="/pronajem">Přístroje k pronájmu</a></li>
-        <li><a class="btn btn--secondary w-full" href="/caste-dotazy">Časté dotazy</a></li>
-        <li><a class="btn btn--secondary w-full" href="/kontakt">Kontakt</a></li>
-        <li><a class="btn btn--secondary w-full" href="/">Zpět na úvod</a></li>
-      </ul>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a class="btn btn--primary w-full sm:w-auto" href="/pronajem">Přístroje k&nbsp;pronájmu</a>
+        <a class="btn btn--secondary w-full sm:w-auto" href="/">Zpět na úvod</a>
+      </div>
+      <p>
+        Můžete se také podívat do{' '}<a href="/caste-dotazy">častých&nbsp;dotazů</a>{HAS_CONTACT && <>{' '}nebo na{' '}<a href="/kontakt">kontakt</a></>}.
+      </p>
     </div>
   </section>
 </BaseLayout>

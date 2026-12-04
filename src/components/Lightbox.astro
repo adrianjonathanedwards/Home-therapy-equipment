@@ -8,11 +8,12 @@
  * TRIGGERS (ProductGallery): `<a data-lightbox data-lightbox-group={slug}
  * href={full image}>` wrapping the thumbnail <img> (its alt is reused). Prev /
  * next stay inside the group. Without JavaScript a click simply opens the full
- * image. Rendered empty on every page by BaseLayout; the <img> has no src until
- * opened, so it costs no bytes.
+ * image. Rendered empty on every page by BaseLayout. The <img> is created by
+ * motion.ts when the lightbox first opens (an <img> without a src is invalid
+ * HTML), so it costs no bytes until then.
  *
- * CONTRACT-NOTE: the <img> below has no `src`, so it cannot go through
- * astro:assets; the triggers' hrefs are the optimised full-size files.
+ * CONTRACT-NOTE: that <img> cannot go through astro:assets; the triggers' hrefs
+ * are the optimised full-size files.
  */
 import Icon from './Icon.astro';
 ---
@@ -29,7 +30,7 @@ import Icon from './Icon.astro';
   </button>
 
   <figure class="lb-figure">
-    <img class="lb-img" alt="" width="1600" height="1200" />
+    {/* The <img class="lb-img"> is created by motion.ts on first open: an <img> without a src is invalid HTML. */}
     <figcaption class="lb-count" aria-live="polite"></figcaption>
   </figure>
 </dialog>
@@ -62,7 +63,8 @@ import Icon from './Icon.astro';
     justify-items: center;
     gap: 0.75rem;
   }
-  .lb-img {
+  /* :global because motion.ts creates the <img>, so it carries no scope attribute. */
+  .lb-figure :global(.lb-img) {
     width: auto;
     height: auto;
     max-width: 100%;

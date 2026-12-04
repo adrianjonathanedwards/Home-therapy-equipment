@@ -1,0 +1,21 @@
+---
+/**
+ * Stand-in for a device without a photo: the category's icon (never a box,
+ * which suggests shipping) plus visible words. Lives inside a `.tile`.
+ */
+import Icon from '@/components/Icon.astro';
+import type { LucideName } from '@/components/IconLucide.astro';
+
+interface Props {
+  /** The device category's icon; `zap` when the device has no category. */
+  icon?: string;
+  size?: number;
+}
+
+const { icon = 'zap', size = 48 } = Astro.props;
+---
+
+<div class="grid justify-items-center gap-2 px-4 text-center">
+  <Icon name={icon as LucideName} size={size} class="text-mor" />
+  <p class="text-caption text-inkoust-jemny">Fotografii přístroje doplníme</p>
+</div>

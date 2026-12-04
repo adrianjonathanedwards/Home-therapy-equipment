@@ -170,16 +170,22 @@ punctuation mark is missing.
 | File | Axes | Size | Budget |
 |---|---|---:|---:|
 | `source-serif-4-var.woff2` | `wght` 600, `opsz` 32 (both pinned) | **13.1 kB** | 20 kB |
-| `atkinson-hyperlegible-next-var.woff2` | `wght` 400–600 (live) | **13.9 kB** | 20 kB |
-| **Total, both preloaded** | | **27.0 kB** | |
+| `atkinson-hyperlegible-next-400.woff2` | static, `wght` 400, plain zero | **8.1 kB** | 20 kB |
+| `atkinson-hyperlegible-next-600.woff2` | static, `wght` 600, plain zero | **8.6 kB** | 20 kB |
+| **Total, all three preloaded** | | **29.8 kB** | |
 
 Decisions, all measured:
 - **Source Serif 4 is pinned to one instance.** Keeping `wght` 400–600 cost 46 kB; keeping `opsz`
   live ~5×. `opsz` 32 is a touch sturdier than `font-optical-sizing: auto` would choose for an
   h2: at the 60 "Display" end the hairlines and the carons on ě š č ř ž thin out. Every opsz value
   measured 12.7–13.2 kB, so the choice is about looks, not bytes.
-- **Atkinson keeps its `wght` axis.** 13.9 kB variable against 8.2 + 8.6 kB for two statics, and
-  one request instead of two.
+- **Atkinson ships as two static instances, 400 and 600, with a plain zero** (client decision,
+  2026-12-04: no slashed zeros, also not in prices). Atkinson draws its zero slashed and has no
+  plain alternate, so [`tools/plain-zero.mjs`](../tools/plain-zero.mjs) redraws the counter:
+  the zero keeps its outer contour and gets the counter of the letter O, scaled to the zero's own
+  counter box. The zero stays narrower and taller than O, so the two remain distinct. The edit
+  needs static outlines (no `gvar`), which is why the former variable file (13.9 kB) became two
+  statics: 16.7 kB and one extra request, still under budget.
 - **`noLayoutClosure`.** The subsetter no longer pulls in glyphs reachable only through OpenType
   features (fractions, superiors, ligatures). Source Serif: 29.1 → 13.1 kB. Kerning is kept.
   Lost: automatic fi/fl ligatures and `frac`, neither used.
@@ -197,8 +203,10 @@ in `latin-ext`. Our subset spans both as one file per face.
 
 **Known upstream gaps:** Atkinson Hyperlegible Next has no soft hyphen, no U+202F and no U+00B5
 micro sign. Write microtesla as **`μT` with Greek mu (U+03BC)**. cs-CZ number formatting uses
-U+00A0, which both faces have. Atkinson's zero is slashed by design (it is what makes 0 and O
-unmistakable); that is intended, including in prices.
+U+00A0, which both faces have. Atkinson's upstream zero is slashed; ours is plain (see above).
+`noLayoutClosure` drops the figure alternates (`zero.tf` and friends), so `tabular-nums` (tables,
+`<time>`) and the `zero` feature are no-ops on Atkinson and every zero stays plain (checked in
+Chrome at 400 and 600).
 
 ⚠ **Caching.** `/fonts/*` is served `immutable` for a year under a stable name. Fine before launch;
 **after launch a changed subset must ship under a new file name** (and the `@font-face`, the

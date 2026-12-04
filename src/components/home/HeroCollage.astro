@@ -5,6 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import type { Product } from '@/lib/content';
+import { nbsp } from '@/lib/typo';
 
 interface Props {
   products: Product[];
@@ -17,13 +18,13 @@ const tiles = products
   .slice(0, 3);
 ---
 
-<div class="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Ukázka přístrojů k pronájmu" role="group">
+<div class="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Ukázka přístrojů k&nbsp;pronájmu" role="group">
   {
     tiles.map((t, i) => (
       <div class:list={['tile', i === 0 && 'col-span-2']}>
         <Image
           src={t.image.src}
-          alt={t.image.alt}
+          alt={nbsp(t.image.alt)}
           widths={i === 0 ? [480, 720, 960] : [240, 360, 480]}
           sizes={
             i === 0

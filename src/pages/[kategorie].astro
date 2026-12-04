@@ -118,6 +118,8 @@ const jsonld = [
 ];
 
 const hasFaq = c.faq.length > 0;
+/** One device: card and the rest of the intro share a row instead of leaving two thirds empty. */
+const sideBySide = products.length === 1 && rest.length > 0;
 ---
 
 <BaseLayout title={categoryTitle(category)} description={c.metaDescription} jsonld={jsonld}>
@@ -131,41 +133,45 @@ const hasFaq = c.faq.length > 0;
         {lead && <p class="mt-5 text-lead" set:html={lead.html} />}
       </div>
 
-      {
-        products.length > 0 ? (
-          <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {products.map((p) => (
-              <li class="grid">
-                <ProductCard product={p} headingLevel={2} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="mt-10">
-            V&nbsp;této kategorii zatím nenabízíme žádný přístroj. Prohlédněte si{' '}
-            <a href="/pronajem">všechny přístroje</a>.
-          </p>
-        )
-      }
+      <div class:list={['mt-10', sideBySide ? 'grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16' : 'grid gap-14 lg:gap-20']}>
+        {
+          products.length > 0 ? (
+            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {products.map((p, i) => (
+                <li class="grid">
+                  <ProductCard product={p} headingLevel={2} loading={i === 0 ? 'eager' : 'lazy'} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              V&nbsp;této kategorii zatím nenabízíme žádný přístroj. Prohlédněte si{' '}
+              <a href="/pronajem">všechny přístroje</a>.
+            </p>
+          )
+        }
 
-      {
-        rest.length > 0 && (
-          <div class="prose mt-14 lg:mt-20">
-            <h2 id="vice">Co je dobré vědět</h2>
-            {rest.map((b) =>
-              b.kind === 'p' ? (
-                <p set:html={b.html} />
-              ) : (
-                <ul>
-                  {b.items.map((item) => (
-                    <li set:html={item} />
-                  ))}
-                </ul>
-              ),
-            )}
-          </div>
-        )
-      }
+        {
+          rest.length > 0 && (
+            <div>
+              <h2 id="vice">Co je dobré vědět</h2>
+              <div class="prose mt-4">
+                {rest.map((b) =>
+                  b.kind === 'p' ? (
+                    <p set:html={b.html} />
+                  ) : (
+                    <ul>
+                      {b.items.map((item) => (
+                        <li set:html={item} />
+                      ))}
+                    </ul>
+                  ),
+                )}
+              </div>
+            </div>
+          )
+        }
+      </div>
     </div>
   </section>
 

@@ -16,17 +16,14 @@ const { items, class: className } = Astro.props;
 
 <nav aria-label="Drobečková navigace" class:list={['crumbs', className]}>
   <ol>
+    {/* The separator opens every item after the first, so a wrapped line starts with "›" instead of one dangling at the end of the line above. */}
     {
-      items.map((item, i) =>
-        i === items.length - 1 ? (
-          <li aria-current="page">{item.name}</li>
-        ) : (
-          <li>
-            <a href={item.href}>{item.name}</a>
-            <Icon name="chevron-right" size={16} class="crumbs-sep" aria-hidden="true" />
-          </li>
-        ),
-      )
+      items.map((item, i) => (
+        <li aria-current={i === items.length - 1 ? 'page' : undefined}>
+          {i > 0 && <Icon name="chevron-right" size={16} class="crumbs-sep" aria-hidden="true" />}
+          {i === items.length - 1 ? item.name : <a href={item.href}>{item.name}</a>}
+        </li>
+      ))
     }
   </ol>
 </nav>

@@ -308,17 +308,23 @@ import { SOUHLAS } from '@/data/site';
     font-weight: var(--font-weight-semibold);
   }
 
-  /* The two choices share one row in two equal columns: equal weight, at every width. */
+  /* The two choices are always equal weight: stacked full width on a narrow
+     phone (two 98 px columns could not hold "Odmítnout vše" at 18 px), one
+     row of two equal columns from 26rem up. Labels may wrap; they never overflow. */
   .cookie-akce {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: 0.75rem;
     margin-top: 1.25rem;
   }
+  @media (width >= 26rem) {
+    .cookie-akce {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   .cookie-akce .btn {
     padding-inline: 0.5rem;
-    white-space: nowrap;
   }
   .cookie-akce [data-cookie-akce='ulozit'],
   .cookie-akce [data-cookie-akce='nastaveni'] {

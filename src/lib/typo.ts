@@ -35,7 +35,7 @@ const ONE_LETTER_OPEN_END = new RegExp(`${ONE_LETTER_SRC}(?=\\S|$)`, 'gu');
  */
 const UNITS = [
   'Kč', '€', '%', '‰', '°C', '°',
-  'h', 'hod', 'min', 'ms',
+  'h', 'hod', 'hodin', 'hodiny', 'hodinu', 'min', 'minut', 'minuty', 'minutu', 'sekund', 'ms',
   'den', 'dne', 'dny', 'dní', 'dnů', 'dnech',
   'týden', 'týdne', 'týdny', 'týdnů', 'týdnu',
   'měsíc', 'měsíce', 'měsíců', 'měsíci',
@@ -64,6 +64,13 @@ const DATE = new RegExp(`(?<![\\p{N}])(\\d{1,2})\\.${HS}(\\d{1,2})\\.${HS}(\\d{4
 /** "≈ 60", "~ 60", "§ 5", "č. 5": the sign stays with its number. */
 const SIGN_NUMBER = new RegExp(`(≈|~|§|č\\.)${HS}(?=\\d)`, 'gu');
 
+/**
+ * Abbreviations that belong to the next word: "Dr. Clarková", "čl. 6",
+ * "odst. 1", "písm. b)", "např. 14". Only after a word boundary, so "kč." or
+ * a sentence ending in "...dr." inside a longer word never matches.
+ */
+const ABBR = new RegExp(`(?<![\\p{L}])(Dr|MUDr|Ing|Mgr|čl|odst|písm|např|tzv|tj|resp)\\.${HS}(?=\\S)`, 'gu');
+
 /** A spaced en dash never starts a line: "Brno – adresa" → "Brno\u00A0– adresa". */
 const DASH = new RegExp(`(?<=\\S)${HS}(–)(?=[ \\t])`, 'gu');
 
@@ -75,6 +82,7 @@ function fixText(text: string, openEnd = false): string {
       `${num.replace(/[ \u202F]/g, NB)}${frac}${NB}${unit}`,
     )
     .replace(SIGN_NUMBER, `$1${NB}`)
+    .replace(ABBR, `$1.${NB}`)
     .replace(DASH, `${NB}$1`)
     .replace(openEnd ? ONE_LETTER_OPEN_END : ONE_LETTER, `$1${NB}`);
 }

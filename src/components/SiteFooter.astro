@@ -161,18 +161,24 @@ const year = new Date().getFullYear();
     padding-top: 2.5rem;
     border-top: 1px solid var(--color-inkoust-jemny);
   }
+  /* Same column template as .footer-top, so the two rows line up. */
   @media (width >= 48rem) {
     .footer-info {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1.4fr repeat(3, 1fr);
     }
   }
   .footer-block p {
     margin: 0 0 0.5rem;
   }
+  /* Icon rows: the icon hangs, and wrapped lines align with the text, not under the icon. */
+  .footer-block p:has(> :global(.footer-ico)) {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
   .footer-block :global(.footer-ico) {
-    display: inline-block;
-    vertical-align: -0.2em;
-    margin-inline-end: 0.5rem;
+    flex: none;
+    margin-top: 0.25em;
   }
 
   .footer-bottom {

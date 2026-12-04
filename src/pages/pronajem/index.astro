@@ -15,6 +15,12 @@ const groups = categories
   .map((category) => ({ category, items: products.filter((p) => p.data.category.id === category.id) }))
   .filter((g) => g.items.length > 0);
 const ordered = groups.flatMap((g) => g.items);
+const firstId = ordered[0]?.id;
+
+/* Small groups share a row on wide screens: a group spans as many of the 3 columns as it has devices. */
+const SPAN = { 1: 'lg:col-span-1', 2: 'lg:col-span-2', 3: 'lg:col-span-3' } as const;
+const COLS = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3' } as const;
+const clamp = (n: number) => Math.min(3, Math.max(1, n)) as 1 | 2 | 3;
 
 const crumbs = [
   { name: 'Domů', href: '/' },
@@ -41,9 +47,9 @@ const jsonld = graph(
   description="Přehled terapeutických přístrojů k pronájmu: frekvenční, světelná a magnetoterapie a přístroj pro těhotné. Ceny předem, osobní vyzvednutí v Brně."
   jsonld={jsonld}
 >
-  <section class="section">
+  <section class="section pt-4 md:pt-6">
     <div class="wrap grid gap-12">
-      <div class="grid gap-6">
+      <div class="grid gap-4 md:gap-6">
         <Breadcrumbs items={crumbs} />
         <div class="max-w-prose">
           <h1 class="font-display text-display font-semibold">Pronájem přístrojů</h1>
@@ -54,24 +60,31 @@ const jsonld = graph(
         </div>
       </div>
 
-      {
-        groups.map((g) => (
-          <section aria-labelledby={`kat-${g.category.id}`} class="grid gap-6">
-            <h2 id={`kat-${g.category.id}`} class="font-display text-title-l font-semibold">
-              <a href={categoryUrl(g.category)} class="text-inkoust">{nbsp(g.category.data.name)}</a>
-            </h2>
-            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {g.items.map((p) => (
-                <li class="grid">
-                  <ProductCard product={p} headingLevel={3} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+      <div class="grid gap-x-6 gap-y-12 lg:grid-cols-3">
+        {
+          groups.map((g) => (
+            <section aria-labelledby={`kat-${g.category.id}`} class={`grid content-start gap-6 ${SPAN[clamp(g.items.length)]}`}>
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 id={`kat-${g.category.id}`} class="font-display text-title-l font-semibold">
+                  {nbsp(g.category.data.name)}
+                </h2>
+                <a href={categoryUrl(g.category)} class="link" aria-label={nbsp(`Vše o kategorii ${g.category.data.name}`)}>Vše o&nbsp;kategorii</a>
+              </div>
+              <ul class={`grid gap-4 sm:grid-cols-2 lg:gap-6 ${COLS[clamp(g.items.length)]}`}>
+                {g.items.map((p) => (
+                  <li class="grid">
+                    <ProductCard product={p} headingLevel={3} loading={p.id === firstId ? 'eager' : 'lazy'} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
 
-      <CallBox />
+      <div class="max-w-prose">
+        <CallBox />
+      </div>
     </div>
   </section>
 </BaseLayout>

@@ -95,9 +95,16 @@ function setUpMobileNav(): void {
 function setUpLightbox(): void {
   const dialog = document.querySelector<HTMLDialogElement>('dialog[data-lightbox-dialog]');
   if (!dialog || typeof dialog.showModal !== 'function') return;
-  const img = dialog.querySelector<HTMLImageElement>('.lb-img');
+  const figure = dialog.querySelector<HTMLElement>('.lb-figure');
   const count = dialog.querySelector<HTMLElement>('.lb-count');
-  if (!img || !count) return;
+  if (!figure || !count) return;
+  /* Created here, not in the markup: an <img> without a src is invalid HTML. */
+  const img = document.createElement('img');
+  img.className = 'lb-img';
+  img.alt = '';
+  img.width = 1600;
+  img.height = 1200;
+  figure.prepend(img);
 
   let group: HTMLAnchorElement[] = [];
   let index = 0;

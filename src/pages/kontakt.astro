@@ -22,7 +22,7 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
 
 <BaseLayout
   title="Kontakt a místo vyzvednutí v Brně"
-  description="Kontakt na provozovatele Home therapy equipment (Inrespect s.r.o.) a informace o osobním vyzvednutí přístrojů v Brně."
+  description="Provozovatel Home therapy equipment (Inrespect s.r.o.), sídlo společnosti a informace o osobním vyzvednutí pronajatých přístrojů v Brně a předávacím protokolu."
   jsonld={ld}
 >
   <section class="section">
@@ -35,9 +35,9 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
         </p>
       </div>
 
-      <div class="grid items-start gap-6 md:grid-cols-2">
+      <div class="grid gap-6 md:grid-cols-2">
         <section class="card gap-3" aria-labelledby="napsat-nadpis">
-          <h2 id="napsat-nadpis" class="font-display text-title-s font-semibold">Jak se s námi spojíte</h2>
+          <h2 id="napsat-nadpis" class="font-display text-title-s font-semibold">Jak se s&nbsp;námi spojíte</h2>
           {
             hasDirect ? (
               <ul class="grid gap-1">
@@ -57,9 +57,9 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
             ) : (
               <>
                 <p>
-                  {nbsp('Nejjednodušší je odeslat objednávku. Do formuláře můžete napsat i zprávu nebo dotaz a my se vám ozveme.')}
+                  {nbsp('Telefon ani e-mail zatím nezveřejňujeme. Zájem o pronájem nám můžete předat objednávkou; odesláním vyjadřujete závazný zájem o zapůjčení a smlouva vzniká až naším potvrzením.')}
                 </p>
-                <p><a class="btn btn--primary" href={orderUrl()}>Přejít na objednávku</a></p>
+                <p><a class="btn btn--primary w-full sm:w-auto" href={orderUrl()}>Přejít na objednávku</a></p>
               </>
             )
           }
@@ -67,7 +67,7 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
         </section>
 
         <section class="card gap-3" aria-labelledby="vyzvednuti-nadpis">
-          <h2 id="vyzvednuti-nadpis" class="font-display text-title-s font-semibold">Vyzvednutí v Brně</h2>
+          <h2 id="vyzvednuti-nadpis" class="font-display text-title-s font-semibold">Vyzvednutí v&nbsp;Brně</h2>
           <ul class="grid gap-3">
             <li class="flex gap-3">
               <Icon name="map-pin" class="mt-1 shrink-0 text-mor" />
@@ -85,7 +85,7 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
               </p>
             )
           }
-          <p>{nbsp('Při předání spolu sepíšeme předávací protokol. Postup najdete na stránce')} <a href="/jak-to-funguje">Jak to funguje</a>.</p>
+          <p>{nbsp('Při předání spolu sepíšeme předávací protokol. Postup najdete na stránce')}{' '}<a href="/jak-to-funguje">Jak to funguje</a>.</p>
           {/* TODO(klient): adresa, hodiny a odkaz na mapu výdejního místa (todo #1, #2). */}
         </section>
       </div>
@@ -108,8 +108,7 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
         </dl>
         <p class="mt-4">{nbsp(COMPANY.dphNote)}</p>
         <p class="mt-4">
-          <a href="/obchodni-podminky">Obchodní podmínky</a> ·
-          {' '}<a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a>
+          <a href="/obchodni-podminky">Obchodní podmínky</a> · <a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a>
         </p>
       </section>
     </div>

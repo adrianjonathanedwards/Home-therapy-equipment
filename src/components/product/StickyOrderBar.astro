@@ -14,13 +14,16 @@ interface Props {
 }
 
 const { product } = Astro.props;
+/* "1 500 Kč za celé těhotenství" is too long for the bar: short form, smaller type if still long. */
+const price = nbsp(fromPrice(product).replace(' za celé těhotenství', ' / těhotenství'));
+const long = price.length > 22;
 ---
 
 <div
   class="sticky-order-bar fixed inset-x-0 bottom-0 z-40 border-t border-linka bg-bila shadow-float md:hidden"
 >
   <div class="wrap flex items-center justify-between gap-4 py-2">
-    <p class="font-semibold text-inkoust">{nbsp(fromPrice(product))}</p>
+    <p class:list={['font-semibold text-inkoust', long && 'text-caption']}>{price}</p>
     <a href="#objednat" class="btn btn--primary shrink-0">Objednat</a>
   </div>
 </div>
@@ -29,10 +32,19 @@ const { product } = Astro.props;
   .sticky-order-bar {
     padding-bottom: env(safe-area-inset-bottom);
   }
-  /* Room under the page for the fixed bar: 48 px button + padding + hairline. */
+  /*
+   * Room for the fixed bar (48 px button + padding + hairline), below md only.
+   * - The FOOTER gets the extra bottom padding, not <body>: body padding showed
+   *   the light page ground as a strip under the dark footer.
+   * - scroll-padding-bottom keeps a focused field or button above the bar when
+   *   tabbing through the order form (WCAG 2.4.11 Focus Not Obscured).
+   */
   @media (width < 48rem) {
-    body:has(.sticky-order-bar) {
-      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    html:has(.sticky-order-bar) {
+      scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    body:has(.sticky-order-bar) > .footer {
+      padding-bottom: calc(3.5rem + 4.5rem + env(safe-area-inset-bottom));
     }
   }
 </style>

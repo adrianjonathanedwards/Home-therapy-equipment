@@ -117,7 +117,7 @@ if (files.length === 0) {
   console.error(
     'No font files given.\n' +
       'Fonts are generated, not committed by hand   run `npm run build:fonts` first.\n' +
-      'See public/fonts/README.md.'
+      'See docs/fonts.md.'
   );
   process.exit(1);
 }

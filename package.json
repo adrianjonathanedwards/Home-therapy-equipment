@@ -16,7 +16,7 @@
     "check": "astro check",
     "build:fonts": "node tools/build-fonts.mjs",
     "build:icons": "node tools/build-icons.mjs",
-    "verify:fonts": "node tools/verify-font-coverage.mjs public/fonts/source-serif-4-var.woff2 public/fonts/atkinson-hyperlegible-next-var.woff2"
+    "verify:fonts": "node tools/verify-font-coverage.mjs public/fonts/source-serif-4-var.woff2 public/fonts/atkinson-hyperlegible-next-400.woff2 public/fonts/atkinson-hyperlegible-next-600.woff2"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

@@ -28,6 +28,7 @@ import { ORDER_ENDPOINT, SITE, SOUHLAS, WEB3FORMS_ACCESS_KEY } from '@/data/site
 import { getCategories } from '@/lib/content';
 import { formatVariantPrice } from '@/lib/price';
 import Icon from '@/components/Icon.astro';
+import { nbsp } from '@/lib/typo';
 
 interface Props {
   products: CollectionEntry<'products'>[];
@@ -42,6 +43,8 @@ const plain = (s: string) => s.replace(/[  ]/g, ' ');
 
 interface Opt {
   value: string;
+  /** What the option shows: the value with Czech hard spaces. */
+  text: string;
   slug: string;
   variantId: string;
   selected: boolean;
@@ -58,6 +61,7 @@ function optionsOf(p: CollectionEntry<'products'>): Opt[] {
     const label = many ? `${name} – ${v.name} (${price})` : `${name} (${price})`;
     return {
       value: plain(label),
+      text: nbsp(plain(label)),
       slug: p.id,
       variantId: v.id,
       selected: wanted && (hasWantedVariant ? v.id === preselect?.variantId : i === 0),
@@ -88,6 +92,8 @@ const unconfigured = !WEB3FORMS_ACCESS_KEY;
 const showDevNotice = unconfigured && import.meta.env.DEV;
 
 const f = (name: string) => `${id}-${name}`;
+/* Earliest pickup date: the build date (ISO), so past days are not offered. */
+const today = new Date().toISOString().slice(0, 10);
 const povinne = 'font-normal text-inkoust-jemny';
 ---
 
@@ -119,7 +125,7 @@ const povinne = 'font-normal text-inkoust-jemny';
     <input type="hidden" name="odkud" value={odkud} />
 
     {/* Honeypot (Web3Forms convention): unchecked by people, dropped when checked. */}
-    <div class="hp" aria-hidden="true">
+    <div class="hp" aria-hidden="true" inert>
       <label for={f('botcheck')}>Nevyplňujte toto pole</label>
       <input type="checkbox" id={f('botcheck')} name="botcheck" value="1" tabindex="-1" autocomplete="off" />
     </div>
@@ -140,7 +146,7 @@ const povinne = 'font-normal text-inkoust-jemny';
             {groups.map((g) => {
               const opts = g.options.map((o) => (
                 <option value={o.value} selected={o.selected} data-slug={o.slug} data-varianta={o.variantId}>
-                  {o.value}
+                  {o.text}
                 </option>
               ));
               return g.label ? <optgroup label={g.label}>{opts}</optgroup> : opts;
@@ -156,7 +162,7 @@ const povinne = 'font-normal text-inkoust-jemny';
               aria-describedby={f('pristroj-napoveda')}
             />
             <p id={f('pristroj-napoveda')} class="text-caption text-inkoust-jemny">
-              Napište název přístroje, o který máte zájem.
+              Napište název přístroje, o&nbsp;který máte zájem.
             </p>
           </>
         )
@@ -173,11 +179,12 @@ const povinne = 'font-normal text-inkoust-jemny';
           name="vyzvednuti"
           type="date"
           required
+          min={today}
           autocomplete="off"
           aria-describedby={f('vyzvednuti-napoveda')}
         />
         <p id={f('vyzvednuti-napoveda')} class="text-caption text-inkoust-jemny">
-          Přibližné datum stačí, upřesníme ho při potvrzení.
+          Přibližné datum stačí, upřesníme ho při potvrzení. Zapište ho ve&nbsp;tvaru např.&nbsp;15.&nbsp;1.&nbsp;2027.
         </p>
       </div>
       <div class="grid content-start gap-2">
@@ -190,8 +197,9 @@ const povinne = 'font-normal text-inkoust-jemny';
           type="text"
           required
           autocomplete="off"
-          placeholder="např. 14 dní"
+          aria-describedby={f('delka-napoveda')}
         />
+        <p id={f('delka-napoveda')} class="text-caption text-inkoust-jemny">Například 14&nbsp;dní.</p>
       </div>
     </div>
 
@@ -213,8 +221,9 @@ const povinne = 'font-normal text-inkoust-jemny';
           required
           autocomplete="tel"
           inputmode="tel"
-          placeholder="+420 …"
+          aria-describedby={f('telefon-napoveda')}
         />
+        <p id={f('telefon-napoveda')} class="text-caption text-inkoust-jemny">Včetně předvolby, např.&nbsp;+420.</p>
       </div>
     </div>
 
@@ -229,8 +238,9 @@ const povinne = 'font-normal text-inkoust-jemny';
         required
         autocomplete="email"
         inputmode="email"
-        placeholder="jmeno@domena.cz"
+        aria-describedby={f('email-napoveda')}
       />
+      <p id={f('email-napoveda')} class="text-caption text-inkoust-jemny">Například jmeno@domena.cz.</p>
     </div>
 
     <div class="grid gap-2">
@@ -241,7 +251,7 @@ const povinne = 'font-normal text-inkoust-jemny';
     </div>
 
     <label class="flex min-h-12 items-start gap-3" for={f('souhlas')}>
-      <input type="checkbox" id={f('souhlas')} name="souhlas_vop" value="ano" required />
+      <input type="checkbox" id={f('souhlas')} name="souhlas_vop" value="ano" required class="size-6 shrink-0" />
       <span>
         {SOUHLAS.vop.pred}<a href={SOUHLAS.vop.href}>{SOUHLAS.vop.odkaz}</a>{SOUHLAS.vop.za}
         <span class={povinne}> (povinné)</span>
@@ -250,7 +260,7 @@ const povinne = 'font-normal text-inkoust-jemny';
 
     <div class="grid gap-4 border-t border-linka pt-6 md:grid-cols-[auto_1fr] md:items-start md:gap-8">
       <button type="submit" class="btn btn--primary btn--lg">Odeslat objednávku</button>
-      <div class="grid gap-2 text-caption text-inkoust-jemny">
+      <div class="grid gap-3 text-body">
         <p class="font-semibold text-inkoust">Co bude následovat</p>
         <ul class="grid list-disc gap-1 pl-5">
           <li>

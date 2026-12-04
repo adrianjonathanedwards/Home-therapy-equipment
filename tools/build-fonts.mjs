@@ -21,6 +21,7 @@ import { mkdirSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import subsetFont from 'subset-font';
 import { CHARSET } from './charset.mjs';
+import { plainZero } from './plain-zero.mjs';
 
 const CACHE = '.cache/fonts';
 const OUT = 'public/fonts';
@@ -52,14 +53,25 @@ const FACES = [
     variationAxes: { opsz: 32, wght: 600 },
     noLayoutClosure: true,
   },
+  // Body face: two STATIC instances, 400 and 600, each with a plain zero.
+  // The client wants unslashed zeros (2026-12-04); Atkinson draws its zero
+  // slashed and has no plain alternate, so tools/plain-zero.mjs redraws the
+  // counter. That glyph surgery needs static outlines (no gvar), which is why
+  // the former single variable file (13.9 kB, wght 400–600) became two files:
+  // 8.1 + 8.6 kB, one extra request, all fonts still under 30 kB.
   {
-    out: 'atkinson-hyperlegible-next-var.woff2',
+    out: 'atkinson-hyperlegible-next-400.woff2',
     src: 'AtkinsonHyperlegibleNext-var.ttf',
-    // Body face. wght stays a live axis, clamped to the two weights the system
-    // allows (400 and 600). One variable file beats two statics: 13.9 kB against
-    // 8.2 + 8.6 kB, and one request instead of two.
-    variationAxes: { wght: { min: 400, max: 600 } },
+    variationAxes: { wght: 400 },
     noLayoutClosure: true,
+    plainZero: true,
+  },
+  {
+    out: 'atkinson-hyperlegible-next-600.woff2',
+    src: 'AtkinsonHyperlegibleNext-var.ttf',
+    variationAxes: { wght: 600 },
+    noLayoutClosure: true,
+    plainZero: true,
   },
 ];
 
@@ -74,9 +86,9 @@ const FACES = [
  */
 
 /*
- * Per-face budget. Both files are preloaded, so every byte here is first-paint
- * weight. 20 kB leaves ~45 % headroom over what ships today (13.1 / 13.9 kB) for a
- * charset addition, and still keeps the whole type system under 40 kB.
+ * Per-face budget. All three files are preloaded, so every byte here is first-paint
+ * weight. 20 kB leaves ample headroom over what ships today (13.1 / 8.1 / 8.6 kB)
+ * for a charset addition; the whole type system stays at ~30 kB.
  */
 const BUDGET_BYTES = 20 * 1024;
 
@@ -99,11 +111,15 @@ console.log(`\ncharset: ${[...CHARSET].length} codepoints\n`);
 
 let over = false;
 for (const face of FACES) {
-  const buf = await subsetFont(readFileSync(`${CACHE}/${face.src}`), CHARSET, {
-    targetFormat: 'woff2',
-    variationAxes: face.variationAxes,
-    noLayoutClosure: face.noLayoutClosure,
-  });
+  const options = { variationAxes: face.variationAxes, noLayoutClosure: face.noLayoutClosure };
+  let buf;
+  if (face.plainZero) {
+    // Static TrueType first, redraw the zero, then compress.
+    const ttf = await subsetFont(readFileSync(`${CACHE}/${face.src}`), CHARSET, { ...options, targetFormat: 'truetype' });
+    buf = await subsetFont(plainZero(ttf), CHARSET, { targetFormat: 'woff2', noLayoutClosure: true });
+  } else {
+    buf = await subsetFont(readFileSync(`${CACHE}/${face.src}`), CHARSET, { ...options, targetFormat: 'woff2' });
+  }
   writeFileSync(`${OUT}/${face.out}`, buf);
   const kb = (buf.length / 1024).toFixed(1);
   const ok = buf.length <= BUDGET_BYTES;

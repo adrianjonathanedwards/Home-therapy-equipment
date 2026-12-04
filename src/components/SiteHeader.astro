@@ -230,7 +230,13 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     padding: 0.5rem 1.25rem 1.25rem;
     border-bottom: 1px solid var(--color-linka);
     background-color: var(--color-papir);
-    box-shadow: var(--shadow-float);
+    /* Scrim under the open menu: a 100vmax spread shadow dims the page, and the
+       clip-path cuts it off at the panel's top edge so the header stays clear.
+       A tap on the dimmed page closes the menu (motion.ts, outside click). */
+    box-shadow:
+      var(--shadow-float),
+      0 0 0 100vmax color-mix(in srgb, var(--color-inkoust) 40%, transparent);
+    clip-path: inset(0 -100vmax -100vmax -100vmax);
   }
   .nav-mobile-panel ul {
     margin: 0;

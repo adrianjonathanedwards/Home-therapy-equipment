@@ -11,7 +11,7 @@ model: null
 manufacturer: null
 category: frekvencni-terapie
 order: 30
-summary: Malý a diskrétní frekvenční generátor napájený 9 V, který pracuje s takzvanou univerzální frekvencí podle Dr. Huldy Clarkové.
+summary: Malý a diskrétní frekvenční generátor napájený 9 V, který pracuje s jedinou, takzvanou univerzální frekvencí.
 metaTitle: null
 metaDescription: >-
   Pronájem univerzálního zapperu (zapper Dr. Clark) v Brně: malý frekvenční generátor 9 V
@@ -36,15 +36,15 @@ inBox:
   - Návod k použití # [V] 21.3
 # [P]; the maker's own statement is not known yet (todo #34), so we point to the manual.
 intendedUse: >-
-  Univerzální zapper je malý frekvenční generátor napájený 9 V, který pracuje s takzvanou
-  univerzální frekvencí, jak ji publikovala Dr. Hulda Clarková. K čemu je přístroj určen podle
-  výrobce, najdete v návodu, který dostanete s přístrojem.
+  Univerzální zapper je malý frekvenční generátor napájený 9 V, který pracuje s jedinou,
+  takzvanou univerzální frekvencí. K čemu je přístroj určen podle výrobce, najdete v návodu,
+  který dostanete s přístrojem.
 # TODO(klient): parametry podle výrobce – frekvence v Hz, elektrody, rozměry (todo #17, #34)
 specs:
   - label: Napájení
     value: 9 V # [P] "9V frekvenční generátor"
   - label: Frekvence
-    value: takzvaná univerzální frekvence podle Dr. Huldy Clarkové # [P]
+    value: jedna, takzvaná univerzální frekvence # [P]
 manuals: []
 # TODO(klient): varování a kontraindikace výrobce z návodu (todo #33)
 safety:
@@ -79,12 +79,15 @@ reviewNotes: >-
   "univerzální frekvenci publikovanou dle Dr. Klark" → "takzvanou univerzální frekvencí, jak ji
   publikovala Dr. Hulda Clarková" (spelling: Hulda Regehr Clark, in Czech "Clarková"; the
   search term "zapper Dr. Clark" is used in the FAQ). No effect is claimed.
+  WAVE 5 (QA): Hulda Clark is now named ONCE on the page, in the FAQ answer that explains the
+  search term, and in the meta description as a search term. Not in the summary, the intended-use
+  box or the specs: her name stands for pathogen-zapping claims, which this site does not make.
   OPEN: no photo (placeholder tile), no maker or model, so no maker's statement on purpose or
   safety and no specs beyond "9 V". Please send the maker's name, the manual, and say whether
   electrodes and a 9 V battery are included.
 ---
 
-Univerzální zapper je malý a diskrétní frekvenční generátor napájený 9 V. Pracuje s jedinou, takzvanou univerzální frekvencí, kterou publikovala Dr. Hulda Clarková. Proto se tento typ přístroje často hledá jako „zapper Dr. Clark“.
+Univerzální zapper je malý a diskrétní frekvenční generátor napájený 9 V. Pracuje s jedinou, takzvanou univerzální frekvencí. Odkud se tento název vzal, vysvětlujeme v častých dotazech níže.
 
 ## Jednoduchý přístroj
 

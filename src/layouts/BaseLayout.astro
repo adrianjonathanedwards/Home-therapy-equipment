@@ -15,6 +15,7 @@
 import '@/styles/global.css';
 import { GTM_ID, SITE, SOUHLAS } from '@/data/site';
 import { withSiteSuffix } from '@/lib/seo';
+import { nbsp } from '@/lib/typo';
 import { absoluteUrl } from '@/lib/urls';
 import { graph, organization, website } from '@/lib/jsonld';
 import SiteHeader from '@/components/SiteHeader.astro';
@@ -33,7 +34,9 @@ interface Props {
 
 const { title, description, ogImage, noindex = false, jsonld } = Astro.props;
 
-const fullTitle = withSiteSuffix(title);
+/* Browser tab and search results get the same Czech typography as the page. */
+const fullTitle = nbsp(withSiteSuffix(title));
+const metaDescription = nbsp(description);
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonical = absoluteUrl(path);
 const image = absoluteUrl(ogImage ?? '/og-default.jpg');
@@ -88,10 +91,11 @@ if(c&&c.v===S.v&&Date.now()-c.ts<S.ms)w.hteMereni(c);})();`;
 
     {/* `crossorigin` is required on font preloads, even same-origin, or the file is fetched twice. */}
     <link rel="preload" href="/fonts/source-serif-4-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-600.woff2" as="font" type="font/woff2" crossorigin />
 
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
@@ -102,12 +106,12 @@ if(c&&c.v===S.v&&Date.now()-c.ts<S.ms)w.hteMereni(c);})();`;
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={image} />
 
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
@@ -118,16 +122,21 @@ if(c&&c.v===S.v&&Date.now()-c.ts<S.ms)w.hteMereni(c);})();`;
     {/* No GTM <noscript> iframe on purpose: without JavaScript nobody can consent. */}
     <a href="#obsah" class="skip-link">Přeskočit na obsah</a>
 
+    {/* First in the DOM (it is position: fixed, so this changes nothing visually):
+        keyboard and screen-reader users meet the consent question before the page,
+        not after the footer. */}
+    {GTM_ID && <CookieBanner />}
+
     <SiteHeader />
 
-    <main id="obsah">
+    {/* tabindex="-1": the skip link moves keyboard focus here in every browser, not just the scroll position. */}
+    <main id="obsah" tabindex="-1">
       <slot />
     </main>
 
     <SiteFooter />
 
     <Lightbox />
-    {GTM_ID && <CookieBanner />}
 
     <script>
       import '../scripts/motion.ts';
@@ -150,6 +159,10 @@ if(c&&c.v===S.v&&Date.now()-c.ts<S.ms)w.hteMereni(c);})();`;
       .skip-link:focus {
         left: 0.5rem;
         top: 0.5rem;
+      }
+      /* <main> takes focus only as the skip-link target; a ring round the whole page helps no one. */
+      #obsah:focus {
+        outline: none;
       }
     </style>
   </body>

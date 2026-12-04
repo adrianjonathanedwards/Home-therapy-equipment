@@ -25,7 +25,7 @@ interface Props {
 const { product, caption = 'Ceník pronájmu' } = Astro.props;
 const { variants, minPeriod } = dataOf(product);
 const multi = variants.length > 1;
-const th = 'border-b border-linka py-3 pe-4 text-start align-top font-semibold';
+const th = 'whitespace-nowrap border-b border-linka py-3 pe-4 text-start align-top font-semibold';
 const td = 'border-b border-linka py-3 align-top';
 ---
 
@@ -68,10 +68,22 @@ const td = 'border-b border-linka py-3 align-top';
           );
         })
       }
-      <tr>
-        <th scope="row" class={th}>{DEPOSIT_LABEL}</th>
-        <td class={td}>{nbsp(depositLabel(product))}</td>
-      </tr>
+      {
+        dataOf(product).deposit === null ? (
+          /* No amount yet: the sentence needs the full width, not the price column. */
+          <tr>
+            <th scope="row" colspan="2" class="border-b border-linka py-3 text-start align-top font-semibold">
+              {DEPOSIT_LABEL}
+              <span class="mt-1 block font-normal">{nbsp(depositLabel(product))}</span>
+            </th>
+          </tr>
+        ) : (
+          <tr>
+            <th scope="row" class={th}>{DEPOSIT_LABEL}</th>
+            <td class={td}>{nbsp(depositLabel(product))}</td>
+          </tr>
+        )
+      }
       {
         minPeriod && (
           <tr>

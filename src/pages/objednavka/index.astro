@@ -11,6 +11,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import OrderForm from '@/components/OrderForm.astro';
+import { HAS_CONTACT } from '@/data/site';
 import { getProducts } from '@/lib/content';
 import { breadcrumbs } from '@/lib/jsonld';
 import { nbsp } from '@/lib/typo';
@@ -25,15 +26,15 @@ const ld = breadcrumbs(crumbs.map((c) => ({ name: c.name, url: c.href })));
 
 const steps = [
   { t: 'Vyberte přístroj', d: 'Vyplňte formulář: přístroj, termín vyzvednutí a kontakt na vás.' },
-  { t: 'Počkejte na potvrzení', d: 'Objednávku potvrdíme a sdělíme vám podmínky zapůjčení včetně kauce.' },
+  { t: 'Odešlete objednávku', d: 'Objednávku potvrdíme a sdělíme vám podmínky zapůjčení včetně kauce.' },
   { t: 'Vyzvedněte v Brně', d: 'Přístroj vám osobně předáme a sepíšeme předávací protokol.' },
-  { t: 'Vraťte přístroj', d: 'Po vrácení zkontrolujeme stav a vrátíme vám kauci.' },
+  { t: 'Vraťte přístroj', d: 'Po vrácení přístroj zkontrolujeme, z kauce odečteme cenu pronájmu a zbytek vám vrátíme.' },
 ];
 ---
 
 <BaseLayout
   title="Objednávka pronájmu"
-  description="Objednejte pronájem terapeutického přístroje k vyzvednutí v Brně. Vyplňte krátký formulář a my vaši objednávku potvrdíme."
+  description="Objednejte pronájem terapeutického přístroje k osobnímu vyzvednutí v Brně. Vyplňte krátký formulář s přístrojem a termínem, objednávku vám potvrdíme."
   jsonld={ld ?? undefined}
 >
   <section class="section">
@@ -43,7 +44,7 @@ const steps = [
       <div class="max-w-prose">
         <h1 class="text-display font-display font-semibold">Objednávka pronájmu</h1>
         <p class="mt-4 text-lead">
-          Vyberte přístroj a&nbsp;napište nám, kdy si ho chcete vyzvednout. Přístroje půjčujeme k&nbsp;osobnímu
+          Vyberte přístroj a&nbsp;uveďte, kdy si ho chcete vyzvednout. Přístroje půjčujeme k&nbsp;osobnímu
           vyzvednutí v&nbsp;Brně.
         </p>
       </div>
@@ -62,15 +63,20 @@ const steps = [
                   </span>
                   <span>
                     <strong class="block font-semibold">{nbsp(s.t)}</strong>
-                    <span class="text-caption text-inkoust-jemny">{nbsp(s.d)}</span>
+                    <span class="block text-caption text-inkoust-jemny">{nbsp(s.d)}</span>
                   </span>
                 </li>
               ))
             }
           </ol>
           <p class="mt-6 text-caption text-inkoust-jemny">
-            Máte dotaz? Podívejte se do <a href="/caste-dotazy">častých dotazů</a> nebo nám napište přes
-            <a href="/kontakt">kontakt</a>.
+            Máte dotaz? Podívejte se do{' '}<a href="/caste-dotazy">častých&nbsp;dotazů</a>{
+              HAS_CONTACT && (
+                <>
+                  {' '}nebo nám napište přes{' '}<a href="/kontakt">kontakt</a>
+                </>
+              )
+            }.
           </p>
         </aside>
       </div>

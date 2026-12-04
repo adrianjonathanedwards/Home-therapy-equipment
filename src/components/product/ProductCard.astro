@@ -6,21 +6,27 @@
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import Icon from '@/components/Icon.astro';
 import AvailabilityBadge from './AvailabilityBadge.astro';
-import { productUrl } from '@/lib/content';
+import PhotoPlaceholder from './PhotoPlaceholder.astro';
+import { getProductCategory, productUrl } from '@/lib/content';
 import { fromPrice } from '@/lib/price';
 import { nbsp } from '@/lib/typo';
 
 interface Props {
   product: CollectionEntry<'products'>;
   headingLevel?: 2 | 3;
+  /**
+   * 'eager' for cards in the first visible row of a listing (their photo is
+   * the LCP candidate); everything else stays lazy.
+   */
+  loading?: 'eager' | 'lazy';
 }
 
-const { product, headingLevel = 3 } = Astro.props;
+const { product, headingLevel = 3, loading = 'lazy' } = Astro.props;
 const { name, summary, images, availability, availableFrom } = product.data;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const primary = images[0];
+const category = primary ? undefined : await getProductCategory(product);
 ---
 
 <article
@@ -31,13 +37,14 @@ const primary = images[0];
       primary ? (
         <Image
           src={primary.src}
-          alt={primary.alt}
+          alt={nbsp(primary.alt)}
           widths={[320, 480, 640]}
           sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw"
-          loading="lazy"
+          loading={loading}
+          fetchpriority={loading === 'eager' ? 'high' : undefined}
         />
       ) : (
-        <Icon name="package" size={56} class="text-mor" />
+        <PhotoPlaceholder icon={category?.data.icon} />
       )
     }
   </div>

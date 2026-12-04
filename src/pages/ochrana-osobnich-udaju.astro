@@ -31,7 +31,7 @@ const platneOd = '1. 8. 2026';
 
 <BaseLayout
   title="Ochrana osobních údajů"
-  description="Jaké osobní údaje Home therapy equipment (Inrespect s.r.o.) zpracovává při objednávce pronájmu, proč, kdo je zpracovává a jaká máte práva."
+  description="Jaké osobní údaje Home therapy equipment (Inrespect s.r.o.) zpracovává při objednávce pronájmu přístroje, proč, kdo je zpracovává, jak dlouho a jaká máte práva."
   jsonld={ld}
 >
   <section class="section">
@@ -52,7 +52,7 @@ const platneOd = '1. 8. 2026';
         <p>
           {
             SITE.email ? (
-              <>S čímkoli, co se týká vašich údajů, nám napište na <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</>
+              <>S&nbsp;čímkoli, co se týká vašich údajů, nám napište na <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</>
             ) : (
               <>
                 {nbsp('Žádost týkající se vašich údajů nám pošlete prostřednictvím')} <a href="/objednavka">objednávkového formuláře</a>
@@ -63,13 +63,13 @@ const platneOd = '1. 8. 2026';
         </p>
         {/* TODO(klient): e-mail/kontakt pro žádosti o osobní údaje (todo #4); do té doby formulář a adresa sídla. */}
 
-        <h2>Objednávka a kontakt</h2>
+        <h2>{nbsp('Objednávka a kontakt')}</h2>
         <p>
           <strong>Co:</strong>
           {nbsp(' údaje, které sami zadáte do objednávkového formuláře: jméno, e-mail, telefon, vybraný přístroj, požadovaný den vyzvednutí, délku pronájmu a případnou zprávu. Při předání přístroje spolu sepíšeme předávací protokol.')}
         </p>
         <p>
-          <strong>Proč a na jakém základě:</strong>
+          <strong>Proč a&nbsp;na jakém základě:</strong>
           {nbsp(' abychom objednávku vyřídili, ozvali se vám a uzavřeli smlouvu o zapůjčení. Právním základem je jednání o smlouvě na vaši žádost a plnění smlouvy (čl. 6 odst. 1 písm. b) GDPR). Údaje, které musíme uchovávat ze zákona (např. účetní doklady), zpracováváme proto, že nám to ukládá zákon (čl. 6 odst. 1 písm. c) GDPR).')}
         </p>
         <p>
@@ -78,7 +78,7 @@ const platneOd = '1. 8. 2026';
         </p>
         {/* TODO(klient): konkrétní doba uchování (např. neuskutečněné objednávky, údaje po skončení pronájmu); nic nevymýšlet. */}
         <p>
-          <strong>Kdo k nim má přístup:</strong>
+          <strong>Kdo k&nbsp;nim má přístup:</strong>
           {nbsp(' my. Formulář technicky odesílá služba Web3Forms (web3forms.com), která ho doručí do naší e-mailové schránky a je naším zpracovatelem. Údaje nikomu dalšímu nepředáváme, pokud to nevyžaduje zákon.')}
         </p>
 
@@ -87,7 +87,7 @@ const platneOd = '1. 8. 2026';
           {nbsp('Web běží na službě Cloudflare. Ta při každé návštěvě technicky zpracuje vaši IP adresu a údaje o prohlížeči, aby vám mohla stránku doručit a chránit ji před útoky. Je to náš oprávněný zájem (čl. 6 odst. 1 písm. f) GDPR).')}
         </p>
 
-        <h2>Cookies a měření návštěvnosti</h2>
+        <h2>{nbsp('Cookies a měření návštěvnosti')}</h2>
         {
           GTM_ID ? (
             <>
@@ -114,13 +114,13 @@ const platneOd = '1. 8. 2026';
         <h2>Vaše práva</h2>
         <p>Máte právo:</p>
         <ul>
-          <li>vědět, jaké údaje o vás máme, a dostat jejich kopii,</li>
+          <li>vědět, jaké údaje o&nbsp;vás máme, a&nbsp;dostat jejich kopii,</li>
           <li>nechat je opravit nebo smazat,</li>
           <li>omezit jejich zpracování nebo proti němu vznést námitku,</li>
           <li>dostat je ve strojově čitelné podobě,</li>
           {GTM_ID && <li>kdykoli odvolat souhlas, aniž by to ovlivnilo, co proběhlo předtím,</li>}
           <li>
-            podat stížnost u Úřadu pro ochranu osobních údajů, Pplk. Sochora 27, 170&nbsp;00 Praha&nbsp;7,
+            podat stížnost u&nbsp;Úřadu pro ochranu osobních údajů, Pplk. Sochora 27, 170&nbsp;00 Praha&nbsp;7,
             {' '}<a href="https://uoou.gov.cz" rel="noopener noreferrer">uoou.gov.cz</a>.
           </li>
         </ul>

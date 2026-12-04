@@ -34,8 +34,12 @@ export const SITE = {
    * s výběrem a doručíme po celé ČR, nebo k vyzvednutí na výdejním místě
    * v Brně.“ The delivery promise is dropped until the client confirms it
    * (docs/todo-klient.md #6).
+   * Wave 5 QA (a11y T10): the client's „pomůcky … bez papírování a bez
+   * předpisu“ became the wording below: "přístroje" is the site's word,
+   * there IS paperwork (VOP, handover protocol), and "bez předpisu" implies a
+   * medical context. Same sentence as the home hero lead. Flagged in todo-klient.
    */
-  tagline: `Půjčujeme specializované podpůrné terapeutické pomůcky, bez papírování a${NB}bez předpisu.`,
+  tagline: `Půjčujeme specializované terapeutické přístroje pro domácí použití, bez složitého vyřizování.`,
 
   /**
    * Customer phone, displayed in Czech convention ("+420 6xx xxx xxx", hard
@@ -54,6 +58,15 @@ export const SITE = {
    */
   email: null as string | null,
 } as const;
+
+/**
+ * True once the client has supplied a phone or an e-mail. While false, no page
+ * may invite people to "napište nám / zavolejte" or send them to /kontakt to
+ * ask a question: /kontakt has nothing to offer yet, and the order form is not
+ * a question channel (VOP 4.1: sending it is a binding expression of interest).
+ * Render such lines and Kontakt buttons only when this is true.
+ */
+export const HAS_CONTACT = Boolean(SITE.telefon || SITE.email);
 
 /* -------------------------------------------------------------------------- */
 /* Company (the operator; also the GDPR data controller)                      */

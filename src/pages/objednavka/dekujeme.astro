@@ -11,7 +11,7 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
-import { SITE } from '@/data/site';
+import { HAS_CONTACT, SITE } from '@/data/site';
 import { nbsp } from '@/lib/typo';
 
 const steps = [
@@ -43,23 +43,25 @@ const steps = [
         </ol>
       </div>
 
-      <p class="text-inkoust-jemny">
-        {
-          SITE.telefon && SITE.telHref ? (
-            <>
-              Spěchá to? Zavolejte nám na <a href={`tel:${SITE.telHref}`}>{SITE.telefon}</a>.
-            </>
-          ) : (
-            <>
-              Chcete něco doplnit? Napište nám přes <a href="/kontakt">kontakt</a>.
-            </>
-          )
-        }
-      </p>
+      {
+        HAS_CONTACT && (
+          <p class="text-inkoust-jemny">
+            {SITE.telefon && SITE.telHref ? (
+              <>
+                Spěchá to? Zavolejte nám na{' '}<a href={`tel:${SITE.telHref}`}>{nbsp(SITE.telefon)}</a>.
+              </>
+            ) : (
+              <>
+                Chcete něco doplnit? Napište nám přes{' '}<a href="/kontakt">kontakt</a>.
+              </>
+            )}
+          </p>
+        )
+      }
 
       <div class="flex flex-wrap gap-4">
-        <a href="/pronajem" class="btn btn--primary">Zpět na přístroje</a>
-        <a href="/" class="btn btn--secondary">Na úvodní stránku</a>
+        <a href="/pronajem" class="btn btn--primary w-full sm:w-auto">Zpět na přístroje</a>
+        <a href="/" class="btn btn--secondary w-full sm:w-auto">Na úvodní stránku</a>
       </div>
     </div>
   </section>

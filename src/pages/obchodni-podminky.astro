@@ -426,7 +426,7 @@ const articles: Article[] = [
 const TITLE_1 = 'Subjekt – Poskytovatel';
 
 /** Handover protocol: the form that closes the PDF (an annex, not an article). */
-const PROTOKOL_TITLE = 'Předávací protokol – Smlouva o zapůjčení č. ...................';
+const PROTOKOL_TITLE = 'Předávací protokol – Smlouva o zapůjčení č.';
 const protokolPolozkyA = ['Datum předání:', 'Datum vrácení:'];
 const protokolPolozky = [
   'Přístroj:',
@@ -468,7 +468,7 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
     <Breadcrumbs items={crumbs} />
 
     <header class="mt-6 max-w-prose">
-      <h1 class="font-display text-display">VŠEOBECNÉ OBCHODNÍ PODMÍNKY</h1>
+      <h1 class="font-display text-display">Všeobecné obchodní podmínky</h1>
       <p class="mt-4 text-lead">
         {t(`pro zapůjčení terapeutických přístrojů pro domácí použití, verze ${VOP.verze} ze dne ${DATUM}`)}
       </p>
@@ -491,11 +491,11 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
 
     <nav id="obsah-vop" aria-labelledby="obsah-nadpis" class="mt-10 max-w-prose scroll-mt-24">
       <h2 id="obsah-nadpis" class="font-display text-title-m">Obsah</h2>
-      <ol class="mt-4 space-y-1">
+      <ol class="mt-4">
         {
           toc.map((s) => (
             <li>
-              <a href={`#${s.id}`}>
+              <a class="inline-flex min-h-12 items-center" href={`#${s.id}`}>
                 {s.n && <span class="tabular">{s.n} </span>}
                 {t(s.title)}
               </a>
@@ -512,15 +512,22 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
         <p>
           {t(`Poskytovatel: ${COMPANY.name}, IČO: ${COMPANY.ico}, sídlo: ${COMPANY.sidlo.ulice}, Brno Stránice, ${COMPANY.sidlo.psc}`)}
         </p>
-        <p>Kontakt:</p>
-        <ul class="list-none ps-0">
-          <li>e-mail:{SITE.email ? ` ${SITE.email}` : ''}</li>
-          <li>telefon:{SITE.telefon ? ` ${SITE.telefon}` : ''}</li>
-        </ul>
+        {/* TODO(klient): e-mail a telefon poskytovatele (todo #3/#4); řádky se vykreslí, až budou v site.ts. */}
+        {
+          (SITE.email || SITE.telefon) && (
+            <>
+              <p>Kontakt:</p>
+              <ul class="list-none ps-0">
+                {SITE.email && <li>e-mail: {SITE.email}</li>}
+                {SITE.telefon && <li>telefon: {SITE.telefon}</li>}
+              </ul>
+            </>
+          )
+        }
         <p>(dále jen „Poskytovatel“)</p>
         <p>{t('Zákazník: fyzická nebo právnická osoba, která uzavírá Smlouvu o zapůjčení')}</p>
         <p>(dále jen „Zákazník“)</p>
-        <p class="text-caption"><a href="#obsah-vop">Zpět na obsah</a></p>
+        <p><a class="inline-flex min-h-12 items-center" href="#obsah-vop">Zpět na obsah</a></p>
       </section>
 
       {
@@ -547,14 +554,16 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
                 </li>
               ))}
             </ol>
-            <p class="text-caption"><a href="#obsah-vop">Zpět na obsah</a></p>
+            <p><a class="inline-flex min-h-12 items-center" href="#obsah-vop">Zpět na obsah</a></p>
           </section>
         ))
       }
 
       <!-- Handover protocol: the form at the end of the PDF -->
       <section id="predavaci-protokol" aria-labelledby="predavaci-protokol-nadpis" class="prose mt-10 scroll-mt-24">
-        <h2 id="predavaci-protokol-nadpis">{t(PROTOKOL_TITLE)}</h2>
+        <h2 id="predavaci-protokol-nadpis">
+          {t(PROTOKOL_TITLE)}{' '}<span class="inline-block w-40 border-b border-inkoust align-baseline" aria-hidden="true"></span><span class="sr-only">(doplní se)</span>
+        </h2>
         <p>
           {t(`Součástí této Smlouvy jsou všeobecné obchodní podmínky pro zapůjčení terapeutických přístrojů pro domácí použití ze dne ${DATUM}.`)}
         </p>
@@ -619,7 +628,7 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
             ))
           }
         </dl>
-        <p class="text-caption"><a href="#obsah-vop">Zpět na obsah</a></p>
+        <p><a class="inline-flex min-h-12 items-center" href="#obsah-vop">Zpět na obsah</a></p>
       </section>
     </article>
   </div>
