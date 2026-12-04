@@ -26,39 +26,20 @@ const CACHE = '.cache/fonts';
 const OUT = 'public/fonts';
 
 const SOURCES = {
-  'SourceSerif4-var.ttf':
-    'https://github.com/google/fonts/raw/main/ofl/sourceserif4/SourceSerif4%5Bopsz%2Cwght%5D.ttf',
-  'AtkinsonHyperlegibleNext-var.ttf':
-    'https://github.com/google/fonts/raw/main/ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf',
+  'HankenGrotesk-var.ttf':
+    'https://github.com/google/fonts/raw/main/ofl/hankengrotesk/HankenGrotesk%5Bwght%5D.ttf',
 };
 
 const FACES = [
   {
-    out: 'source-serif-4-var.woff2',
-    src: 'SourceSerif4-var.ttf',
-    // Display face, headings only, ONE weight: 600. Both axes are pinned, so the
-    // "variable" file is in practice a single static instance cut from the
-    // variable master (the -var name is kept because package.json expects it).
-    //
-    // opsz 32: headings run 25–49 px. Source Serif's optical-size axis goes
-    // 8–60; at the 60 "Display" end the hairlines thin out and the carons on
-    // ě š č ř ž get spindly. 32 is a touch sturdier than `font-optical-sizing:
-    // auto` would pick for an h2, which is the right side to err on for older
-    // readers. Pinning costs nothing in bytes (all opsz values measured 12.7–
-    // 13.2 kB); keeping the axis live costs ~5×.
-    //
-    // Keeping wght as a 400–600 range instead measured 46 kB with layout closure:
-    // we do not set serif at 400, so we do not ship it.
-    variationAxes: { opsz: 32, wght: 600 },
-    noLayoutClosure: true,
-  },
-  {
-    out: 'atkinson-hyperlegible-next-var.woff2',
-    src: 'AtkinsonHyperlegibleNext-var.ttf',
-    // Body face. wght stays a live axis, clamped to the two weights the system
-    // allows (400 and 600). One variable file beats two statics: 13.9 kB against
-    // 8.2 + 8.6 kB, and one request instead of two.
-    variationAxes: { wght: { min: 400, max: 600 } },
+    out: 'hanken-grotesk-var.woff2',
+    src: 'HankenGrotesk-var.ttf',
+    // The one face: headings, body, labels, the logo wordmark. A calm, open
+    // grotesque; the hierarchy comes from weight and size alone. wght stays
+    // live, 400–700 (body 400, labels 500, h4 and buttons 600, h1–h3 700).
+    // Chosen over Instrument Sans because it also has ≈ µ μ ² ± (price hint,
+    // device specs), which Instrument Sans lacks.
+    variationAxes: { wght: { min: 400, max: 700 } },
     noLayoutClosure: true,
   },
 ];
@@ -66,19 +47,15 @@ const FACES = [
 /*
  * `noLayoutClosure`: harfbuzz normally adds every glyph reachable through the
  * default OpenType features (fraction numerators/denominators, superiors,
- * ligatures, alternates). For Source Serif that is more than half the file:
- * 29.1 kB with closure, 13.1 kB without. Kerning (GPOS) is kept; precomposed
- * Czech glyphs are mapped directly in cmap and their composite components are
- * always kept. What is lost: automatic fi/fl ligatures and `frac`, neither of
- * which this site uses.
+ * ligatures, alternates); dropping them roughly halves a file. Kerning (GPOS) is
+ * kept; precomposed Czech glyphs are mapped directly in cmap and their composite
+ * components are always kept.
  */
 
 /*
- * Per-face budget. Both files are preloaded, so every byte here is first-paint
- * weight. 20 kB leaves ~45 % headroom over what ships today (13.1 / 13.9 kB) for a
- * charset addition, and still keeps the whole type system under 40 kB.
+ * Per-face budget. One face, preloaded by BaseLayout.
  */
-const BUDGET_BYTES = 20 * 1024;
+const BUDGET_BYTES = 28 * 1024;
 
 mkdirSync(CACHE, { recursive: true });
 mkdirSync(OUT, { recursive: true });

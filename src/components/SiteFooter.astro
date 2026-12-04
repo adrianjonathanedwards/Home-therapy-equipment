@@ -1,8 +1,11 @@
 ---
 /**
- * Site footer on the dark `.section--inkoust` band. Everything that is not yet
- * known (address, hours, phone, e-mail, map link) falls back or is hidden;
- * nothing is invented. "Nastavení cookies" appears only when GTM_ID is set.
+ * Site footer on the dark `noc` ground: brand, link columns, operator,
+ * pickup and contact, legal lines.
+ *
+ * Everything that is not yet known (address, hours, phone, e-mail, map link)
+ * falls back or is hidden; nothing is invented. "Nastavení cookies" appears only
+ * when GTM_ID is set.
  */
 import { COMPANY, FOOTER_NAV, GTM_ID, PICKUP, SITE, VOP } from '@/data/site';
 import Logo from './Logo.astro';
@@ -24,7 +27,7 @@ const year = new Date().getFullYear();
       {
         FOOTER_NAV.map((group) => (
           <nav aria-label={group.heading} class="footer-col">
-            <h2 class="footer-h">{group.heading}</h2>
+            <h2 class="footer-h label">{group.heading}</h2>
             <ul>
               {group.links.map((link) => (
                 <li>
@@ -39,7 +42,7 @@ const year = new Date().getFullYear();
 
     <div class="footer-info">
       <div class="footer-block">
-        <h2 class="footer-h">Provozovatel</h2>
+        <h2 class="footer-h label">Provozovatel</h2>
         <p>
           {COMPANY.name}<br />
           IČO&nbsp;{COMPANY.ico}<br />
@@ -49,14 +52,14 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="footer-block">
-        <h2 class="footer-h">Vyzvednutí</h2>
-        <p>
+        <h2 class="footer-h label">Vyzvednutí</h2>
+        <p class="footer-row">
           <Icon name="map-pin" size={18} class="footer-ico" />
-          {PICKUP.address ?? PICKUP.addressFallback}
+          <span>{PICKUP.address ?? PICKUP.addressFallback}</span>
         </p>
-        <p>
+        <p class="footer-row">
           <Icon name="clock" size={18} class="footer-ico" />
-          {PICKUP.hours ?? PICKUP.hoursFallback}
+          <span>{PICKUP.hours ?? PICKUP.hoursFallback}</span>
         </p>
         {
           PICKUP.mapUrl && (
@@ -72,15 +75,15 @@ const year = new Date().getFullYear();
       {
         (SITE.telefon || SITE.email) && (
           <div class="footer-block">
-            <h2 class="footer-h">Kontakt</h2>
+            <h2 class="footer-h label">Kontakt</h2>
             {SITE.telefon && (
-              <p>
+              <p class="footer-row">
                 <Icon name="phone" size={18} class="footer-ico" />
                 <a href={SITE.telHref ? `tel:${SITE.telHref}` : '/kontakt'}>{SITE.telefon}</a>
               </p>
             )}
             {SITE.email && (
-              <p>
+              <p class="footer-row">
                 <Icon name="mail" size={18} class="footer-ico" />
                 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
               </p>
@@ -114,13 +117,21 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  /* Phones: brand on its own row, link columns two-up. */
   .footer-top {
     display: grid;
-    gap: 2.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
   }
   @media (width >= 48rem) {
     .footer-top {
       grid-template-columns: 1.4fr repeat(3, 1fr);
+    }
+    .footer-brand {
+      grid-column: auto;
     }
   }
   .footer-logo {
@@ -132,15 +143,12 @@ const year = new Date().getFullYear();
   .footer-tagline {
     max-width: 24rem;
     margin-top: 1rem;
-    color: var(--color-led);
+    color: var(--color-mlha);
   }
 
   .footer-h {
     margin: 0 0 0.75rem;
-    font-family: var(--font-body);
-    font-size: var(--text-caption);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-led);
+    color: var(--color-azur);
   }
   .footer-col ul {
     margin: 0;
@@ -150,7 +158,12 @@ const year = new Date().getFullYear();
   .footer-col a {
     display: inline-flex;
     align-items: center;
-    min-height: 3rem;
+    min-height: 2.75rem;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+  }
+  .footer-col a:hover {
+    text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 
@@ -159,7 +172,7 @@ const year = new Date().getFullYear();
     gap: 2rem;
     margin-top: 2.5rem;
     padding-top: 2.5rem;
-    border-top: 1px solid var(--color-inkoust-jemny);
+    border-top: 1px solid var(--color-linka-tma);
   }
   @media (width >= 48rem) {
     .footer-info {
@@ -169,10 +182,16 @@ const year = new Date().getFullYear();
   .footer-block p {
     margin: 0 0 0.5rem;
   }
+  /* Icon + text side by side; a long line wraps under the text, not the icon. */
+  .footer-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
   .footer-block :global(.footer-ico) {
-    display: inline-block;
-    vertical-align: -0.2em;
-    margin-inline-end: 0.5rem;
+    flex: none;
+    margin-top: 0.25em;
+    color: var(--color-azur);
   }
 
   .footer-bottom {
@@ -180,13 +199,13 @@ const year = new Date().getFullYear();
     gap: 0.5rem;
     margin-top: 2.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--color-inkoust-jemny);
+    border-top: 1px solid var(--color-linka-tma);
   }
   .footer-note {
     margin: 0;
     font-size: var(--text-caption);
     line-height: var(--text-caption--line-height);
-    color: var(--color-led);
+    color: var(--color-mlha);
   }
   .footer-legal {
     display: flex;

@@ -1,0 +1,188 @@
+---
+/**
+ * Line-art "figure" for a category, drawn from numbers, not from stock:
+ *   vlny     stacked oscillator traces (frekvenční terapie)
+ *   paprsky  a light source with radiating rays of uneven length (světelná)
+ *   pole     nested field lines around a bar magnet (magnetoterapie)
+ *   kruhy    concentric ripples (pro těhotné)
+ * Stroke is `currentColor`, so the caller colours it (the category's ink).
+ * Decorative: aria-hidden. Motion only on hover, only with a fine pointer and
+ * no reduced-motion preference; the resting drawing is the complete picture.
+ */
+import type { ArtMotif } from '@/lib/category-theme';
+
+interface Props {
+  motif: ArtMotif;
+  class?: string;
+}
+
+const { motif, class: className } = Astro.props;
+const r = (n: number) => Math.round(n * 10) / 10;
+
+/* ---- vlny: six sine traces; drawn one period wider on each side so a one-
+   period slide (the hover animation) loops without a seam. */
+const PERIOD = 80;
+const waves = [
+  { y: 34, a: 6, k: 1 },
+  { y: 62, a: 14, k: 1 },
+  { y: 92, a: 24, k: 0.5 },
+  { y: 122, a: 12, k: 2 },
+  { y: 150, a: 20, k: 1 },
+  { y: 176, a: 5, k: 2 },
+].map(({ y, a, k }) => {
+  const pts: string[] = [];
+  for (let x = -PERIOD; x <= 320 + PERIOD; x += 4) {
+    pts.push(`${x},${r(y + a * Math.sin((x / PERIOD) * Math.PI * 2 * k))}`);
+  }
+  return 'M' + pts.join('L');
+});
+
+/* ---- paprsky: source bottom-left, rays fanning up and right. */
+const ox = 64;
+const oy = 176;
+const rays = Array.from({ length: 17 }, (_, i) => {
+  const angle = (-88 + i * 5.2) * (Math.PI / 180);
+  const len = 70 + ((i * 37) % 5) * 22 + (i % 2) * 18;
+  const r0 = 46;
+  return `M${r(ox + r0 * Math.cos(angle))},${r(oy + r0 * Math.sin(angle))}L${r(ox + (r0 + len) * Math.cos(angle))},${r(oy + (r0 + len) * Math.sin(angle))}`;
+});
+
+/* ---- pole: nested ellipses around a magnet at the centre. */
+const field = Array.from({ length: 7 }, (_, i) => ({ rx: 30 + i * 19, ry: 12 + i * 12.5 }));
+
+/* ---- kruhy: ripples from a point near the right. */
+const rings = [12, 26, 42, 60, 80, 102, 126, 152];
+---
+
+<svg
+  class:list={['cat-art', `cat-art--${motif}`, className]}
+  viewBox="0 0 320 200"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  aria-hidden="true"
+  focusable="false"
+  preserveAspectRatio="xMidYMid meet"
+>
+  {
+    motif === 'vlny' && (
+      <g class="art-move">
+        {waves.map((d, i) => (
+          <path d={d} vector-effect="non-scaling-stroke" opacity={i % 2 ? 0.55 : 1} />
+        ))}
+      </g>
+    )
+  }
+  {
+    motif === 'paprsky' && (
+      <>
+        <circle cx={ox} cy={oy} r="16" vector-effect="non-scaling-stroke" />
+        <circle cx={ox} cy={oy} r="30" vector-effect="non-scaling-stroke" opacity="0.55" />
+        <g class="art-move">
+          {rays.map((d) => (
+            <path d={d} vector-effect="non-scaling-stroke" />
+          ))}
+        </g>
+      </>
+    )
+  }
+  {
+    motif === 'pole' && (
+      <>
+        <g class="art-move">
+          {field.map((e, i) => (
+            <ellipse
+              cx="160"
+              cy="100"
+              rx={e.rx}
+              ry={e.ry}
+              vector-effect="non-scaling-stroke"
+              stroke-dasharray={i % 2 ? '4 6' : undefined}
+            />
+          ))}
+        </g>
+        <rect x="138" y="93" width="44" height="14" rx="3" vector-effect="non-scaling-stroke" />
+        <path d="M160 93v14" vector-effect="non-scaling-stroke" />
+      </>
+    )
+  }
+  {
+    motif === 'kruhy' && (
+      <>
+        <g class="art-move">
+          {rings.map((rad, i) => (
+            <circle cx="236" cy="118" r={rad} vector-effect="non-scaling-stroke" opacity={1 - i * 0.09} />
+          ))}
+        </g>
+        <circle cx="236" cy="118" r="4" fill="currentColor" stroke="none" />
+      </>
+    )
+  }
+</svg>
+
+<style>
+  .cat-art {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* Hover motion, scoped to a hovered ancestor carrying `.has-art`. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cat-art--vlny .art-move {
+      animation-name: art-slide;
+      animation-duration: 3.2s;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      animation-play-state: paused;
+    }
+
+    .cat-art--paprsky .art-move {
+      transform-origin: 64px 176px;
+      transition-property: transform;
+      transition-duration: 700ms;
+      transition-timing-function: var(--ease-spring);
+    }
+
+    .cat-art--pole .art-move ellipse {
+      animation-name: art-march;
+      animation-duration: 1.4s;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      animation-play-state: paused;
+    }
+
+    .cat-art--kruhy .art-move {
+      transform-origin: 236px 118px;
+      transition-property: transform;
+      transition-duration: 900ms;
+      transition-timing-function: var(--ease-spring);
+    }
+
+    :global(.has-art:hover) .cat-art--vlny .art-move,
+    :global(.has-art:hover) .cat-art--pole .art-move ellipse {
+      animation-play-state: running;
+    }
+
+    :global(.has-art:hover) .cat-art--paprsky .art-move {
+      transform: scale(1.12) rotate(-3deg);
+    }
+
+    :global(.has-art:hover) .cat-art--kruhy .art-move {
+      transform: scale(1.14);
+    }
+  }
+
+  @keyframes art-slide {
+    to {
+      transform: translateX(-80px);
+    }
+  }
+
+  @keyframes art-march {
+    to {
+      stroke-dashoffset: -20;
+    }
+  }
+</style>

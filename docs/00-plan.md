@@ -30,7 +30,7 @@ Hermanka, not forked).
 | Content | Astro content collections (Markdown + YAML frontmatter, zod-validated) |
 | Hosting | Cloudflare Pages (later, client/user action) — **AI-crawler block must be OFF** |
 | Variants | Plasma generator (bez PC / s PC) and Bioptron (univerzální / s filtrací) = one page each with variants |
-| Visual direction | **Calm care** (Source Serif 4 headings + Atkinson Hyperlegible Next body) — chosen 2026-12-03 |
+| Visual direction | **Calm care** (Source Serif 4 headings + Atkinson Hyperlegible Next body) — chosen 2026-12-03; **revised the same day** to a livelier refresh (Bricolage Grotesque + Figtree + Geist Mono labels, category accents, motion that runs once) at the user's request; **calmed down 2026-12-04** (Hermanka-like: no boxes, almost no motion, one family Hanken Grotesk, a static map of Brno): see docs/02-design-system.md |
 | Product copy | **Agents draft Czech copy** (neutral, no health claims, flagged for client/Jarek review) — chosen 2026-12-03 |
 
 Domain: **hometherapyequipment.cz** (exists, "Web ve výstavbě", owned by Inrespect) → `SITE` in astro.config.
@@ -147,9 +147,9 @@ on phones. Clarity over flair; no hype, no discount theatre, no parallax.
 | `--color-chyba` | ≈#B3261E | form errors (always with icon + text) |
 | `--color-linka` | inkoust @ 12% | hairlines, table rules |
 
-**Type:** headings **Source Serif 4** (600); body **Atkinson Hyperlegible Next** (400/600) — both
-variable, self-subset with Hermanka's font pipeline + Czech coverage check. Body 18 px mobile /
-19–20 px desktop, line-height 1.6, 1.25 scale, two weights, underlined links (NHS rules).
+**Type** (revised 2026-12-04): one family, **Hanken Grotesk** (400–700), self-subset with
+Hermanka's font pipeline + Czech coverage check. Body 18 px mobile / 20 px desktop, line-height 1.6, fluid
+headings, underlined links in running text. Details: docs/02-design-system.md §3.
 
 **Signature motifs:** the logo's **ECG line** as a thin section divider (inline SVG, Hermanka
 "RoofDivider" pattern); **12–16 px rounded corners** echoing the logo's rounded square; device photos

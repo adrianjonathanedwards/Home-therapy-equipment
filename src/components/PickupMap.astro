@@ -1,0 +1,89 @@
+---
+/**
+ * The pickup map: a real map of Brno as a static picture, not an embed
+ * (tools/build-map.mjs says why: no third-party script, no cookie, no CSP
+ * hole). It carries the OpenStreetMap attribution the data licence requires
+ * and links out to Mapy.com for directions.
+ *
+ * No pin: the exact address is not public yet (docs/todo-klient.md #1), and a
+ * pin on a city map would point at a street. Once the address is known, rerun
+ * `npm run build:map -- <lat> <lon> 15` to centre the plate on it, set
+ * `PICKUP.mapUrl`, and add a pin at the centre here.
+ */
+import { Image } from 'astro:assets';
+import Icon from '@/components/Icon.astro';
+import { PICKUP } from '@/data/site';
+import brno from '@/assets/map/brno.webp';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const href = PICKUP.mapUrl ?? PICKUP.cityMapUrl;
+const linkText = PICKUP.mapUrl ? 'Výdejní místo na Mapy.com' : 'Brno na Mapy.com';
+---
+
+<figure class:list={['pmap', className]}>
+  <div class="pmap-plate">
+    <a href={href} class="pmap-img" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+      <Image
+        src={brno}
+        alt=""
+        widths={[480, 720]}
+        sizes="(min-width: 64rem) 38rem, 92vw"
+        loading="lazy"
+      />
+    </a>
+    <small class="pmap-attr">
+      ©&nbsp;<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+    </small>
+  </div>
+  <figcaption class="pmap-cap">
+    <a href={href} class="link-arrow" target="_blank" rel="noopener noreferrer">
+      {linkText}
+      <Icon name="external-link" size={18} />
+      <span class="sr-only">(otevře se v novém okně)</span>
+    </a>
+  </figcaption>
+</figure>
+
+<style>
+  .pmap-plate {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--color-led);
+  }
+
+  .pmap-img,
+  .pmap-img :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pmap-img :global(img) {
+    object-fit: cover;
+  }
+
+  .pmap-attr {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 0.125rem 0.5rem;
+    border-top-left-radius: var(--radius-sm);
+    background-color: rgb(255 255 255 / 0.85);
+    color: var(--color-inkoust-jemny);
+    font-size: 0.8125rem;
+  }
+
+  .pmap-attr a {
+    color: inherit;
+  }
+
+  .pmap-cap {
+    margin-top: 0.875rem;
+  }
+</style>

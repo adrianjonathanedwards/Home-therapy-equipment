@@ -1,186 +1,235 @@
 ---
 /**
- * Homepage. Sections: hero + collage, trust, categories, featured devices,
- * how it works, why rent, FAQ teaser, pickup, call box, closing CTA.
- * No JS of its own. Facts follow contracts §5.1.
+ * Homepage, clinical (docs/02-design-system.md): hero with one device large
+ * and the four fields as an index row, rent-versus-buy comparison, two more
+ * devices as a pair of tall pictures (not the hero's), the steps on a grey
+ * band, pickup, FAQ teaser, a closing band in the logo red (the CTA colour).
+ * Sections on the same ground are divided by a hairline. Facts follow
+ * contracts §5.1.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Icon from '@/components/Icon.astro';
-import type { LucideName } from '@/components/IconLucide.astro';
-import EcgDivider from '@/components/decor/EcgDivider.astro';
-import TrustBadges from '@/components/product/TrustBadges.astro';
-import CategoryCard from '@/components/product/CategoryCard.astro';
-import ProductCard from '@/components/product/ProductCard.astro';
-import HowItWorks from '@/components/product/HowItWorks.astro';
 import FaqList from '@/components/product/FaqList.astro';
-import CallBox from '@/components/product/CallBox.astro';
-import HeroCollage from '@/components/home/HeroCollage.astro';
+import Hero from '@/components/home/Hero.astro';
+import WhyRent from '@/components/home/WhyRent.astro';
+import FeaturedPair from '@/components/home/FeaturedPair.astro';
+import Steps from '@/components/home/Steps.astro';
 import PickupBlock from '@/components/home/PickupBlock.astro';
 import { SITE } from '@/data/site';
-import { getProducts, getCategories, getGlobalFaq, orderUrl, type Product } from '@/lib/content';
-import { fromPrice, leadVariant } from '@/lib/price';
+import { getProducts, getCategories, getGlobalFaq, orderUrl } from '@/lib/content';
+import { featuredPair, heroProduct } from '@/lib/catalog';
+import { nbsp } from '@/lib/typo';
 
 const products = await getProducts();
 const categories = await getCategories();
 const faq = (await getGlobalFaq()).slice(0, 4);
-
-/** Rough per-day cost of a device's lead variant, for picking the cheapest way in. */
-function perDay(p: Product): number | null {
-  const v = leadVariant(p);
-  if (!v || v.price == null) return null;
-  return v.unit === 'mesic' ? v.price / 30 : v.price;
-}
-
-const cats = categories.map((category) => {
-  const inCat = products.filter((p) => p.data.category.id === category.id);
-  const priced = inCat.filter((p) => perDay(p) !== null);
-  const cheapest = priced.sort((a, b) => perDay(a)! - perDay(b)!)[0];
-  return { category, count: inCat.length, from: cheapest ? fromPrice(cheapest) : undefined };
-});
-
-const featured = products.slice(0, 4);
-// Collage: first three devices that have a photo, one per category where possible.
-const collage = Object.values(
-  Object.fromEntries(products.filter((p) => p.data.images[0]).map((p) => [p.data.category.id, p])),
-).slice(0, 3);
-if (collage.length < 3) collage.push(...products.filter((p) => p.data.images[0] && !collage.includes(p)).slice(0, 3 - collage.length));
-
-const why: { icon: LucideName; title: string; text: string }[] = [
-  {
-    icon: 'search',
-    title: 'Vyzkoušíte, než se rozhodnete',
-    text: 'Přístroj si půjčíte na dobu, kterou potřebujete, a teprve potom můžete řešit, jestli se vám vyplatí vlastní.',
-  },
-  {
-    icon: 'calendar',
-    title: 'Jen na omezenou dobu',
-    text: 'Některé přístroje se hodí jen na krátké období, třeba BabyPlus na jedno těhotenství. Nemusíte kupovat něco, co brzy nevyužijete.',
-  },
-  {
-    icon: 'package',
-    title: 'Nemusíte nic skladovat',
-    text: 'Po skončení pronájmu přístroj vrátíte a doma vám nezabírá místo.',
-  },
-  {
-    icon: 'hand-heart',
-    title: 'Osobní předání s návodem',
-    text: 'Přístroj vám v Brně osobně předáme a ukážeme vám, jak se s ním zachází.',
-  },
-];
+const feature = heroProduct(products)!;
+const featured = featuredPair(products, [feature]);
+const { telefon, telHref, email } = SITE;
 ---
 
 <BaseLayout
   title="Pronájem terapeutických přístrojů v Brně"
   description="Půjčte si terapeutický přístroj pro domácí použití. Ceny jsou uvedené předem, přístroj si převezmete osobně v Brně a dostanete k němu návod v češtině."
 >
-  <section class="section">
-    <div class="wrap grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
-      <div>
-        <p class="eyebrow">Home therapy equipment</p>
-        <h1 class="mt-3 font-display text-display font-semibold">
-          Pronájem terapeutických přístrojů pro domácí použití v&nbsp;Brně
-        </h1>
-        <p class="mt-5 max-w-prose text-lead">{SITE.tagline}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/pronajem" class="btn btn--primary btn--lg">Vybrat přístroj</a>
-          <a href="/jak-to-funguje" class="btn btn--secondary btn--lg">Jak to funguje</a>
-        </div>
-      </div>
-      <HeroCollage products={collage} />
-    </div>
-    <div class="wrap mt-12">
-      <TrustBadges />
-    </div>
-  </section>
-
-  <section class="section section--led" aria-labelledby="kategorie">
-    <div class="wrap">
-      <h2 id="kategorie" class="font-display text-title-l font-semibold">Přístroje podle zaměření</h2>
-      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-        {
-          cats.map((c) => (
-            <li class="grid">
-              <CategoryCard category={c.category} count={c.count} from={c.from} />
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="nabidka">
-    <div class="wrap">
-      <EcgDivider class="mb-12" />
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <h2 id="nabidka" class="font-display text-title-l font-semibold">Z&nbsp;naší nabídky</h2>
-        <a href="/pronajem" class="link">Všechny přístroje</a>
-      </div>
-      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6" data-reveal>
-        {
-          featured.map((p) => (
-            <li class="grid">
-              <ProductCard product={p} headingLevel={3} />
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section--led">
-    <div class="wrap">
-      <HowItWorks variant="full" />
-      <p class="mt-6"><a href="/jak-to-funguje" class="link">Podrobně o průběhu pronájmu</a></p>
-    </div>
-  </section>
+  <Hero categories={categories} products={products} feature={feature} />
 
   <section class="section" aria-labelledby="proc-pujcit">
     <div class="wrap">
-      <h2 id="proc-pujcit" class="font-display text-title-l font-semibold">Proč si přístroj půjčit, a ne koupit</h2>
-      <ul class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
-        {
-          why.map((w) => (
-            <li class="flex flex-col gap-3">
-              <span class="grid size-12 place-items-center rounded-pill bg-led text-mor" aria-hidden="true">
-                <Icon name={w.icon} />
-              </span>
-              <h3 class="font-display text-title-s font-semibold">{w.title}</h3>
-              <p>{w.text}</p>
-            </li>
-          ))
-        }
-      </ul>
+      <WhyRent />
     </div>
   </section>
 
-  <section class="section section--led">
-    <div class="wrap grid gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
-      <div>
-        <h2 class="font-display text-title-l font-semibold">Často kladené dotazy</h2>
-        <p class="mt-4">Odpovědi na nejčastější otázky o&nbsp;pronájmu, kauci a&nbsp;vyzvednutí.</p>
-        <p class="mt-4"><a href="/caste-dotazy" class="link">Další dotazy</a></p>
+  <section class="section ruled" aria-labelledby="nabidka">
+    <div class="wrap">
+      <FeaturedPair items={featured} categories={categories} total={products.length} />
+    </div>
+  </section>
+
+  <section class="section section--pisek" aria-labelledby="jak">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 id="jak">Jak pronájem probíhá</h2>
+        <a href="/jak-to-funguje" class="link-arrow">
+          Podrobně o&nbsp;průběhu pronájmu
+          <Icon name="arrow-right" size={20} />
+        </a>
       </div>
-      <FaqList items={faq} id="faq-uvod" />
+      <div class="mt-10 lg:mt-12">
+        <Steps />
+      </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="vyzvednuti">
     <div class="wrap">
       <PickupBlock />
     </div>
   </section>
 
-  <section class="section section--led">
-    <div class="wrap grid gap-8 lg:grid-cols-2 lg:items-center">
-      <CallBox />
+  <section class="section ruled" aria-labelledby="faq-nadpis">
+    <div class="wrap">
+      <div class="grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
       <div>
-        <h2 class="font-display text-title-m font-semibold">Máte jasno?</h2>
-        <p class="mt-3 text-lead">Odešlete objednávku a&nbsp;my vám ji potvrdíme.</p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <a href={orderUrl()} class="btn btn--primary btn--lg">Objednat pronájem</a>
-          <a href="/pronajem" class="btn btn--secondary btn--lg">Prohlédnout přístroje</a>
-        </div>
+        <h2 id="faq-nadpis">Často kladené dotazy</h2>
+        <p class="mt-5 text-lead text-inkoust-jemny">Odpovědi na nejčastější otázky o&nbsp;pronájmu, kauci a&nbsp;vyzvednutí.</p>
+        <a href="/caste-dotazy" class="link-arrow mt-4">
+          Další dotazy
+          <Icon name="arrow-right" size={20} />
+        </a>
+      </div>
+      <FaqList items={faq} id="faq-uvod" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta" aria-labelledby="mate-jasno">
+    <div class="wrap cta-inner">
+      <div>
+        <h2 id="mate-jasno">Máte jasno?</h2>
+        <p class="cta-lead">
+          Odešlete objednávku a&nbsp;my vám ji potvrdíme. Přístroj si pak vyzvednete osobně v&nbsp;Brně.
+        </p>
+        <p class="cta-help">
+          {
+            telefon || email ? (
+              <>
+                Nevíte si rady? Rádi poradíme s&nbsp;výběrem:{' '}
+                {telefon && (telHref ? <a href={`tel:${telHref}`}>{nbsp(telefon)}</a> : nbsp(telefon))}
+                {telefon && email && ' · '}
+                {email && <a href={`mailto:${email}`}>{email}</a>}
+              </>
+            ) : (
+              <>
+                Nevíte si rady? Napište nám přes <a href="/kontakt">kontaktní stránku</a>.
+              </>
+            )
+          }
+        </p>
+      </div>
+      <div class="cta-actions">
+        <a href={orderUrl()} class="btn btn--lg cta-btn">
+          Objednat pronájem
+          <Icon name="arrow-right" size={20} class="btn-arrow" />
+        </a>
+        <a href="/pronajem" class="btn btn--lg cta-btn cta-btn--ghost">Prohlédnout přístroje</a>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  /* Two sections on the same white ground: a hairline at the container's
+     width between them, so the page reads as ruled sheets. */
+  .ruled {
+    padding-top: 0;
+  }
+
+  .ruled > .wrap::before {
+    content: '';
+    display: block;
+    grid-column: 1 / -1;
+    height: 1px;
+    margin-bottom: 4rem;
+    background-color: var(--color-linka);
+  }
+
+  @media (width >= 48rem) {
+    .ruled > .wrap::before {
+      margin-bottom: 5.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .ruled > .wrap::before {
+      margin-bottom: 7rem;
+    }
+  }
+
+  /* ---- Closing band: the logo red, the CTA colour. White text throughout
+     (white on cta is 4.7:1, so no translucent greys on it). ---- */
+  .cta {
+    background-color: var(--color-cta);
+    color: var(--color-bila);
+  }
+
+  .cta :focus-visible {
+    outline-color: var(--color-bila);
+  }
+
+  .cta h2 {
+    color: var(--color-bila);
+  }
+
+  .cta-inner {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    .cta-inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 4rem;
+    }
+  }
+
+  .cta-lead {
+    max-width: 36rem;
+    margin-top: 1rem;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    color: var(--color-bila);
+  }
+
+  .cta-help {
+    max-width: none;
+    margin-top: 1rem;
+    color: var(--color-bila);
+  }
+
+  .cta-help a {
+    color: var(--color-bila);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (width < 40rem) {
+    .cta-actions .btn {
+      width: 100%;
+    }
+  }
+
+  .cta-btn {
+    background-color: var(--color-bila);
+    color: var(--color-inkoust);
+  }
+
+  .cta-btn:hover {
+    background-color: var(--color-inkoust);
+    color: var(--color-bila);
+  }
+
+  .cta-btn--ghost {
+    background-color: transparent;
+    color: var(--color-bila);
+    border-color: var(--color-bila);
+  }
+
+  .cta-btn--ghost:hover {
+    background-color: var(--color-bila);
+    color: var(--color-cta-tmava);
+  }
+</style>

@@ -3,8 +3,10 @@
  * FAQ as <details>/<summary>. Answers are markdown-lite (paragraphs and
  * [text](url) links, HTML-escaped; see markdown-lite.ts). `id` anchors the
  * block; each item gets `{id}-{n}` so it can be linked to. contracts §5.
+ *
+ * Each question is a large row with a round "+" that turns into "×" when open
+ * (drawn in CSS, so it needs no icon and turns smoothly).
  */
-import Icon from '@/components/Icon.astro';
 import { nbsp } from '@/lib/typo';
 import { renderMarkdownLite } from './markdown-lite';
 
@@ -23,17 +25,14 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
   items.length > 0 && (
     <section id={id} class="scroll-mt-24" aria-labelledby={heading && id ? `${id}-nadpis` : undefined}>
       {heading && <Heading id={id ? `${id}-nadpis` : undefined}>{heading}</Heading>}
-      <div class:list={['border-t border-linka', heading && 'mt-6']}>
+      <div class:list={['faq', heading && 'mt-6']}>
         {items.map((item, i) => (
-          <details id={id ? `${id}-${i + 1}` : undefined} class="group border-b border-linka">
-            <summary class="flex min-h-12 list-none items-center justify-between gap-4 py-4 font-semibold">
+          <details id={id ? `${id}-${i + 1}` : undefined} class="faq-item">
+            <summary class="faq-q">
               <span>{nbsp(item.q)}</span>
-              <Icon
-                name="chevron-down"
-                class="shrink-0 text-mor transition-transform group-open:rotate-180"
-              />
+              <span class="faq-ico" aria-hidden="true" />
             </summary>
-            <div class="faq-answer grid gap-3 pb-5" set:html={renderMarkdownLite(item.a).join('')} />
+            <div class="faq-answer grid gap-3" set:html={renderMarkdownLite(item.a).join('')} />
           </details>
         ))}
       </div>
@@ -42,7 +41,102 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 }
 
 <style>
-  summary::-webkit-details-marker {
+  .faq {
+    border-top: 1px solid var(--color-linka);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--color-linka);
+  }
+
+  .faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-height: 3rem;
+    padding-block: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    list-style: none;
+    cursor: pointer;
+    transition-property: color;
+    transition-duration: 180ms;
+  }
+
+  @media (width >= 64rem) {
+    .faq-q {
+      font-size: var(--text-title-s);
+      padding-block: 1.5rem;
+    }
+  }
+
+  .faq-q::-webkit-details-marker {
     display: none;
+  }
+
+  .faq-q:hover {
+    color: var(--color-mor-tmava);
+  }
+
+  /* Square "+", turns 45° into "×" when open. */
+  .faq-ico {
+    position: relative;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--color-mor);
+    border-radius: var(--radius-sm);
+    color: var(--color-mor);
+    transition-property: transform, background-color, color;
+    transition-duration: 300ms;
+    transition-timing-function: var(--ease-spring);
+  }
+
+  .faq-ico::before,
+  .faq-ico::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.875rem;
+    height: 2px;
+    border-radius: 1px;
+    background-color: currentColor;
+    translate: -50% -50%;
+  }
+
+  .faq-ico::after {
+    rotate: 90deg;
+  }
+
+  .faq-q:hover .faq-ico {
+    background-color: var(--color-led);
+  }
+
+  :global(.section--led) .faq-q:hover .faq-ico {
+    background-color: var(--color-bila);
+  }
+
+  .faq-item[open] .faq-ico {
+    transform: rotate(135deg);
+    background-color: var(--color-mor);
+    color: var(--color-bila);
+  }
+
+  .faq-answer {
+    max-width: 44rem;
+    padding-bottom: 1.5rem;
+    padding-right: 4rem;
+    color: var(--color-inkoust-jemny);
+  }
+
+  @media (width < 40rem) {
+    .faq-answer {
+      padding-right: 0;
+    }
   }
 </style>

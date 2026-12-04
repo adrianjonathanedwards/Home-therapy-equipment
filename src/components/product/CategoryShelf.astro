@@ -1,0 +1,165 @@
+---
+/**
+ * One category on the catalogue (/pronajem): a plain heading row under a thin
+ * rule (the name links to the category page, the first sentence of its intro,
+ * the device count and the cheapest way in), then its devices in a grid
+ * (ProductCard, no boxes).
+ */
+import Icon from '@/components/Icon.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { categoryUrl, type Category, type Product } from '@/lib/content';
+import { categoryTheme, themeStyle } from '@/lib/category-theme';
+import { fromPrice, leadVariant } from '@/lib/price';
+import { nbsp } from '@/lib/typo';
+
+interface Props {
+  category: Category;
+  items: Product[];
+}
+
+const { category, items } = Astro.props;
+const theme = categoryTheme(category.id);
+
+const countText = (k: number) =>
+  `${k} ${k === 1 ? 'přístroj' : k >= 2 && k <= 4 ? 'přístroje' : 'přístrojů'}`;
+
+/** First sentence of the intro, links unwrapped: "Frekvenční generátory jsou …". */
+const firstPara = category.data.intro.trim().split(/\n\s*\n/)[0] ?? '';
+const blurb = firstPara
+  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  .replace(/\s+/g, ' ')
+  .match(/^.+?[.!?](?=\s|$)/)?.[0];
+
+/** Rough per-day cost of a device's lead variant, for the cheapest way in. */
+const perDay = (p: Product): number | null => {
+  const v = leadVariant(p);
+  if (!v || v.price == null) return null;
+  return v.unit === 'mesic' ? v.price / 30 : v.price;
+};
+const cheapest = items
+  .filter((p) => perDay(p) !== null)
+  .sort((a, b) => perDay(a)! - perDay(b)!)[0];
+const from = cheapest ? fromPrice(cheapest) : undefined;
+
+const headingId = `kat-${category.id}`;
+---
+
+<section id={`obor-${category.id}`} class="shelf" aria-labelledby={headingId} style={themeStyle(theme)}>
+  <header class="shelf-head">
+    <div class="shelf-main">
+      <h2 id={headingId} class="shelf-name">
+        <a href={categoryUrl(category)}>{nbsp(category.data.name)}</a>
+      </h2>
+      {blurb && <p class="shelf-blurb">{nbsp(blurb)}</p>}
+    </div>
+
+    <div class="shelf-side">
+      <p class="shelf-count">
+        {countText(items.length)}{from && <> · {nbsp(from)}</>}
+      </p>
+      <a href={categoryUrl(category)} class="link-arrow" tabindex="-1" aria-hidden="true">
+        Vše o&nbsp;oboru
+        <Icon name="arrow-right" size={20} />
+      </a>
+    </div>
+  </header>
+
+  <ul class="shelf-cards" data-reveal-stagger>
+    {
+      items.map((p) => (
+        <li>
+          <ProductCard product={p} headingLevel={3} />
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .shelf {
+    display: grid;
+    gap: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-linka);
+    scroll-margin-top: 6rem;
+  }
+
+  @media (width >= 64rem) {
+    .shelf {
+      gap: 2.5rem;
+      padding-top: 2.5rem;
+    }
+  }
+
+  .shelf-head {
+    display: grid;
+    gap: 1rem 3rem;
+  }
+
+  @media (width >= 64rem) {
+    .shelf-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+  }
+
+  .shelf-name a {
+    color: var(--color-inkoust);
+    text-decoration: none;
+  }
+
+  .shelf-name a:hover {
+    color: var(--color-mor);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .shelf-blurb {
+    margin-top: 0.75rem;
+    max-width: 40rem;
+    color: var(--color-inkoust-jemny);
+  }
+
+  .shelf-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    .shelf-side {
+      flex-direction: column;
+      align-items: flex-end;
+    }
+  }
+
+  .shelf-count {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .shelf-cards {
+    display: grid;
+    gap: 2.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shelf-cards > li {
+    display: grid;
+  }
+
+  @media (width >= 40rem) {
+    .shelf-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .shelf-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem 1.75rem;
+    }
+  }
+</style>

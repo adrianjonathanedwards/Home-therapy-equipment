@@ -1,31 +1,34 @@
 ---
 /**
- * /pronajem/{slug}: one page per device. Section order is binding
- * (docs/00-plan.md §2, product template):
+ * /pronajem/{slug}: one page per device, clinical (docs/02-design-system.md).
  *
- *   1 breadcrumbs · 2 hero (gallery | H1, summary, availability, price table,
- *   CTAs) · 3 Co je v balení · 4 Jak pronájem probíhá · 5 Popis zařízení +
- *   K čemu je výrobcem určeno · 6 Technické parametry · 7 Návod a dokumenty ·
- *   8 Bezpečnost · 9 FAQ · 10 order form · 11 related devices · 12 sticky bar
+ *   1 breadcrumbs · 2 hero (gallery | field, H1, summary, availability, price
+ *   box with the CTA, three plain facts) · 3 in-page navigation (sticky from a
+ *   laptop up) · 4 the datasheet: Co je v balení, Popis zařízení + K čemu je
+ *   výrobcem určeno, Technické parametry, Návod a dokumenty, Bezpečnost, each a
+ *   ruled row with its heading on the left · 5 Jak pronájem probíhá (grey
+ *   band) · 6 FAQ · 7 order form (grey band) · 8 related devices · 9 sticky bar
  *
- * Bands alternate papir / led and never two led in a row (design system §1.3).
- * No JavaScript of its own: the gallery's lightbox comes from BaseLayout.
+ * The plan's order (docs/00-plan.md §2) is kept except "Jak pronájem probíhá",
+ * which moved from before the description to after the datasheet: the price box
+ * already says pickup and deposit up top, and the steps lead into the FAQ and
+ * the form.
  *
- * Everything shown comes from the product file (src/content/products/{slug}.md),
- * the global FAQ, or facts in contracts §5.1 (VOP). Nothing here states a price,
- * an effect or delivery.
+ * No JavaScript of its own: the gallery's lightbox comes from BaseLayout, the
+ * navigation is plain anchor links. Everything shown comes from the product
+ * file (src/content/products/{slug}.md), the global FAQ, or facts in contracts
+ * §5.1 (VOP). Nothing here states a price, an effect or delivery.
  */
 import { render } from 'astro:content';
 import { getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import Icon from '@/components/Icon.astro';
-import EcgDivider from '@/components/decor/EcgDivider.astro';
 import OrderForm from '@/components/OrderForm.astro';
+import Steps from '@/components/home/Steps.astro';
 import AvailabilityBadge from '@/components/product/AvailabilityBadge.astro';
 import Disclaimer from '@/components/product/Disclaimer.astro';
 import FaqList from '@/components/product/FaqList.astro';
-import HowItWorks from '@/components/product/HowItWorks.astro';
 import PriceTable from '@/components/product/PriceTable.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
 import ProductGallery from '@/components/product/ProductGallery.astro';
@@ -44,6 +47,7 @@ import {
   type Product,
 } from '@/lib/content';
 import { breadcrumbs, faqPage, productNode } from '@/lib/jsonld';
+import { isScenePhoto } from '@/lib/photos';
 import { productTitle } from '@/lib/seo';
 import { nbsp } from '@/lib/typo';
 
@@ -146,8 +150,29 @@ const jsonld = [
 const orderHeading = /^Pronájem\s/.test(d.h1)
   ? `Objednat ${d.h1.charAt(0).toLocaleLowerCase('cs')}${d.h1.slice(1)}`
   : `Objednávka – ${d.name}`;
-const hasSpecs = d.specs.length > 0;
+
+/* The maker and the model lead the parameters table when the file has them. */
+const specs = [
+  ...(d.manufacturer ? [{ label: 'Výrobce', value: d.manufacturer }] : []),
+  ...(d.model ? [{ label: 'Model', value: d.model }] : []),
+  ...d.specs,
+];
+const hasSpecs = specs.length > 0;
+const hasBox = d.inBox.length > 0;
 const hasFaq = faqItems.length > 0;
+
+/* Plain facts under the price box, each backed by the VOP (TrustBadges.astro lists the sources). */
+const facts = ['Osobní předání v&nbsp;Brně', 'Návod k&nbsp;použití', 'Bez předpisu'];
+
+/* The in-page navigation: only sections this device actually has. */
+const navItems = [
+  hasBox && { href: '#baleni', label: 'Co je v balení' },
+  { href: '#popis', label: 'Popis' },
+  hasSpecs && { href: '#parametry', label: 'Parametry' },
+  { href: '#bezpecnost', label: 'Bezpečnost' },
+  { href: '#prubeh', label: 'Průběh pronájmu' },
+  hasFaq && { href: '#dotazy-nadpis', label: 'Dotazy' },
+].filter((i): i is { href: string; label: string } => Boolean(i));
 ---
 
 <BaseLayout title={productTitle(product)} description={d.metaDescription} ogImage={ogImage} jsonld={jsonld}>
@@ -156,24 +181,27 @@ const hasFaq = faqItems.length > 0;
     <Breadcrumbs items={crumbs} />
   </div>
 
-  {/* 2. Hero: gallery first (left on lg, on top on phones), then the facts and the CTAs. */}
-  <section class="section pt-4 md:pt-6 lg:pt-8" aria-labelledby="produkt-nadpis">
-    <div class="wrap grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12 xl:gap-16">
-      <ProductGallery images={d.images} name={d.name} slug={product.id} />
+  {/* 2. Hero: gallery first (left on lg, on top on phones), then the facts and the price box. */}
+  <section class="prod-hero" aria-labelledby="produkt-nadpis">
+    <div class="wrap prod-hero-grid">
+      <div class="prod-gallery">
+        <ProductGallery images={d.images} name={d.name} slug={product.id} scene={isScenePhoto(product.id)} />
+      </div>
 
-      <div class="grid gap-6">
-        <div>
-          <h1 id="produkt-nadpis">{nbsp(d.h1)}</h1>
-          <p class="mt-4 text-lead">{nbsp(d.summary)}</p>
-          <AvailabilityBadge class="mt-5" availability={d.availability} availableFrom={d.availableFrom} />
-        </div>
+      <div class="prod-info">
+        {category && <p class="prod-cat">{category.data.name}</p>}
+        <h1 id="produkt-nadpis" class="prod-title">{nbsp(d.h1)}</h1>
+        <p class="prod-summary">{nbsp(d.summary)}</p>
+        <AvailabilityBadge class="mt-5" availability={d.availability} availableFrom={d.availableFrom} />
 
         {/* PriceTable carries the deposit row and the "Vyzvednutí osobně v Brně" line. */}
-        <div class="card gap-6">
+        <div class="prod-box">
           <PriceTable product={product} />
-          {/* Full-width stack on phones (two large buttons do not fit one row), a row from sm. */}
-          <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href="#objednat" class="btn btn--primary btn--lg">Objednat</a>
+          <div class="prod-actions">
+            <a href="#objednat" class="btn btn--primary btn--lg">
+              Objednat
+              <Icon name="arrow-right" size={20} class="btn-arrow" />
+            </a>
             {
               SITE.telHref ? (
                 <a href={`tel:${SITE.telHref}`} class="btn btn--secondary btn--lg">
@@ -189,37 +217,53 @@ const hasFaq = faqItems.length > 0;
           </div>
         </div>
 
-        {
-          hasSpecs && (
-            <p>
-              <a href="#parametry" class="link inline-flex items-center gap-1">
-                <Icon name="chevron-down" size={20} />
-                Technické parametry
-              </a>
-            </p>
-          )
-        }
+        <ul class="prod-facts">
+          {
+            facts.map((f) => (
+              <li>
+                <Icon name="check" size={20} class="prod-check" />
+                <span set:html={f} />
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
   </section>
 
-  {/* 3. Co je v balení + 4. Jak pronájem probíhá: one led band. */}
-  <div class="section section--led">
-    <div class="wrap grid gap-14 lg:gap-20">
+  {/* 3. In-page navigation. */}
+  <nav class="prod-nav" aria-label="Na této stránce">
+    <div class="wrap">
+      <ul>
+        {
+          navItems.map((i) => (
+            <li>
+              <a href={i.href}>{i.label}</a>
+            </li>
+          ))
+        }
+        <li class="prod-nav-order">
+          <a href="#objednat">
+            Objednat
+            <Icon name="arrow-right" size={18} />
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  {/* 4. The datasheet: ruled rows, heading left, content right. */}
+  <div class="sheet">
+    <div class="wrap">
       {
-        d.inBox.length > 0 && (
-          <section aria-labelledby="baleni">
-            <h2 id="baleni">Co je v&nbsp;balení</h2>
-            <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        hasBox && (
+          <section class="row" aria-labelledby="baleni">
+            <h2 id="baleni" class="row-h">Co je v&nbsp;balení</h2>
+            <ul class="box-list">
               {d.inBox.map((item) => (
-                <li class="flex items-start gap-3 rounded-lg border border-linka bg-bila p-4">
-                  <span
-                    class="grid size-8 shrink-0 place-items-center rounded-pill bg-azur text-inkoust"
-                    aria-hidden="true"
-                  >
-                    <Icon name="check" size={20} />
-                  </span>
-                  <span class="pt-0.5">{nbsp(item)}</span>
+                <li>
+                  <Icon name="check" size={22} class="box-ico" />
+                  <span>{nbsp(item)}</span>
                 </li>
               ))}
             </ul>
@@ -227,118 +271,115 @@ const hasFaq = faqItems.length > 0;
         )
       }
 
-      <div>
-        <HowItWorks variant="compact" />
-        <p class="mt-6"><a href="/jak-to-funguje" class="link">Podrobně o&nbsp;průběhu pronájmu</a></p>
-      </div>
-    </div>
-  </div>
+      <section class="row" aria-labelledby="popis">
+        <h2 id="popis" class="row-h">Popis zařízení</h2>
+        <div>
+          {bodyHtml ? <div class="prose" set:html={bodyHtml} /> : <div class="prose"><Content /></div>}
 
-  {/* 5. Popis zařízení + K čemu je výrobcem určeno, 6. Technické parametry, 7. Návod a dokumenty. */}
-  <div class="section">
-    <div class="wrap">
-      <EcgDivider class="mb-12 lg:mb-16" />
-
-      <div class="grid gap-14 lg:gap-20">
-        <section aria-labelledby="popis">
-          <h2 id="popis">Popis zařízení</h2>
-          {bodyHtml ? <div class="prose mt-6" set:html={bodyHtml} /> : <div class="prose mt-6"><Content /></div>}
-
-          <div class="mt-10 max-w-prose rounded-lg bg-led p-5 md:p-6">
-            <h3 id="urceni" class="text-title-s">K&nbsp;čemu je výrobcem určeno</h3>
-            <p class="mt-3">{nbsp(d.intendedUse)}</p>
+          <div class="use">
+            <h3 id="urceni" class="use-h">K&nbsp;čemu je výrobcem určeno</h3>
+            <p class="mt-2">{nbsp(d.intendedUse)}</p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {
-          hasSpecs && (
-            <section id="parametry" aria-labelledby="parametry-nadpis" class="scroll-mt-24">
-              <h2 id="parametry-nadpis">Technické parametry</h2>
-              {/* The h2 names the section; the table's own caption names the device. */}
-              <div class="mt-6 max-w-prose">
-                <SpecsTable specs={d.specs} caption={nbsp(d.name)} />
-              </div>
-            </section>
-          )
-        }
-
-        <section aria-labelledby="navod">
-          <h2 id="navod">Návod a&nbsp;dokumenty</h2>
-          {
-            d.manuals.length > 0 ? (
-              <ul class="mt-6 grid gap-2">
-                {d.manuals.map((m) => (
-                  <li>
-                    <a
-                      href={m.file}
-                      class="inline-flex min-h-12 items-center gap-2"
-                      rel={m.file.startsWith('https://') ? 'noopener' : undefined}
-                    >
-                      <Icon name="file-text" class="shrink-0" />
-                      {nbsp(m.title)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              /* VOP 21.3: the customer confirms on signing that they received the manual. */
-              <p class="mt-4 flex items-start gap-3">
-                <Icon name="book-open" class="mt-1 shrink-0 text-mor" />
-                <span>
-                  Návod k&nbsp;použití dostanete při předání přístroje
-                  (<a href="/obchodni-podminky#bod-21-3">obchodní podmínky, bod&nbsp;21.3</a>).
-                </span>
-              </p>
-            )
-          }
-        </section>
-      </div>
-    </div>
-  </div>
-
-  {/* 8. Bezpečnost: the manufacturer's warnings + the VOP 9.5/10.4 notice. */}
-  <section class="section section--led" aria-labelledby="bezpecnost">
-    <div class="wrap">
-      <h2 id="bezpecnost">Bezpečnost</h2>
       {
-        d.safety.length > 0 && (
-          <div class="prose mt-6">
-            <ul>
-              {d.safety.map((s) => (
-                <li>{nbsp(s)}</li>
-              ))}
-            </ul>
-          </div>
+        hasSpecs && (
+          <section class="row" id="parametry" aria-labelledby="parametry-nadpis">
+            <h2 id="parametry-nadpis" class="row-h">Technické parametry</h2>
+            {/* The h2 names the section; the table's caption names the device for screen readers. */}
+            <SpecsTable specs={specs} caption={nbsp(d.name)} captionHidden />
+          </section>
         )
       }
-      <div class="mt-8 max-w-prose">
-        <Disclaimer />
+
+      <section class="row" aria-labelledby="navod">
+        <h2 id="navod" class="row-h">Návod a&nbsp;dokumenty</h2>
+        {
+          d.manuals.length > 0 ? (
+            <ul class="grid gap-2">
+              {d.manuals.map((m) => (
+                <li>
+                  <a
+                    href={m.file}
+                    class="inline-flex min-h-12 items-center gap-2"
+                    rel={m.file.startsWith('https://') ? 'noopener' : undefined}
+                  >
+                    <Icon name="file-text" class="shrink-0" />
+                    {nbsp(m.title)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            /* VOP 21.3: the customer confirms on signing that they received the manual. */
+            <p class="flex items-start gap-3">
+              <Icon name="book-open" class="mt-1 shrink-0 text-mor" />
+              <span>
+                Návod k&nbsp;použití dostanete při předání přístroje
+                (<a href="/obchodni-podminky#bod-21-3">obchodní podmínky, bod&nbsp;21.3</a>).
+              </span>
+            </p>
+          )
+        }
+      </section>
+
+      <section class="row" aria-labelledby="bezpecnost">
+        <h2 id="bezpecnost" class="row-h">Bezpečnost</h2>
+        <div>
+          {
+            d.safety.length > 0 && (
+              <ul class="safety-list">
+                {d.safety.map((s) => (
+                  <li>{nbsp(s)}</li>
+                ))}
+              </ul>
+            )
+          }
+          <div class="mt-8">
+            <Disclaimer />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  {/* 5. Jak pronájem probíhá. */}
+  <section class="section section--pisek" aria-labelledby="prubeh">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 id="prubeh">Jak pronájem probíhá</h2>
+        <a href="/jak-to-funguje" class="link-arrow">
+          Podrobně o&nbsp;průběhu pronájmu
+          <Icon name="arrow-right" size={20} />
+        </a>
+      </div>
+      <div class="mt-10 lg:mt-12">
+        <Steps />
       </div>
     </div>
   </section>
 
-  {/* 9. FAQ: the device's own questions, then the shared ones. */}
+  {/* 6. FAQ: the device's own questions, then the shared ones. */}
   {
     hasFaq && (
       <section class="section" aria-labelledby="dotazy-nadpis">
-        <div class="wrap grid gap-8 lg:grid-cols-5 lg:gap-16">
-          <div class="lg:col-span-2">
+        <div class="wrap grid gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
+          <div>
             <h2 id="dotazy-nadpis">Časté dotazy</h2>
-            <p class="mt-4">
+            <p class="mt-4 text-inkoust-jemny">
               Další odpovědi o&nbsp;pronájmu, kauci a&nbsp;vyzvednutí najdete na&nbsp;stránce{' '}
               <a href="/caste-dotazy">Časté dotazy</a>.
             </p>
           </div>
-          <div class="lg:col-span-3">
-            <FaqList items={faqItems} id="dotazy" />
-          </div>
+          <FaqList items={faqItems} id="dotazy" />
         </div>
       </section>
     )
   }
 
-  {/* 10. Order form, this device preselected server-side. It renders the #objednat target. */}
-  <div class:list={['section', hasFaq && 'section--led']}>
+  {/* 7. Order form, this device preselected server-side. It renders the #objednat target. */}
+  <div class="section section--pisek">
     <div class="wrap">
       <div class="mx-auto max-w-prose">
         <OrderForm products={allProducts} preselect={{ slug: product.id }} heading={orderHeading} />
@@ -346,13 +387,13 @@ const hasFaq = faqItems.length > 0;
     </div>
   </div>
 
-  {/* 11. Related devices. */}
+  {/* 8. Related devices. */}
   {
     related.length > 0 && (
       <section class="section" aria-labelledby="podobne">
         <div class="wrap">
           <h2 id="podobne">Podobné přístroje</h2>
-          <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          <ul class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
             {related.map((p) => (
               <li class="grid">
                 <ProductCard product={p} headingLevel={3} />
@@ -364,6 +405,283 @@ const hasFaq = faqItems.length > 0;
     )
   }
 
-  {/* 12. Mobile sticky bar ("od … · Objednat" → #objednat). */}
+  {/* 9. Mobile sticky bar ("od … · Objednat" → #objednat). */}
   <StickyOrderBar product={product} />
 </BaseLayout>
+
+<style>
+  /* The sticky header (4.5 rem) plus, from a laptop up, the sticky page nav. */
+  @media (width >= 64rem) {
+    :global(html) {
+      scroll-padding-top: 9rem;
+    }
+  }
+
+  /* ---- Hero ---- */
+  .prod-hero {
+    padding-block: 1.5rem 3rem;
+  }
+
+  @media (width >= 64rem) {
+    .prod-hero {
+      padding-block: 2rem 4.5rem;
+    }
+  }
+
+  .prod-hero-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    .prod-hero-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+      gap: 3.5rem;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .prod-hero-grid {
+      gap: 4.5rem;
+    }
+  }
+
+  /* The photo stays in view while the (taller) price column scrolls past. */
+  @media (width >= 64rem) {
+    .prod-gallery {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  .prod-cat {
+    margin-bottom: 0.75rem;
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-inkoust-jemny);
+  }
+
+  .prod-title {
+    letter-spacing: -0.03em;
+  }
+
+  .prod-summary {
+    margin-top: 1rem;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    color: var(--color-inkoust-jemny);
+  }
+
+  .prod-box {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.75rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-linka);
+    border-top: 2px solid var(--color-inkoust);
+  }
+
+  @media (width >= 48rem) {
+    .prod-box {
+      padding: 1.5rem;
+    }
+  }
+
+  .prod-actions {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (width >= 40rem) {
+    .prod-actions {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+  }
+
+  .prod-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .prod-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .prod-facts :global(.prod-check) {
+    flex: none;
+    color: var(--color-mor);
+  }
+
+  /* ---- In-page navigation ---- */
+  .prod-nav {
+    border-block: 1px solid var(--color-linka);
+    background-color: var(--color-papir);
+  }
+
+  @media (width >= 64rem) {
+    .prod-nav {
+      position: sticky;
+      top: calc(4.5rem + 1px);
+      z-index: 40;
+    }
+  }
+
+  .prod-nav ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .prod-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 3.5rem;
+    padding-inline: 0.875rem;
+    color: var(--color-inkoust);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .prod-nav li:first-child a {
+    padding-left: 0;
+  }
+
+  .prod-nav a:hover {
+    color: var(--color-mor);
+  }
+
+  .prod-nav-order {
+    margin-left: auto;
+  }
+
+  .prod-nav-order a {
+    color: var(--color-cta);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .prod-nav-order a:hover {
+    color: var(--color-cta-tmava);
+  }
+
+  /* ---- The datasheet ---- */
+  .sheet {
+    padding-block: 1rem 4rem;
+  }
+
+  @media (width >= 64rem) {
+    .sheet {
+      padding-block: 1.5rem 7rem;
+    }
+  }
+
+  .row {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 2.5rem;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--color-linka);
+  }
+
+  @media (width >= 64rem) {
+    .row {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 4rem;
+      padding-block: 3.5rem;
+    }
+
+    /* The heading stays in view while a long row scrolls past. */
+    .row-h {
+      position: sticky;
+      top: 10rem;
+      align-self: start;
+    }
+  }
+
+  .row-h {
+    font-size: var(--text-title-m);
+    line-height: var(--text-title-m--line-height);
+  }
+
+  .box-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-inkoust);
+    list-style: none;
+  }
+
+  .box-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--color-linka);
+  }
+
+  .box-list :global(.box-ico) {
+    flex: none;
+    margin-top: 0.1em;
+    color: var(--color-mor);
+  }
+
+  .use {
+    margin-top: 2.5rem;
+    padding: 1.25rem 1.5rem;
+    border-left: 2px solid var(--color-mor);
+    background-color: var(--color-nebe);
+  }
+
+  .use-h {
+    font-size: var(--text-body);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .safety-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-inkoust);
+    list-style: none;
+    counter-reset: safety;
+  }
+
+  .safety-list li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--color-linka);
+    counter-increment: safety;
+  }
+
+  .safety-list li::before {
+    content: counter(safety);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-mor);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+</style>

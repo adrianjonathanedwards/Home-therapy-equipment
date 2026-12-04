@@ -1,0 +1,255 @@
+---
+/**
+ * "Z naší nabídky" (the "Dvojice" layout): a narrow column with the heading,
+ * one sentence of plain facts and the catalogue link; beside it two devices as
+ * tall pictures, the second set lower, like a spread. Under each picture:
+ * field, name, the summary in full, the price. The whole item is one link (the
+ * name's ::after covers it), so the photo is clickable too.
+ *
+ * Which two: lib/catalog.ts featuredPair (best photos, two fields, never the
+ * device the hero already shows). On white, so the grey panels read as panels.
+ */
+import { Image } from 'astro:assets';
+import Icon from '@/components/Icon.astro';
+import { productUrl, type Category, type Product } from '@/lib/content';
+import { allDevicesLabel, devicesWord, photoKind } from '@/lib/catalog';
+import { fromPrice } from '@/lib/price';
+import { nbsp } from '@/lib/typo';
+
+interface Props {
+  items: Product[];
+  categories: Category[];
+  total: number;
+}
+
+const { items, categories, total } = Astro.props;
+const catName = (p: Product) => categories.find((c) => c.id === p.data.category.id)?.data.name;
+---
+
+<div class="fp-grid">
+  <div class="fp-intro">
+    <h2 id="nabidka">Z&nbsp;naší nabídky</h2>
+    <p class="fp-lead">
+      Půjčujeme {total}&nbsp;{devicesWord(total)} pro domácí použití. Ceny jsou uvedené předem
+      a&nbsp;přístroj si vyzvednete osobně v&nbsp;Brně.
+    </p>
+    <a href="/pronajem" class="link-arrow fp-more">
+      {allDevicesLabel(total)}
+      <Icon name="arrow-right" size={20} />
+    </a>
+  </div>
+
+  <ul class="fp-pair">
+    {
+      items.map((p) => {
+        const kind = photoKind(p);
+        return (
+          <li class="fp-item">
+            <div class:list={['fp-pic', kind === 'scene' && 'is-scene']}>
+              {kind !== 'none' && (
+                <Image
+                  src={p.data.images[0].src}
+                  alt=""
+                  widths={[400, 560, 720, 900]}
+                  sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 90vw"
+                  loading="lazy"
+                />
+              )}
+            </div>
+            <p class="fp-cat">{catName(p)}</p>
+            <h3 class="fp-name">
+              <a href={productUrl(p)}>{nbsp(p.data.name)}</a>
+            </h3>
+            <p class="fp-summary">{nbsp(p.data.summary)}</p>
+            <p class="fp-price tabular">
+              {nbsp(fromPrice(p))}
+              <Icon name="arrow-right" size={20} class="fp-arrow" />
+            </p>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .fp-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (width >= 64rem) {
+    .fp-grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: start;
+      column-gap: clamp(3rem, 5vw, 5.5rem);
+    }
+  }
+
+  /* The heading anchors its own column, so it is set one step larger. */
+  .fp-intro h2 {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: -0.03em;
+  }
+
+  .fp-lead {
+    max-width: 24rem;
+    margin-top: 1.25rem;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    color: var(--color-inkoust-jemny);
+  }
+
+  .fp-more {
+    margin-top: 1.25rem;
+  }
+
+  /* ---- The pair ---- */
+  .fp-pair {
+    display: grid;
+    gap: 3rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 40rem) {
+    .fp-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    /* The second picture sits lower: a spread, not a row of tiles. */
+    .fp-item:nth-child(2) {
+      margin-top: 4rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .fp-pair {
+      column-gap: 2.5rem;
+    }
+
+    .fp-item:nth-child(2) {
+      margin-top: 7rem;
+    }
+  }
+
+  .fp-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fp-pic {
+    position: relative;
+    aspect-ratio: 1;
+    margin-bottom: 1.25rem;
+    overflow: clip;
+    background-color: var(--color-led);
+  }
+
+  @media (width >= 40rem) {
+    .fp-pic {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  .fp-pic :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    padding: 9% 11%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    /* Near-white JPEG backdrops to pure white, so they melt into the panel. */
+    filter: brightness(1.05);
+    transition-property: scale;
+    transition-duration: 500ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .fp-pic.is-scene :global(img) {
+    padding: 0;
+    object-fit: cover;
+    mix-blend-mode: normal;
+    filter: none;
+  }
+
+  .fp-cat {
+    font-size: var(--text-label);
+    color: var(--color-inkoust-jemny);
+  }
+
+  .fp-name {
+    margin-top: 0.25rem;
+    font-size: var(--text-title-m);
+    line-height: var(--text-title-m--line-height);
+  }
+
+  .fp-name a {
+    color: var(--color-inkoust);
+    text-decoration: none;
+  }
+
+  /* The whole item is the link's hit area. */
+  .fp-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .fp-name a:focus-visible {
+    outline: none;
+  }
+
+  .fp-item:has(a:focus-visible) {
+    outline: 3px solid var(--color-mor);
+    outline-offset: 6px;
+  }
+
+  .fp-summary {
+    margin-top: 0.75rem;
+    color: var(--color-inkoust-jemny);
+  }
+
+  .fp-price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: none;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-linka);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-mor);
+  }
+
+  .fp-item :global(.fp-arrow) {
+    flex: none;
+    transition-property: translate;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .fp-item:hover .fp-pic :global(img) {
+      scale: 1.03;
+    }
+
+    .fp-item:hover .fp-name a {
+      color: var(--color-mor);
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.18em;
+    }
+
+    .fp-item:hover :global(.fp-arrow) {
+      translate: 4px 0;
+    }
+  }
+</style>

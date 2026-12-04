@@ -1,5 +1,8 @@
 ---
-/** Four trust lines with icons. contracts §5. */
+/**
+ * The rental's plain facts as one quiet row: a line icon and a few words each
+ * (on the homepage it sits on a neutral band right under the hero). contracts §5.
+ */
 import Icon from '@/components/Icon.astro';
 import type { LucideName } from '@/components/IconLucide.astro';
 
@@ -9,6 +12,7 @@ import type { LucideName } from '@/components/IconLucide.astro';
  *  - refundable deposit: VOP 6.3
  *  - checked before handover: VOP 3.3 ("kontrola při předání/vrácení")
  *  - manual included: VOP 21.3 ("obdržel návod")
+ *  - no prescription: the client's own tagline ("bez papírování a bez předpisu")
  * "Vyčištěno" and "v češtině" are NOT claimed until the client confirms them
  * (docs/todo-klient.md #36, #37).
  */
@@ -17,21 +21,52 @@ const items: { icon: LucideName; text: string }[] = [
   { icon: 'hand-coins', text: 'Vratná kauce' },
   { icon: 'badge-check', text: 'Zkontrolováno před předáním' },
   { icon: 'book-open', text: 'Návod k&nbsp;použití' },
+  { icon: 'file-text', text: 'Bez předpisu' },
 ];
 ---
 
-<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<ul class="trust">
   {
     items.map((i) => (
-      <li class="flex items-center gap-3">
-        <span
-          class="grid size-12 shrink-0 place-items-center rounded-pill bg-azur text-inkoust"
-          aria-hidden="true"
-        >
-          <Icon name={i.icon} />
-        </span>
-        <span class="font-semibold" set:html={i.text} />
+      <li>
+        <Icon name={i.icon} size={26} class="trust-ico" />
+        <span set:html={i.text} />
       </li>
     ))
   }
 </ul>
+
+<style>
+  .trust {
+    display: grid;
+    gap: 1rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 40rem) {
+    .trust {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .trust {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+  }
+
+  .trust li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .trust :global(.trust-ico) {
+    flex: none;
+    color: var(--color-mor);
+  }
+</style>

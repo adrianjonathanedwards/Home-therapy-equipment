@@ -2,9 +2,10 @@
 /** /pronajem: catalogue grouped by category, with ItemList JSON-LD. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
-import ProductCard from '@/components/product/ProductCard.astro';
+import CategoryShelf from '@/components/product/CategoryShelf.astro';
 import CallBox from '@/components/product/CallBox.astro';
-import { getProducts, getCategories, categoryUrl, productUrl, absoluteUrl } from '@/lib/content';
+import { getProducts, getCategories, productUrl, absoluteUrl } from '@/lib/content';
+import { categoryTheme, themeStyle } from '@/lib/category-theme';
 import { breadcrumbs, graph } from '@/lib/jsonld';
 import { nbsp } from '@/lib/typo';
 
@@ -41,37 +42,111 @@ const jsonld = graph(
   description="Přehled terapeutických přístrojů k pronájmu: frekvenční, světelná a magnetoterapie a přístroj pro těhotné. Ceny předem, osobní vyzvednutí v Brně."
   jsonld={jsonld}
 >
-  <section class="section">
+  <section class="section page-head">
     <div class="wrap grid gap-12">
       <div class="grid gap-6">
         <Breadcrumbs items={crumbs} />
         <div class="max-w-prose">
-          <h1 class="font-display text-display font-semibold">Pronájem přístrojů</h1>
+          <h1>Pronájem přístrojů</h1>
           <p class="mt-4 text-lead">
             Vyberte si přístroj, u&nbsp;každého najdete cenu, podmínky a&nbsp;návod. Přístroje si vyzvednete osobně
             v&nbsp;Brně.
           </p>
         </div>
+        <nav aria-label="Obory" class="chips">
+          <ul>
+            {
+              groups.map((g) => (
+                <li>
+                  <a href={`#obor-${g.category.id}`} style={themeStyle(categoryTheme(g.category.id))}>
+                    <span class="chip-dot" aria-hidden="true" />
+                    {nbsp(g.category.data.name)}
+                    <span class="chip-n label">{g.items.length}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
       </div>
 
-      {
-        groups.map((g) => (
-          <section aria-labelledby={`kat-${g.category.id}`} class="grid gap-6">
-            <h2 id={`kat-${g.category.id}`} class="font-display text-title-l font-semibold">
-              <a href={categoryUrl(g.category)} class="text-inkoust">{nbsp(g.category.data.name)}</a>
-            </h2>
-            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {g.items.map((p) => (
-                <li class="grid">
-                  <ProductCard product={p} headingLevel={3} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+      <div class="grid gap-12 lg:gap-16">
+        {groups.map((g) => <CategoryShelf category={g.category} items={g.items} />)}
+      </div>
 
       <CallBox />
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .chips ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Phones: one row that scrolls sideways, bleeding to the screen edges (the
+     cut-off chip at the edge says there is more). `contain: inline-size` keeps
+     the row's full width from propping the page grid open (it measured 716 px
+     wide on a 360 px phone without it). */
+  @media (width < 40rem) {
+    .chips {
+      contain: inline-size;
+    }
+
+    .chips ul {
+      flex-wrap: nowrap;
+      margin-inline: -1.25rem;
+      padding: 0.25rem 1.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chips li {
+      flex: none;
+    }
+  }
+
+  .chips a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--cat-fill);
+    color: var(--color-inkoust);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transition-property: background-color, color;
+    transition-duration: 200ms;
+  }
+
+  .chips a:hover {
+    background-color: var(--cat-ink);
+    color: var(--color-bila);
+  }
+
+  .chip-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 2px;
+    background-color: var(--cat-ink);
+  }
+
+  .chips a:hover .chip-dot {
+    background-color: var(--color-bila);
+  }
+
+  .chip-n {
+    color: var(--cat-ink);
+  }
+
+  .chips a:hover .chip-n {
+    color: inherit;
+  }
+</style>

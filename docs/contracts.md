@@ -47,12 +47,18 @@ Colour utilities: `bg-*`, `text-*`, `border-*` with these names only:
 | `linka` | hairlines, table rules |
 | `bila` | pure white (cards on led bands) |
 
-Fonts: `font-display` (Source Serif 4, 600) for h1–h3; `font-body` (Atkinson Hyperlegible Next,
-400/600) for everything else.
-Text sizes: `text-caption`, `text-body`, `text-lead`, `text-title-s`, `text-title-m`,
-`text-title-l`, `text-display`. Weights: `font-normal`, `font-semibold`.
-Radius: `rounded-sm` (8px), `rounded-md` (12px), `rounded-lg` (16px), `rounded-pill`.
-Shadows: `shadow-raised`, `shadow-float`. Breakpoints `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem.
+Also: `noc`, `noc-svetla`, `mlha`, `linka-tma` (dark ground) and the category accent pairs
+`slunce`/`slunce-tmava`, `fialka`/`fialka-tmava`, `ruze`/`ruze-tmava` (use them through
+`themeStyle()` in `src/lib/category-theme.ts`). Design system §1.
+
+Fonts: `font-display` and `font-body` are both Hanken Grotesk (400–700); two names so headings
+and text could diverge later. There is no mono face.
+Text sizes: `text-label` (short labels only), `text-caption`, `text-body`, `text-lead`,
+`text-title-s`, `text-title-m`, `text-title-l`, `text-display`, `text-hero`. Weights:
+`font-normal`, `font-medium`, `font-semibold`, `font-bold`.
+Radius: `rounded-sm` (8px), `rounded-md` (12px), `rounded-lg` (16px), `rounded-xl` (24px),
+`rounded-2xl` (36px), `rounded-pill`.
+Shadows: `shadow-raised`, `shadow-lift`, `shadow-float`. Breakpoints `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem.
 Containers: `max-w-site`, `max-w-prose`.
 
 Global classes (defined in `global.css`, use them, do not redefine):

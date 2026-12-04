@@ -1,6 +1,7 @@
 ---
 /**
- * Site header: sticky, papir ground, hairline below.
+ * Site header: sticky, white, with a hairline along the bottom at all times
+ * (clinical: lines, not shadows).
  *
  * NO-JS NAVIGATION. Below `lg` the menu is a native <details> disclosure
  * (summary "Menu"), so it opens and closes with JavaScript off and is reachable
@@ -68,21 +69,26 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
       </ul>
     </nav>
 
-    <a href={NAV_CTA.href} class="btn btn--primary header-cta">{NAV_CTA.label}</a>
+    <a href={NAV_CTA.href} class="btn btn--primary header-cta">
+      {NAV_CTA.label}
+      <Icon name="arrow-right" size={18} class="btn-arrow" />
+    </a>
 
     <details class="nav-mobile">
       <summary>
         <span>Menu</span>
-        <Icon name="menu" size={24} class="ico-open" />
-        <Icon name="x" size={24} class="ico-close" />
+        <Icon name="menu" size={22} class="ico-open" />
+        <Icon name="x" size={22} class="ico-close" />
       </summary>
+      <div class="nav-scrim" aria-hidden="true"></div>
       <nav class="nav-mobile-panel" aria-label="Hlavní navigace (mobil)">
         <ul>
           {
             items.map((item) => (
               <li>
                 <a href={item.href} aria-current={item.active ? 'page' : undefined}>
-                  {item.label}
+                  <span class="nav-label">{item.label}</span>
+                  <Icon name="arrow-right" size={22} class="nav-arrow" />
                 </a>
               </li>
             ))
@@ -98,7 +104,10 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
             )
           }
         </ul>
-        <a href={NAV_CTA.href} class="btn btn--primary btn--lg nav-mobile-cta">{NAV_CTA.label}</a>
+        <a href={NAV_CTA.href} class="btn btn--primary btn--lg nav-mobile-cta">
+          {NAV_CTA.label}
+          <Icon name="arrow-right" size={20} class="btn-arrow" />
+        </a>
       </nav>
     </details>
   </div>
@@ -106,9 +115,13 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
 
 <style>
   .topbar {
-    background-color: var(--color-led);
+    background-color: var(--color-noc);
+    color: var(--color-papir);
     font-size: var(--text-caption);
     line-height: var(--text-caption--line-height);
+  }
+  .topbar a {
+    color: var(--color-papir);
   }
   .topbar-inner {
     display: flex;
@@ -124,13 +137,30 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     min-height: 2.5rem;
   }
 
+  /* The frosted ground lives on ::before: a backdrop-filter on the header itself
+     would become the containing block of the fixed scrim below. */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background-color: var(--color-papir);
     border-bottom: 1px solid var(--color-linka);
   }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  /* No backdrop-filter support: solid ground. */
+  @supports not (backdrop-filter: blur(1px)) {
+    .site-header::before {
+      background-color: var(--color-papir);
+    }
+  }
+
   .header-inner {
     position: relative;
     display: flex;
@@ -160,22 +190,32 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     list-style: none;
   }
   .nav-desktop a {
+    position: relative;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 3rem;
     padding-inline: 0.875rem;
-    border-bottom: 3px solid transparent;
     color: var(--color-inkoust);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     text-decoration: none;
+    transition-property: color;
+    transition-duration: 150ms;
   }
   .nav-desktop a:hover {
-    color: var(--color-mor-tmava);
-    border-bottom-color: var(--color-azur);
+    color: var(--color-mor);
   }
+  /* The current section: cobalt text and a 2 px bar on the header's bottom line. */
   .nav-desktop a[aria-current='page'] {
-    color: var(--color-mor-tmava);
-    border-bottom-color: var(--color-mor);
+    color: var(--color-mor);
+  }
+  .nav-desktop a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.875rem;
+    bottom: calc((4.5rem - 3rem) / -2 - 1px);
+    height: 2px;
+    background-color: var(--color-mor);
   }
 
   @media (width >= 40rem) {
@@ -198,17 +238,23 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
 
   /* ---- Mobile disclosure ---- */
   .nav-mobile summary {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     min-height: 3rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--color-inkoust-jemny);
-    border-radius: var(--radius-md);
+    padding-inline: 1.125rem 0.875rem;
+    border: 1.5px solid var(--color-inkoust);
+    border-radius: var(--radius-sm);
     color: var(--color-inkoust);
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
     list-style: none;
+  }
+  .nav-mobile[open] summary {
+    background-color: var(--color-inkoust);
+    color: var(--color-papir);
   }
   .nav-mobile summary::-webkit-details-marker {
     display: none;
@@ -221,13 +267,21 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     display: inline-block;
   }
 
+  /* Dims the page under the open panel; a tap on it closes the menu (motion.ts). */
+  .nav-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-color: rgb(11 18 32 / 0.45);
+  }
+
   .nav-mobile-panel {
     position: absolute;
     inset-inline: 0;
     top: 100%;
-    max-height: calc(100dvh - 5rem);
+    max-height: calc(100dvh - 5.5rem);
     overflow-y: auto;
-    padding: 0.5rem 1.25rem 1.25rem;
+    padding: 0.5rem 1.25rem 1.5rem;
     border-bottom: 1px solid var(--color-linka);
     background-color: var(--color-papir);
     box-shadow: var(--shadow-float);
@@ -243,16 +297,26 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
   .nav-mobile-panel li a {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 3.5rem;
+    gap: 1rem;
+    min-height: 4rem;
     color: var(--color-inkoust);
-    font-weight: var(--font-weight-semibold);
     text-decoration: none;
   }
-  .nav-mobile-panel li a[aria-current='page'] {
+  .nav-label {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: var(--text-title-s);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.02em;
+  }
+  .nav-mobile-panel :global(.nav-arrow) {
+    color: var(--color-mor);
+  }
+  .nav-mobile-panel li a[aria-current='page'] .nav-label {
     color: var(--color-mor-tmava);
-    box-shadow: inset 4px 0 0 var(--color-mor);
-    padding-inline-start: 0.75rem;
+  }
+  .nav-phone {
+    font-weight: var(--font-weight-semibold);
   }
   .nav-mobile-cta {
     width: 100%;

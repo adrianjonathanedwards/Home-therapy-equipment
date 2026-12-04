@@ -12,7 +12,7 @@ in their final report and the orchestrator adds the row. Never delete a row; mar
 
 | # | Item | Where it is used | Fallback until then |
 |---|---|---|---|
-| 1 | **Pickup address** in Brno (výdejní místo) + map link | `PICKUP` in `src/data/site.ts`; header/footer, `/kontakt`, product pages, JSON-LD LocalBusiness | "Brno – přesnou adresu sdělíme při potvrzení objednávky" |
+| 1 | **Pickup address** in Brno (výdejní místo) + map link | `PICKUP` in `src/data/site.ts`; header/footer, `/kontakt`, product pages, JSON-LD LocalBusiness. With the address: `npm run build:map -- <lat> <lon> 15` to centre the map plate on it, set `PICKUP.mapUrl`, add the pin in `PickupMap.astro` | "Brno – přesnou adresu sdělíme při potvrzení objednávky" |
 | 2 | **Pickup / opening hours** | `PICKUP.hours`; `/kontakt`, CallBox | "po domluvě" |
 | 3 | **Phone number** | header, CallBox, `/kontakt`, "Zavolat" button | phone hidden, link to `/kontakt` |
 | 4 | **E-mail address** for customers | footer, `/kontakt` | hidden |

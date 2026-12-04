@@ -1,0 +1,224 @@
+---
+/**
+ * "Proč si přístroj půjčit, a ne koupit" as a plain comparison: renting
+ * against buying, row by row. The renting column is the one tinted cell in the
+ * design (nebe). Every line restates what the site already says elsewhere
+ * (personal handover in Brno, BabyPlus for one pregnancy); nothing about other
+ * sellers is claimed beyond "it depends on the seller".
+ *
+ * Built as a list, not a <table>: on a phone each row becomes a block with
+ * visible "Pronájem" / "Koupě" labels; from a tablet up the labels move into a
+ * header row and stay on every cell for screen readers.
+ */
+import Icon from '@/components/Icon.astro';
+
+const rows: { k: string; rent: string; buy: string }[] = [
+  {
+    k: 'Co zaplatíte',
+    rent: 'Jen dobu, po kterou přístroj opravdu potřebujete.',
+    buy: 'Celou cenu přístroje, i&nbsp;když ho využijete jen chvíli.',
+  },
+  {
+    k: 'Rozhodnutí',
+    rent: 'Přístroj si vyzkoušíte doma a&nbsp;teprve potom řešíte, jestli se vám vyplatí vlastní.',
+    buy: 'Rozhodujete se dřív, než přístroj vyzkoušíte.',
+  },
+  {
+    k: 'Krátké období',
+    rent: 'Máte ho jen na dobu, kdy ho využijete, třeba BabyPlus na jedno těhotenství.',
+    buy: 'Přístroj vám zůstane, i&nbsp;když už ho nepotřebujete.',
+  },
+  {
+    k: 'Po skončení',
+    rent: 'Přístroj vrátíte a&nbsp;doma vám nezabírá místo.',
+    buy: 'Přístroj musíte někde skladovat.',
+  },
+  {
+    k: 'Předání',
+    rent: 'Osobně v&nbsp;Brně. Ukážeme vám, jak se s&nbsp;přístrojem zachází.',
+    buy: 'Záleží na prodejci.',
+  },
+];
+---
+
+<div class="why">
+  <div class="why-head">
+    <h2 id="proc-pujcit">Proč si přístroj půjčit, a&nbsp;ne koupit</h2>
+    <p class="why-lead">
+      Přístroj si půjčíte jen na dobu, kterou potřebujete, a&nbsp;vyzkoušíte ho doma dřív, než se
+      rozhodnete pro vlastní.
+    </p>
+  </div>
+
+  <div class="cmp">
+    <div class="cmp-cols" aria-hidden="true">
+      <span></span>
+      <span class="cmp-col cmp-col--rent">Pronájem</span>
+      <span class="cmp-col">Koupě</span>
+    </div>
+    <ul class="cmp-rows">
+      {
+        rows.map((r) => (
+          <li class="cmp-row">
+            <h3 class="cmp-k">{r.k}</h3>
+            <p class="cmp-rent">
+              <span class="cmp-lab">Pronájem</span>
+              <Icon name="check" size={20} class="cmp-ico" />
+              <span set:html={r.rent} />
+            </p>
+            <p class="cmp-buy">
+              <span class="cmp-lab">Koupě</span>
+              <span set:html={r.buy} />
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .why {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (width >= 64rem) {
+    .why {
+      gap: 3.5rem;
+    }
+
+    .why-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: 4rem;
+    }
+
+    .why-head .why-lead {
+      margin-top: 0;
+    }
+  }
+
+  .why-lead {
+    margin-top: 1.25rem;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    color: var(--color-inkoust-jemny);
+  }
+
+  /* ---- The comparison ---- */
+  .cmp {
+    --k: minmax(0, 0.7fr);
+    --v: minmax(0, 1.15fr);
+  }
+
+  .cmp-cols {
+    display: none;
+  }
+
+  .cmp-rows {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-inkoust);
+    list-style: none;
+  }
+
+  .cmp-row {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-linka);
+  }
+
+  .cmp-k {
+    font-size: var(--text-body);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .cmp-rent,
+  .cmp-buy {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.625rem;
+    max-width: none;
+    line-height: 1.5;
+  }
+
+  .cmp-lab {
+    grid-column: 1 / -1;
+    font-size: var(--text-label);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-inkoust-jemny);
+  }
+
+  .cmp-rent {
+    padding: 0.75rem 1rem;
+    background-color: var(--color-nebe);
+  }
+
+  .cmp-rent .cmp-lab {
+    color: var(--color-mor);
+  }
+
+  .cmp-buy {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 1rem;
+    color: var(--color-inkoust-jemny);
+  }
+
+  .cmp :global(.cmp-ico) {
+    margin-top: 0.15em;
+    color: var(--color-mor);
+  }
+
+  /* From a tablet: a three-column grid under a header row; the per-cell
+     labels stay for screen readers only. */
+  @media (width >= 48rem) {
+    .cmp-cols,
+    .cmp-row {
+      display: grid;
+      grid-template-columns: var(--k) var(--v) var(--v);
+      gap: 0;
+    }
+
+    .cmp-cols {
+      align-items: end;
+    }
+
+    .cmp-col {
+      padding: 0 1.25rem 0.875rem;
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-inkoust-jemny);
+    }
+
+    .cmp-col--rent {
+      padding-top: 1rem;
+      background-color: var(--color-nebe);
+      color: var(--color-mor);
+    }
+
+    .cmp-row {
+      padding-block: 0;
+    }
+
+    .cmp-k {
+      padding: 1.25rem 1.25rem 1.25rem 0;
+    }
+
+    .cmp-rent,
+    .cmp-buy {
+      padding: 1.25rem;
+    }
+
+    .cmp-lab {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>

@@ -1,57 +1,198 @@
 ---
 /**
- * Catalogue card: photo tile (placeholder icon when the device has none),
- * name as THE link (stretched over the whole card), summary, "od … Kč",
- * availability. contracts §5.
+ * Catalogue item, without a box: a picture on the category's colour
+ * (cut-outs blend into it, scene photos fill it; lib/photos.ts) with the
+ * availability on it, then the category, the name as THE link (stretched over
+ * the whole item), a two-line summary and "od … Kč". contracts §5.
+ * Hover: the picture zooms slightly and the name underlines.
+ *
+ * No photo yet: the frame shows the category's line-art figure and says so in
+ * words ("Fotografie připravujeme"), so it never reads as a broken image.
  */
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import Icon from '@/components/Icon.astro';
+import CategoryArt from '@/components/decor/CategoryArt.astro';
 import AvailabilityBadge from './AvailabilityBadge.astro';
-import { productUrl } from '@/lib/content';
+import { getProductCategory, productUrl } from '@/lib/content';
+import { categoryTheme, themeStyle } from '@/lib/category-theme';
+import { isScenePhoto } from '@/lib/photos';
 import { fromPrice } from '@/lib/price';
 import { nbsp } from '@/lib/typo';
 
 interface Props {
   product: CollectionEntry<'products'>;
   headingLevel?: 2 | 3;
+  /**
+   * 'eager' for items in the first visible row of a listing (their photo is
+   * the LCP candidate); everything else stays lazy.
+   */
+  loading?: 'eager' | 'lazy';
 }
 
-const { product, headingLevel = 3 } = Astro.props;
+const { product, headingLevel = 3, loading = 'lazy' } = Astro.props;
 const { name, summary, images, availability, availableFrom } = product.data;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const primary = images[0];
+const category = await getProductCategory(product);
+const theme = categoryTheme(product.data.category.id);
+const scene = primary && isScenePhoto(product.id);
 ---
 
-<article
-  class="card relative gap-4 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-mor"
->
-  <div class="tile">
+<article class="pcard" style={themeStyle(theme)}>
+  <div class:list={['pcard-pic', scene && 'is-scene', !primary && 'is-empty']}>
     {
       primary ? (
-        <Image
-          src={primary.src}
-          alt={primary.alt}
-          widths={[320, 480, 640]}
-          sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw"
-          loading="lazy"
-        />
+        <span class="pcard-img">
+          <Image
+            src={primary.src}
+            alt={nbsp(primary.alt)}
+            widths={[320, 480, 640, 800]}
+            sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 45vw, 90vw"
+            loading={loading}
+            fetchpriority={loading === 'eager' ? 'high' : undefined}
+          />
+        </span>
       ) : (
-        <Icon name="package" size={56} class="text-mor" />
+        <>
+          <span class="pcard-art" aria-hidden="true">
+            <CategoryArt motif={theme.motif} />
+          </span>
+          <span class="pcard-nophoto label">Fotografie připravujeme</span>
+        </>
       )
     }
+    <AvailabilityBadge availability={availability} availableFrom={availableFrom} class="pcard-avail" />
   </div>
-  <Heading class="font-display text-title-s font-semibold">
-    <a
-      href={productUrl(product)}
-      class="text-inkoust no-underline after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"
-    >
-      {nbsp(name)}
-    </a>
+
+  {category && <p class="pcard-cat label">{category.data.name}</p>}
+  <Heading class="pcard-name">
+    <a href={productUrl(product)}>{nbsp(name)}</a>
   </Heading>
-  <p class="text-inkoust-jemny">{nbsp(summary)}</p>
-  <div class="mt-auto flex flex-col items-start gap-3">
-    <p class="font-semibold text-inkoust">{nbsp(fromPrice(product))}</p>
-    <AvailabilityBadge availability={availability} availableFrom={availableFrom} />
-  </div>
+  <p class="pcard-summary">{nbsp(summary)}</p>
+  <p class="pcard-price">{nbsp(fromPrice(product))}</p>
 </article>
+
+<style>
+  .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .pcard:has(a:focus-visible) {
+    outline: 3px solid var(--color-mor);
+    outline-offset: 6px;
+    border-radius: var(--radius-md);
+  }
+
+  /* ---- Picture ---- */
+  .pcard-pic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    margin-bottom: 0.875rem;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--cat-fill);
+  }
+
+  .pcard-img {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    transition-property: scale;
+    transition-duration: 400ms;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .pcard-img :global(img) {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  .pcard-pic.is-scene .pcard-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: normal;
+  }
+
+  .pcard-art {
+    width: 115%;
+    color: var(--cat-ink);
+    opacity: 0.8;
+  }
+
+  .pcard-nophoto {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    color: var(--cat-ink);
+    font-size: 0.8125rem;
+  }
+
+  .pcard-pic :global(.pcard-avail) {
+    position: absolute;
+    top: 0.875rem;
+    left: 0.875rem;
+    border-color: transparent;
+  }
+
+  @media (hover: hover) {
+    .pcard:hover .pcard-img {
+      scale: 1.04;
+    }
+
+    .pcard:hover .pcard-name a {
+      color: var(--color-mor);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  /* ---- Text ---- */
+  .pcard-cat {
+    color: var(--cat-ink);
+  }
+
+  .pcard-name {
+    font-size: var(--text-title-s);
+    line-height: var(--text-title-s--line-height);
+    letter-spacing: -0.025em;
+  }
+
+  .pcard-name a {
+    color: var(--color-inkoust);
+    text-decoration: none;
+  }
+
+  .pcard-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .pcard-name a:focus-visible {
+    outline: none;
+  }
+
+  .pcard-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: var(--color-inkoust-jemny);
+  }
+
+  .pcard-price {
+    margin-top: 0.25rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-mor-tmava);
+  }
+</style>

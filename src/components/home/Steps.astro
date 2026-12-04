@@ -1,0 +1,97 @@
+---
+/**
+ * The four rental steps on the homepage (RENTAL_STEPS, contracts §5): four
+ * columns under one ruled line, a large cobalt numeral each. No connector, no
+ * drawing; HowItWorks.astro keeps the fuller version for the inner pages.
+ */
+import { RENTAL_STEPS } from '@/data/rental-steps';
+---
+
+<ol class="steps">
+  {
+    RENTAL_STEPS.map((s, i) => (
+      <li class="step">
+        <span class="step-n tabular" aria-hidden="true">
+          {i + 1}
+        </span>
+        <p class="sr-only">Krok {i + 1}</p>
+        <h3 class="step-title" set:html={s.title} />
+        <p class="step-text" set:html={s.text} />
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .steps {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-inkoust);
+    list-style: none;
+  }
+
+  @media (width >= 48rem) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    align-content: start;
+    column-gap: 1rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--color-linka);
+  }
+
+  @media (width >= 64rem) {
+    .step {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 1.75rem 0;
+      border-bottom: 0;
+    }
+  }
+
+  .step-n {
+    grid-row: span 2;
+    font-size: 2.5rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--color-mor);
+  }
+
+  @media (width >= 64rem) {
+    .step-n {
+      grid-row: auto;
+      font-size: 3.5rem;
+    }
+  }
+
+  .step-title {
+    font-size: var(--text-title-s);
+    line-height: var(--text-title-s--line-height);
+  }
+
+  @media (width >= 64rem) {
+    .step-title {
+      margin-top: 1.5rem;
+    }
+  }
+
+  .step-text {
+    margin-top: 0.5rem;
+    color: var(--color-inkoust-jemny);
+  }
+</style>

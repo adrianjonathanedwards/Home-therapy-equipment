@@ -39,19 +39,19 @@ const ld = [
   description="Odpovědi na časté dotazy: jak pronájem probíhá, kolik stojí a jak se vyúčtuje kauce, kde si přístroj vyzvednete a vrátíte a co o přístrojích víme."
   jsonld={ld}
 >
-  <section class="section">
+  <section class="section page-head">
     <div class="wrap grid gap-8">
       <Breadcrumbs items={crumbs} />
       <div class="max-w-prose">
-        <h1 class="font-display text-display font-semibold">Časté dotazy</h1>
+        <h1 class="font-display text-display">Časté dotazy</h1>
         <p class="mt-4 text-lead">
           {nbsp('Odpovědi na to, na co se nás lidé ptají nejčastěji. Když tu svou otázku nenajdete, napište nám.')}
         </p>
       </div>
       <nav aria-labelledby="skok-nadpis" class="max-w-prose">
-        <h2 id="skok-nadpis" class="font-display text-title-s">Přejít na téma</h2>
-        <ul class="mt-3 grid gap-1">
-          {groups.map((g) => <li><a class="link" href={`#${g.topic}`}>{g.heading}</a></li>)}
+        <h2 id="skok-nadpis" class="eyebrow">Přejít na téma</h2>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {groups.map((g) => <li><a class="chip" href={`#${g.topic}`}>{g.heading}</a></li>)}
         </ul>
       </nav>
     </div>

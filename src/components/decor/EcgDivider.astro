@@ -1,34 +1,34 @@
 ---
 /**
- * Section divider: a thin rule with the logo's ECG blip in it. The site's one
+ * Section divider: a thin rule with the logo's ECG blip in it. The site's
  * signature motif, and the only place `srdce` appears outside the logo.
  *
- * Purely decorative: `aria-hidden`, no role, not an <hr> (an <hr> announces a
- * thematic break, and a screen reader does not need one between every band).
+ * Purely decorative: `aria-hidden`, no role, not an <hr>.
  *
  * The blip is a fixed-size SVG between two flexible rules, so it never stretches
- * however wide the divider is. The SVG's flat line sits exactly on the rules'
- * centre line; both are 2 px (0.125rem), and the SVG keeps its stroke at 2 px
+ * however wide the divider is. Both are 2 px; the SVG keeps its stroke at 2 px
  * with `vector-effect: non-scaling-stroke`.
  *
- * Use it between sections on papir / led grounds (srdce: 4.59:1 / 4.33:1), at
- * most once or twice per page. Place it inside `.wrap` if it should align with
- * the content. Spacing is the caller's: `<EcgDivider class="my-12" />`.
- * Not on the inkoust band (2.63:1 there; decorative, but muddy).
+ * `draw`: the line draws itself ONCE, left to right, when it scrolls into view
+ * (the reveal contract in global.css; nothing hidden without JS or under reduced
+ * motion). It never loops: an ECG line that keeps "beating" reads as a health claim.
  *
- * No animation. An ECG line that "beats" reads as a health claim.
+ * Use it on papir / led grounds (srdce: 4.59:1 / 4.33:1), at most twice per page.
+ * Spacing is the caller's: `<EcgDivider class="my-12" />`.
+
  */
 interface Props {
   class?: string;
+  draw?: boolean;
 }
 
-const { class: className } = Astro.props;
+const { class: className, draw = false } = Astro.props;
 ---
 
-<div class:list={['ecg-divider', className]} aria-hidden="true">
+<div class:list={['ecg-divider', draw && 'ecg-divider--draw', className]} aria-hidden="true" data-reveal={draw ? '' : undefined}>
   <span class="ecg-rule"></span>
   <svg class="ecg-blip" viewBox="0 0 72 40" width="72" height="40" focusable="false">
-    <path d="M0 20h24l6-14 8 28 6-14h28" vector-effect="non-scaling-stroke"></path>
+    <path d="M0 20h24l6-14 8 28 6-14h28" pathLength="1" vector-effect="non-scaling-stroke"></path>
   </svg>
   <span class="ecg-rule ecg-rule--long"></span>
 </div>
@@ -66,6 +66,44 @@ const { class: className } = Astro.props;
       stroke-width: 2;
       stroke-linecap: butt;
       stroke-linejoin: round;
+    }
+
+    /* Draw-on. The divider itself must not fade/rise like other reveals. */
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.js-motion) .ecg-divider--draw[data-reveal] {
+        opacity: 1;
+        transform: none;
+      }
+
+      :global(.js-motion) .ecg-divider--draw .ecg-rule {
+        transform: scaleX(0);
+        transform-origin: left center;
+      }
+
+      :global(.js-motion) .ecg-divider--draw .ecg-blip path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+      }
+
+      :global(.js-motion) .ecg-divider--draw.is-revealed .ecg-rule {
+        transform: none;
+        transition-property: transform;
+        transition-duration: 700ms;
+        transition-timing-function: var(--ease-out);
+      }
+
+      :global(.js-motion) .ecg-divider--draw.is-revealed .ecg-blip path {
+        stroke-dashoffset: 0;
+        transition-property: stroke-dashoffset;
+        transition-duration: 450ms;
+        transition-timing-function: linear;
+        transition-delay: 650ms;
+      }
+
+      :global(.js-motion) .ecg-divider--draw.is-revealed .ecg-rule--long {
+        transition-duration: 1100ms;
+        transition-delay: 1050ms;
+      }
     }
   }
 </style>

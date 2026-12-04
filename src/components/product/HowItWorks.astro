@@ -1,76 +1,233 @@
 ---
 /**
  * Four steps: Vyberte přístroj → Odešlete objednávku → Vyzvedněte v Brně →
- * Vraťte přístroj (kauce se vyúčtuje, VOP 6.3/6.4). One neutral sentence each; no times, payment methods or
- * delivery are promised. contracts §5.
+ * Vraťte přístroj (kauce se vyúčtuje, VOP 6.3/6.4). One neutral sentence each; no
+ * times, payment methods or delivery are promised. contracts §5.
+ *
+ * Numbered nodes on a connector line (horizontal from `lg`, vertical below).
+ * `data-draw`: motion.ts adds `is-revealed` when the list scrolls into view and
+ * the accent line draws over the dashed one. Nothing is hidden without JS.
+ * Works on light grounds and on `.section--inkoust` (colours re-point there).
  */
-import Icon from '@/components/Icon.astro';
-import type { LucideName } from '@/components/IconLucide.astro';
+import { RENTAL_STEPS } from '@/data/rental-steps';
 
 interface Props {
   variant?: 'full' | 'compact';
   headingLevel?: 2 | 3;
   /** Block heading; pass an empty string to omit. */
   heading?: string;
+  /** Optional mono label above the heading. */
+  eyebrow?: string;
 }
 
-const { variant = 'full', headingLevel = 2, heading = 'Jak pronájem probíhá' } = Astro.props;
+const {
+  variant = 'full',
+  headingLevel = 2,
+  heading = 'Jak pronájem probíhá',
+  eyebrow,
+} = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const StepHeading = `h${headingLevel + 1}` as 'h3' | 'h4';
 
-const steps: { icon: LucideName; title: string; text: string }[] = [
-  {
-    icon: 'search',
-    title: 'Vyberte přístroj',
-    text: 'Prohlédněte si nabídku a vyberte přístroj, který potřebujete.',
-  },
-  {
-    icon: 'send',
-    title: 'Odešlete objednávku',
-    text: 'Vyplňte krátký formulář s přístrojem a požadovaným dnem vyzvednutí.',
-  },
-  {
-    icon: 'map-pin',
-    title: 'Vyzvedněte v&nbsp;Brně',
-    text: 'Přístroj si převezmete osobně v&nbsp;Brně.',
-  },
-  {
-    icon: 'rotate-ccw',
-    title: 'Vraťte přístroj',
-    text: 'Po kontrole přístroje vám kauci vyúčtujeme – odečteme z&nbsp;ní cenu pronájmu.',
-  },
-];
+const steps = RENTAL_STEPS;
 const full = variant === 'full';
 ---
 
-<div>
+<div class:list={['hiw', full ? 'hiw--full' : 'hiw--compact']}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
   {heading && <Heading>{heading}</Heading>}
-  <ol
-    class:list={[
-      'grid gap-4',
-      heading && 'mt-6',
-      full ? 'sm:grid-cols-2 lg:grid-cols-4 lg:gap-6' : 'sm:grid-cols-2 lg:grid-cols-4',
-    ]}
-  >
-    {
-      steps.map((s, i) => (
-        <li class:list={['flex gap-4', full ? 'card' : 'items-center']}>
-          <span
-            class="grid size-12 shrink-0 place-items-center rounded-pill bg-azur text-inkoust"
-            aria-hidden="true"
-          >
-            <Icon name={s.icon} />
-          </span>
-          <div>
-            <p class="text-caption font-semibold text-inkoust-jemny">Krok {i + 1}</p>
-            <StepHeading
-              class="font-body text-lead font-semibold"
-              set:html={s.title}
-            />
-            {full && <p class="mt-1" set:html={s.text} />}
-          </div>
-        </li>
-      ))
-    }
-  </ol>
+  <div class="hiw-track" data-draw>
+    <span class="hiw-line" aria-hidden="true"><span class="hiw-line-fill"></span></span>
+    <ol class="hiw-steps">
+      {
+        steps.map((s, i) => (
+          <li class="hiw-step" style={`--n:${i}`}>
+            <span class="hiw-node label" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div class="hiw-body">
+              <p class="sr-only">Krok {i + 1}</p>
+              <StepHeading class="hiw-title" set:html={s.title} />
+              {full && <p class="hiw-text" set:html={s.text} />}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
 </div>
+
+<style>
+  .hiw {
+    --node: 3.5rem;
+    --hiw-accent: var(--color-mor);
+    --hiw-node-bg: var(--color-papir);
+    --hiw-dash: var(--color-linka);
+  }
+
+  :global(.section--led) .hiw {
+    --hiw-node-bg: var(--color-led);
+  }
+
+  :global(.section--inkoust) .hiw {
+    --hiw-accent: var(--color-azur);
+    --hiw-node-bg: var(--color-noc);
+    --hiw-dash: var(--color-linka-tma);
+  }
+
+  .hiw--compact {
+    --node: 2.75rem;
+  }
+
+  .hiw-track {
+    position: relative;
+    margin-top: 2.5rem;
+  }
+
+  .hiw-steps {
+    display: grid;
+    gap: 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hiw-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--node) 1fr;
+    column-gap: 1.25rem;
+    align-items: start;
+    align-content: start;
+  }
+
+  .hiw-node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    border: 1.5px solid var(--hiw-accent);
+    border-radius: var(--radius-sm);
+    background-color: var(--hiw-node-bg);
+    color: var(--hiw-accent);
+    font-size: var(--text-label);
+  }
+
+  .hiw-body {
+    padding-top: calc(var(--node) / 2 - 0.9rem);
+  }
+
+  .hiw-title {
+    font-family: var(--font-display);
+    font-size: var(--text-title-s);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--text-title-s--line-height);
+    letter-spacing: -0.02em;
+  }
+
+  .hiw--compact .hiw-title {
+    font-size: var(--text-lead);
+    line-height: 1.25;
+  }
+
+  .hiw-text {
+    margin-top: 0.5rem;
+    color: var(--color-inkoust-jemny);
+  }
+
+  :global(.section--inkoust) .hiw-text {
+    color: var(--color-mlha);
+  }
+
+  /* Connector: vertical through the node centres on phones … */
+  .hiw-line {
+    position: absolute;
+    top: calc(var(--node) / 2);
+    bottom: calc(var(--node) / 2);
+    left: calc(var(--node) / 2 - 1px);
+    width: 2px;
+    background-image: linear-gradient(to bottom, var(--hiw-dash) 50%, transparent 50%);
+    background-size: 2px 10px;
+  }
+
+  .hiw-line-fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--hiw-accent);
+    transform-origin: top center;
+  }
+
+  /* … horizontal from lg. */
+  @media (width >= 64rem) {
+    .hiw-steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .hiw-step {
+      grid-template-columns: 1fr;
+      row-gap: 1.5rem;
+    }
+
+    .hiw-body {
+      padding-top: 0;
+      padding-right: 1rem;
+    }
+
+    .hiw-line {
+      top: calc(var(--node) / 2 - 1px);
+      bottom: auto;
+      left: calc(var(--node) / 2);
+      right: calc(25% - 0.5rem);
+      width: auto;
+      height: 2px;
+      background-image: linear-gradient(to right, var(--hiw-dash) 50%, transparent 50%);
+      background-size: 10px 2px;
+    }
+
+    .hiw-line-fill {
+      transform-origin: left center;
+    }
+  }
+
+  /* Filled nodes are the resting state; with motion on, they fill in sequence. */
+  .hiw-node {
+    background-color: var(--hiw-accent);
+    color: var(--hiw-node-bg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-motion) .hiw-line-fill {
+      transform: scaleY(0);
+    }
+
+    :global(.js-motion) .hiw-node {
+      background-color: var(--hiw-node-bg);
+      color: var(--hiw-accent);
+      transition-property: background-color, color;
+      transition-duration: 400ms;
+      transition-timing-function: var(--ease-out);
+    }
+
+    :global(.js-motion) .hiw-track.is-revealed .hiw-line-fill {
+      transform: none;
+      transition-property: transform;
+      transition-duration: 1600ms;
+      transition-timing-function: var(--ease-out);
+    }
+
+    :global(.js-motion) .hiw-track.is-revealed .hiw-node {
+      background-color: var(--hiw-accent);
+      color: var(--hiw-node-bg);
+      transition-delay: calc(var(--n) * 380ms + 150ms);
+    }
+  }
+
+  @media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+    :global(.js-motion) .hiw-line-fill {
+      transform: scaleX(0);
+    }
+  }
+</style>

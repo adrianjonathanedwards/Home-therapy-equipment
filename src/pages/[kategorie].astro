@@ -23,6 +23,8 @@ import FaqList from '@/components/product/FaqList.astro';
 import HowItWorks from '@/components/product/HowItWorks.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
 import { renderMarkdownLite } from '@/components/product/markdown-lite';
+import CategoryArt from '@/components/decor/CategoryArt.astro';
+import { categoryTheme, themeStyle } from '@/lib/category-theme';
 import {
   absoluteUrl,
   categoryUrl,
@@ -118,25 +120,39 @@ const jsonld = [
 ];
 
 const hasFaq = c.faq.length > 0;
+
+/* ---- Hero in the category's accent --------------------------------------- */
+const theme = categoryTheme(category.id);
+const countText = (n: number) =>
+  `${n} ${n === 1 ? 'přístroj' : n >= 2 && n <= 4 ? 'přístroje' : 'přístrojů'}`;
 ---
 
 <BaseLayout title={categoryTitle(category)} description={c.metaDescription} jsonld={jsonld}>
   {/* Breadcrumbs, H1, lead, devices, the rest of the intro. */}
-  <section class="section pt-4 md:pt-6" aria-labelledby="kategorie-nadpis">
-    <div class="wrap">
+  <section class="cat-hero" style={themeStyle(theme)} aria-labelledby="kategorie-nadpis">
+    <div class="cat-hero-art" aria-hidden="true">
+      <CategoryArt motif={theme.motif} />
+    </div>
+    <div class="wrap cat-hero-inner">
       <Breadcrumbs items={crumbs} />
-
-      <div class="mt-4 max-w-prose md:mt-6">
+      <div class="cat-hero-copy">
+        <p class="cat-hero-kicker label">
+          {c.name} · {countText(products.length)}
+        </p>
         <h1 id="kategorie-nadpis">{nbsp(c.h1)}</h1>
-        {lead && <p class="mt-5 text-lead" set:html={lead.html} />}
+        {lead && <p class="cat-hero-lead" set:html={lead.html} />}
       </div>
+    </div>
+  </section>
 
+  <section class="section pt-12 lg:pt-16" aria-label="Přístroje v oboru">
+    <div class="wrap">
       {
         products.length > 0 ? (
-          <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {products.map((p) => (
+          <ul class="cat-items" data-reveal-stagger>
+            {products.map((p, i) => (
               <li class="grid">
-                <ProductCard product={p} headingLevel={2} />
+                <ProductCard product={p} headingLevel={2} loading={i === 0 ? 'eager' : 'lazy'} />
               </li>
             ))}
           </ul>
@@ -206,3 +222,98 @@ const hasFaq = c.faq.length > 0;
     }
   </div>
 </BaseLayout>
+
+<style>
+  /* Full-width band in the category's colour with its line-art figure. */
+  .cat-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: 1.25rem 3.5rem;
+    background-color: var(--cat-fill);
+  }
+
+  @media (width >= 64rem) {
+    .cat-hero {
+      padding-block: 1.75rem 6rem;
+    }
+  }
+
+  .cat-hero-inner {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (width >= 64rem) {
+    .cat-hero-inner {
+      gap: 4.5rem;
+    }
+  }
+
+  .cat-hero-copy {
+    max-width: 48rem;
+  }
+
+  .cat-hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 1.25rem;
+    color: var(--cat-ink);
+  }
+
+  .cat-hero-lead {
+    margin-top: 1.5rem;
+    max-width: 40rem;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+  }
+
+  /* Phones: a corner flourish, faded before it reaches the text. */
+  .cat-hero-art {
+    position: absolute;
+    z-index: -1;
+    top: 1rem;
+    right: -3rem;
+    width: 70%;
+    color: var(--cat-ink);
+    opacity: 0.55;
+    mask-image: linear-gradient(210deg, black 20%, transparent 60%);
+  }
+
+  @media (width >= 64rem) {
+    .cat-hero-art {
+      top: 50%;
+      right: -2rem;
+      width: min(48%, 44rem);
+      margin-top: -16rem;
+      opacity: 0.9;
+      mask-image: linear-gradient(to right, transparent, black 30%);
+    }
+
+    .cat-hero-copy {
+      max-width: min(48rem, 62%);
+    }
+  }
+
+  .cat-items {
+    display: grid;
+    gap: 2.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 40rem) {
+    .cat-items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .cat-items {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem 1.75rem;
+    }
+  }
+</style>

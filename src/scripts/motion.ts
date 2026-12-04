@@ -1,8 +1,8 @@
 /**
- * The site's only behaviour script (contracts §6): scroll reveals, the mobile
- * menu, the gallery lightbox. Plain DOM, no dependencies. Every feature has a
- * working no-JS state: content is visible, the menu is a <details>, a lightbox
- * trigger is a link to the full image.
+ * The site's only behaviour script (contracts §6): quiet scroll reveals, the
+ * header edge, the mobile menu, the gallery lightbox. Plain DOM, no
+ * dependencies. Every feature has a working no-JS state: content is visible,
+ * the menu is a <details>, a lightbox trigger is a link to the full image.
  */
 
 const root = document.documentElement;
@@ -15,7 +15,10 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
    ========================================================================== */
 
 function setUpReveals(): void {
-  const pending = () => document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)');
+  const SELECTOR = ['[data-reveal]', '[data-reveal-stagger]', '[data-draw]']
+    .map((s) => `${s}:not(.is-revealed)`)
+    .join(',');
+  const pending = () => document.querySelectorAll<HTMLElement>(SELECTOR);
   if (pending().length === 0) return;
 
   const io = new IntersectionObserver(
@@ -58,6 +61,29 @@ function setUpReveals(): void {
 }
 
 /* ==========================================================================
+   Header: `html.is-scrolled` once the page has moved, for the header's
+   stronger edge. Pure decoration; the header works the same without it.
+   ========================================================================== */
+
+function setUpHeaderState(): void {
+  let queued = false;
+  const update = (): void => {
+    queued = false;
+    root.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    },
+    { passive: true },
+  );
+  update();
+}
+
+/* ==========================================================================
    Mobile menu: a <details class="nav-mobile"> (works without this file).
    Here: lock page scroll while open (`html.nav-open`), Escape, outside click,
    close after choosing a link, close when the desktop nav takes over.
@@ -79,7 +105,8 @@ function setUpMobileNav(): void {
     if (details.open && !details.contains(e.target as Node)) details.open = false;
   });
   details.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('a')) details.open = false;
+    /* A link was chosen, or the dimmed page under the panel (.nav-scrim) tapped. */
+    if ((e.target as Element).closest('a, .nav-scrim')) details.open = false;
   });
   window.matchMedia('(width >= 64rem)').addEventListener('change', (m) => {
     if (m.matches) details.open = false;
@@ -185,6 +212,7 @@ function boot(): void {
   }
   setUpMobileNav();
   setUpLightbox();
+  setUpHeaderState();
 }
 
 boot();

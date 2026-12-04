@@ -101,6 +101,8 @@ export const PICKUP = {
    * TODO(klient): map link for the pickup address (docs/todo-klient.md #1).
    */
   mapUrl: null as string | null,
+  /** Used by PickupMap.astro while `mapUrl` is null: the city, not a street. */
+  cityMapUrl: 'https://mapy.com/cs/zakladni?q=Brno',
   /** Rendered while `address` is null. */
   addressFallback: `Brno – přesnou adresu sdělíme při potvrzení objednávky`,
   /** Rendered while `hours` is null. */

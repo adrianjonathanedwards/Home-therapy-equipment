@@ -11,9 +11,13 @@ Live reference: **`/dev/styleguide`** (noindex, excluded from the sitemap, delet
 launch). The interface other agents code against is [contracts.md](contracts.md) §1–§2; this
 document explains it.
 
-Direction (plan §6): *calm care, Czech pharmacy-grade trust.* Older adults and expectant mothers,
-mostly on phones. Clarity over flair. The palette comes from the logo; the signature is the logo's
-ECG line; corners are 12–16 px like the logo's rounded square.
+Direction (plan §6, revised 2026-12-03 in the visual refresh): *trustworthy, but with a pulse.*
+Older adults and expectant mothers, mostly on phones. Clarity first, then character: a
+grotesque display face set big and tight, mono uppercase labels as a technical accent, a pastel
+accent per category with its own line-art figure, a blueprint grid behind page tops, dark rounded
+"sheets" for the process, and a handful of motions that each run once (§6). The palette comes
+from the logo; the signature is still the logo's ECG line; corners are generous (cards 24 px,
+sheets 36 px, buttons pill-shaped).
 
 ---
 
@@ -37,8 +41,23 @@ hue (≈ 185°).
 | `uspech` | `#1D6F38` | – | "Skladem", always with a glyph |
 | `linka` | `rgb(15 58 64 / 0.16)` | `inkoust` at 16 % | hairlines, table rules (tints with its ground) |
 | `bila` | `#FFFFFF` | – | cards, white tiles inside a `led` band |
+| `noc` | `#06282D` | – | dark ground: `.section--inkoust` sheets, footer, top bar |
+| `noc-svetla` | `#0D363C` | – | a raised surface on `noc` |
+| `mlha` | `#A9C7CA` | – | secondary text on `noc` (8.7:1) / `noc-svetla` (7.6:1) |
+| `linka-tma` | `rgb(233 249 251 / 0.14)` | `led` at 14 % | hairlines and the grid on dark (decorative) |
+| `slunce` / `slunce-tmava` | `#FFE9B5` / `#8A4B00` | – | accent fill / ink: světelná terapie |
+| `fialka` / `fialka-tmava` | `#E8E4FF` / `#4B3BC4` | – | accent fill / ink: magnetoterapie |
+| `ruze` / `ruze-tmava` | `#FFE4E0` / `#A8324A` | – | accent fill / ink: pro těhotné |
 
 Also present: `transparent`, `current`, `inherit` (utility plumbing, not colours).
+
+**Category accents** (`src/lib/category-theme.ts`): each category has a pastel *fill* and an
+*ink* (frekvenční `led`/`mor`, světelná `slunce`/`slunce-tmava`, magnetoterapie
+`fialka`/`fialka-tmava`, pro těhotné `ruze`/`ruze-tmava`) and a line-art motif for
+`<CategoryArt>`. `themeStyle(theme)` sets `--cat-fill` / `--cat-ink` on an element; components
+read those, never the raw tokens. Text on a fill is `inkoust` (≥ 11:1); the ink on its own fill
+measures 5.4–6.2:1, so it may carry labels and small accents. A new category without an entry
+falls back to `led`/`mor`/waves.
 
 ### 1.1 Measured contrast
 
@@ -79,6 +98,11 @@ text**, 3:1 for non-text UI (focus ring, field borders, meaningful icons).
 | `azur` | `papir` / `led` | **1.65 / 1.56** | `azur` as text or a lone icon | ✗ **never** |
 | `linka` | `papir` / `led` / `bila` | 1.34 | hairline (decorative) | decorative only |
 | `papir` | `led` | 1.06 | band edge | (bands are tint, not borders) |
+| `papir` | `noc` | 15.3 | text on the dark sheets and footer | AAA |
+| `azur` | `noc` | 9.2 | eyebrows, mono labels, focus ring, primary-button fill on dark | AAA |
+| `mlha` | `noc` / `noc-svetla` | 8.7 / 7.6 | secondary text on dark | AAA |
+| `inkoust` | `slunce` / `fialka` / `ruze` | ≥ 11 | text on the category fills | AAA |
+| `slunce-tmava` / `fialka-tmava` / `ruze-tmava` | own fill | 5.7 / 6.2 / 5.4 | labels and line art on a category fill | AA |
 
 ### 1.2 Rules for the two logo colours
 
@@ -102,12 +126,15 @@ element into an alarm or a sale.
 |---|---|---|
 | Page | `papir` | default `body` |
 | Band | `.section--led` | never two `led` bands in a row |
-| Dark band, footer | `.section--inkoust` | re-points text, links, focus and buttons (§5.1) |
+| Dark band, footer | `.section--inkoust` (`noc` ground) | re-points text, links, focus and buttons (§5.1) |
+| Sheet | `.section--sheet` with `.section--inkoust` or `.section--led` | inset from the screen edge, `rounded-2xl` |
 | Card | `.card` (`bila`) | on any ground |
-| Photo tile | `.tile` (`led`; `bila` inside a `led` band, automatically) | |
+| Photo tile | `.tile` (`bila` with a faint dot grid) | |
+| Category tile | `--cat-fill` (via `themeStyle`) | bento tiles, catalogue shelves, category hero |
 
-**On the dark band:** body text is inherited `papir`; secondary text is `text-led`, **never**
-`text-inkoust-jemny` (1.78:1). Links are `papir`, underlined. Focus ring is `azur`.
+**On the dark band:** body text is inherited `papir`; secondary text is `mlha`
+(`text-inkoust-jemny` is re-pointed to it there), **never** a light-ground grey. Links are
+`papir`. Focus ring, eyebrows and mono labels are `azur`.
 
 ---
 
@@ -115,49 +142,55 @@ element into an alarm or a sale.
 
 | Token | Value | Use |
 |---|---|---|
-| `max-w-site` / `.wrap` | 75rem (1200 px) | outer container; `.wrap` adds gutters 1.25rem → 2rem at `md` |
+| `max-w-site` / `.wrap` | 80rem (1280 px) | outer container; `.wrap` adds gutters 1.25rem → 2rem at `md` |
 | `max-w-prose` | 65ch | hard maximum measure for copy (`p` and `.prose` already apply it) |
 | `sm` | 40rem (640) | large phone |
 | `md` | 48rem (768) | tablet |
 | `lg` | 64rem (1024) | laptop; body and lead step up |
 | `xl` | 80rem (1280) | wide |
 
-`.section` vertical rhythm: 56 / 80 / 96 px at base / `md` / `lg`. Design mobile-first; check
-360 px. Tailwind's spacing scale (`p-4`, `gap-6`, `mt-8` …) is kept as is.
+`.section` vertical rhythm: 64 / 88 / 112 px at base / `md` / `lg` (`.page-head` starts closer
+to the header: 32 / 48 px). Design mobile-first; check 360 px. Tailwind's spacing scale (`p-4`, `gap-6`, `mt-8` …) is kept as is.
 
 ---
 
 ## 3. Typography
 
-**Headings h1–h3: Source Serif 4, 600. Everything else: Atkinson Hyperlegible Next, 400 / 600.**
-Both self-hosted, subset, preloaded.
+**One family for everything: Hanken Grotesk (400–700)**, self-hosted, subset, preloaded. The
+hierarchy comes from size and weight, not from a second face. (Until 2026-12-03 the site used
+Source Serif 4 and Atkinson Hyperlegible Next; the visual refresh briefly used Bricolage
+Grotesque + Figtree + Geist Mono, replaced on 2026-12-04 for a calmer, cleaner page.)
 
 ### 3.1 Scale
 
-1.25 ratio. On a laptop the run is exact: 20 → 25 → 31 → 39 → 49. Below `lg`, body and lead step
-down to 18 / 22 (the `--text-body` / `--text-lead` variables are redefined on `:root`, so the
-`text-body` and `text-lead` utilities follow automatically).
+Body steps are fixed; headings are fluid (`clamp()`) between a phone and a 1440 px laptop, so
+they need no media-query step-downs. Below `lg`, body and lead are 18 / 21 (the `--text-body` /
+`--text-lead` variables are redefined on `:root`, so the utilities follow automatically).
 
-| Utility | < 64rem | ≥ 64rem | Line height | Use |
+| Utility | Phone | Laptop | Line height | Use |
 |---|---:|---:|---:|---|
-| `text-caption` | 16 | 16 | 1.45 | helper text, captions, badges. **Nothing is smaller** |
+| `text-label` | 15 | 15 | 1.3 | short labels only (`.label`) |
+| `text-caption` | 16 | 16 | 1.45 | helper text, captions, badges. Nothing in running text is smaller |
 | `text-body` | **18** | **20** | 1.6 | body default |
-| `text-lead` | 22 | 25 | 1.5 | intro paragraphs; also h4 (body face, 600) |
-| `text-title-s` | 25 | 25 | 1.25 | card headings; h3 below 640 px |
-| `text-title-m` | 31 | 31 | 1.2 | h3; h2 below 640 px |
-| `text-title-l` | 39 | 39 | 1.15 | h2; h1 below 640 px |
-| `text-display` | 49 | 49 | 1.1 | h1 |
+| `text-lead` | 21 | 24 | 1.5 | intro paragraphs |
+| `text-title-s` | 24 | 24 | 1.18 | card headings, h3 on phones |
+| `text-title-m` | 28 | 36 | 1.1 | h3 |
+| `text-title-l` | 30 | 44 | 1.04 | h2 |
+| `text-display` | 36 | 56 | 1.02 | h1 on inner pages |
+| `text-hero` | 38 | 68 | 1.02 | the home h1 |
 
 Headings are sized in the base layer, so a bare `<h2>` is already right; use the utilities only
-when the visual level differs from the semantic one (a card title that is an `h3` at
-`text-title-s`). Caption is deliberately off the ratio (a true step would be 12.8 px). Headings
-take `text-wrap: balance`, paragraphs `pretty`.
+when the visual level differs from the semantic one. h1–h3 are bold (700) with −0.02 em
+tracking. Headings take `text-wrap: balance`, paragraphs `pretty`.
 
 ### 3.2 Weights
 
-`font-normal` (400) and `font-semibold` (600). Nothing else exists; `font-synthesis: none` is
-set so a missing weight looks wrong instead of rendering a smeared fake. `strong`, `b` and `th`
-are mapped to 600. The serif ships **only** 600: never set serif text at 400.
+400, 500, 600, 700 (`font-normal` … `font-bold`); the face has nothing heavier.
+`font-synthesis: none` is set so a missing weight looks wrong instead of rendering a smeared
+fake. Text 400, labels 500, buttons and h4 600, h1–h3 700.
+
+**Labels** (`.label`): 15 px, 500, sentence case, normal tracking. No uppercase, no mono.
+**Eyebrows** (`.eyebrow`): 16 px semibold `mor` line above a heading, used sparingly.
 
 ### 3.3 Fonts: pipeline and budget
 
@@ -169,24 +202,18 @@ punctuation mark is missing.
 
 | File | Axes | Size | Budget |
 |---|---|---:|---:|
-| `source-serif-4-var.woff2` | `wght` 600, `opsz` 32 (both pinned) | **13.1 kB** | 20 kB |
-| `atkinson-hyperlegible-next-var.woff2` | `wght` 400–600 (live) | **13.9 kB** | 20 kB |
-| **Total, both preloaded** | | **27.0 kB** | |
+| `hanken-grotesk-var.woff2` | `wght` 400–700 (live) | **14.4 kB** | 28 kB |
 
-Decisions, all measured:
-- **Source Serif 4 is pinned to one instance.** Keeping `wght` 400–600 cost 46 kB; keeping `opsz`
-  live ~5×. `opsz` 32 is a touch sturdier than `font-optical-sizing: auto` would choose for an
-  h2: at the 60 "Display" end the hairlines and the carons on ě š č ř ž thin out. Every opsz value
-  measured 12.7–13.2 kB, so the choice is about looks, not bytes.
-- **Atkinson keeps its `wght` axis.** 13.9 kB variable against 8.2 + 8.6 kB for two statics, and
-  one request instead of two.
-- **`noLayoutClosure`.** The subsetter no longer pulls in glyphs reachable only through OpenType
-  features (fractions, superiors, ligatures). Source Serif: 29.1 → 13.1 kB. Kerning is kept.
-  Lost: automatic fi/fl ligatures and `frac`, neither used.
-- **Budget 20 kB per face**: ~45 % headroom over today for a charset addition; the type system
-  stays under 40 kB of the first-load budget.
-- **Fallbacks** (Georgia, Arial) measure within 1 % of the real faces' average width, so no
-  metric-override faces are needed for a quiet swap (`font-display: swap`).
+Decisions:
+- **One variable file, weight axis live**: one request, one preload, 14 kB for the whole type
+  system (the three-face set it replaced was 47 kB).
+- **Hanken Grotesk over Instrument Sans** (the other finalist): Hanken has `≈ µ μ ² ±`, which
+  the price hint and the device specs use; Instrument Sans has none of them.
+- **`noLayoutClosure`.** The subsetter does not pull in glyphs reachable only through OpenType
+  features (fractions, superiors, ligatures). Kerning is kept. Lost: automatic fi/fl ligatures
+  and `frac`, neither used.
+- **Budget 28 kB per face.**
+- `font-display: swap` with system sans fallbacks.
 
 **Charset** (160 codepoints): Basic Latin, NBSP, soft hyphen; the 30 Czech accented letters;
 Slovak `ä ĺ ľ ŕ ô` + capitals; `– — ‘ ’ ‚ “ „ … • · §`; U+202F and U+2009; `© ° × € ≈ ± ² ³ µ μ`.
@@ -195,10 +222,10 @@ German and Polish (Hermanka's extras) are gone.
 ⚠ **Google's `latin-ext` alone is not Czech.** `á é í ó ú ý` are in `latin`, `č ď ě ň ř š ť ů ž`
 in `latin-ext`. Our subset spans both as one file per face.
 
-**Known upstream gaps:** Atkinson Hyperlegible Next has no soft hyphen, no U+202F and no U+00B5
-micro sign. Write microtesla as **`μT` with Greek mu (U+03BC)**. cs-CZ number formatting uses
-U+00A0, which both faces have. Atkinson's zero is slashed by design (it is what makes 0 and O
-unmistakable); that is intended, including in prices.
+**Known upstream gaps:** no U+202F narrow no-break space and no U+2009 thin space (they fall
+back to the system font, where a space is a space). `≈ µ μ ² ± ‰` are all present, so the
+Greek `μ` still in "2–25 μm" renders correctly; `µ` (U+00B5, the micro sign) remains the
+preferred spelling. cs-CZ number formatting uses U+00A0, which the face has.
 
 ⚠ **Caching.** `/fonts/*` is served `immutable` for a year under a stable name. Fine before launch;
 **after launch a changed subset must ship under a new file name** (and the `@font-face`, the
@@ -210,8 +237,9 @@ BaseLayout preload and the `verify:fonts` script follow).
   `130&nbsp;Kč`, `s&nbsp;filtrací`. Data strings go through `nbsp()` from `src/lib/typo.ts`.
 - Quotes „takto“ (‚jednoduché‘). En dash with spaces – never an em dash.
 - Prices, dates, specs: tabular figures (`table`, `time`, `.tabular` already have them).
-- No tracked capitals: eyebrows and buttons are sentence case. Capitals are harder to read for
-  exactly the people this site is for.
+- No tracked capitals in anything longer than a label: buttons, headings and text are sentence
+  case. Capitals are harder to read for exactly the people this site is for; the mono labels
+  (§3.2) are the one, short, exception.
 
 ---
 
@@ -220,14 +248,18 @@ BaseLayout preload and the `verify:fonts` script follow).
 | Token | Value | Use |
 |---|---|---|
 | `rounded-sm` | 8 px | inputs, small chips |
-| `rounded-md` | 12 px | buttons |
-| `rounded-lg` | 16 px | cards, photo tiles, panels |
-| `rounded-pill` | 999px | badges, round icon buttons |
+| `rounded-md` | 12 px | small panels, icon tiles |
+| `rounded-lg` | 16 px | photo tiles inside cards |
+| `rounded-xl` | 24 px | cards, bento and category tiles |
+| `rounded-2xl` | 36 px | sheets, the category hero, the footer's top corners |
+| `rounded-pill` | 999px | buttons, badges, chips, round icon buttons |
 | `shadow-raised` | soft, inkoust-tinted | cards (default on `.card`) |
+| `shadow-lift` | deeper, longer | hovered cards, the hero deck, the price card |
 | `shadow-float` | deeper | sticky order bar, menus, dialogs |
 
 Shadows are tinted with `inkoust`, never neutral black (black goes grey on a warm ground). Easing
-tokens: `ease-out`, `ease-emphasized`.
+tokens: `ease-out`, `ease-emphasized`, `ease-spring` (a small overshoot, for arrows and icons).
+
 
 ---
 
@@ -240,20 +272,26 @@ tokens: `ease-out`, `ease-emphasized`.
 | `.wrap` | site container + gutters |
 | `.section` | vertical rhythm (padding only) |
 | `.section--led` | `led` band |
-| `.section--inkoust` | dark ground; **any** dark region, footer included, carries it (no padding of its own). Inside it: text `papir`, links `papir`, focus `azur`, buttons switch to their dark variants, `.eyebrow` → `led`, `.tile` unaffected |
-| `.btn` | inline-flex, **min-height 48 px**, 12 px radius, 2 px border, body face 600, colour-only hover (no lift, no glow) |
-| `.btn--primary` | `mor` fill + `bila` text (5.98:1), hover `mor-tmava`. On dark: `led` fill + `inkoust` text |
-| `.btn--secondary` | outline: `mor` border, `mor-tmava` text; hover fills `mor`. On dark: `papir` outline |
+| `.section--inkoust` | dark `noc` ground; **any** dark region, footer included, carries it (no padding of its own). Inside it: text `papir`, links `papir`, secondary `mlha`, focus `azur`, buttons switch to their dark variants, `.eyebrow` → `azur` |
+| `.section--sheet` | with `--inkoust` or `--led`: inset from the screen edge, `rounded-2xl` |
+| `.section--pisek` | warm `pisek` band; alternates with the plain ground on the homepage |
+| `.page-head` | the top of an inner page (breadcrumbs + h1): starts closer to the header |
+| `.btn` | inline-flex, **min-height 48 px**, pill, 2 px border, body face 600; hover lifts 1 px. Put `<Icon class="btn-arrow">` inside for an arrow that nudges on hover |
+| `.btn--primary` | `mor` fill + `bila` text (5.98:1) with a soft teal glow, hover `mor-tmava`. On dark: `azur` fill + `noc` text |
+| `.btn--secondary` | `inkoust` outline; hover fills. On dark: `papir` outline |
 | `.btn--ghost` | underlined text button with a full 48 px target; `mor-tmava` (on dark `papir`) |
 | `.btn--lg` | min-height 56 px, `text-lead` |
 | `.link` | explicit link styling (same as a bare `<a>`); 48 px hit box on touch, **single-line links only** |
-| `.card` | `bila`, 1 px `linka`, `rounded-lg`, `shadow-raised`, flex column; does not move on hover |
-| `.tile` | 4:3 `led` photo tile, `rounded-lg`; the `<img>`/`<picture>` inside is absolutely positioned, `object-fit: contain`, 1 rem inset, `mix-blend-mode: multiply` (a white photo backdrop melts into the tile). A non-image child (placeholder icon) is centred. Turns `bila` inside a `led` band |
+| `.link-arrow` | "Všechny přístroje →": semibold, underline in `linka`, the arrow nudges on hover |
+| `.card` | `bila`, 1 px `linka`, `rounded-md`, no shadow, flex column. **Only for functional panels** (the order form, the price list, the call box, an aside). Content sections, product items and categories are never boxed |
+| `.tile` | 4:3 photo tile: `bila` with a faint dot grid and an inset hairline, `rounded-lg`; the `<img>` inside is absolutely positioned, `object-fit: contain`, inset, `mix-blend-mode: multiply`. A non-image child is centred |
 | `.badge` | pill, `bila`, `linka` edge, caption 600. Colour with a text utility: `class="badge text-uspech"`. Always glyph + words |
-| `.eyebrow` | caption 600, `mor-tmava`, sentence case, above a heading |
+| `.chip` | pill-shaped jump link, 48 px tall, `led` fill; hover `mor` |
+| `.label` | 15 px, 500, sentence case (§3.2) |
+| `.eyebrow` | 16 px semibold `mor` line above a heading (on dark `azur`); sparingly |
 | `.prose` | markdown bodies: margins, list markers, blockquote, `hr`, tables |
 | `.sr-only` | visually hidden |
-| `.js-motion` + `[data-reveal]` | reveal gate (§6) |
+| `.js-motion` + `[data-reveal]` / `[data-reveal-stagger]` / `[data-draw]` | reveal gate (§6) |
 
 Base element styles worth knowing: every `<a>` is `mor` and underlined (opt out with
 `no-underline` only in nav/logo links where position makes the link obvious); text inputs,
@@ -267,8 +305,8 @@ menu.
 **`<Logo variant? tone? class? />`** (`src/components/Logo.astro`)
 - The mark is an inline SVG redraw of the client PNG on its own 1024 grid: led rounded square,
   `srdce` roof, `azur` house, `srdce` heart with a plate-coloured outline, ECG line through it.
-  The wordmark "Home therapy / equipment" is live text in Source Serif 600, stacked on two lines
-  (≈ the mark's height).
+  The wordmark "Home therapy / equipment" is live text in Hanken Grotesk 700 (−0.025 em),
+  stacked on two lines (≈ the mark's height).
 - `variant`: `'full'` (default) | `'mark'`.
 - `tone`: `'light'` (default; wordmark `inkoust`, for papir/led/bila) | `'dark'` (wordmark
   `papir`, for the inkoust footer). The mark never changes: it carries its own pale square,
@@ -307,33 +345,63 @@ menu.
 - Not included, on purpose: `sparkles` (hype), pills/syringes/viruses/stethoscopes (medical
   claims). Adding one: import, add to the union, add to `SOURCES`, show it in the styleguide.
 
-**`<EcgDivider class? />`** (`src/components/decor/EcgDivider.astro`)
+**`<EcgDivider class? draw? />`** (`src/components/decor/EcgDivider.astro`)
 - 2 px `srdce` rule with the logo's ECG blip, the blip a third of the way in (as the line enters
   the heart). Inline SVG, `aria-hidden`, not an `<hr>`. The blip is fixed-size; only the rules
   stretch.
 - Light grounds only (papir, led). At most once or twice per page. Spacing is the caller's
-  (`class="my-12"`); put it inside `.wrap` to align with content. No animation.
+  (`class="my-12"`); put it inside `.wrap` to align with content.
+- `draw`: the rules extend and the blip traces itself **once** when it scrolls into view. It
+  never loops or pulses.
+
+**`<CategoryArt motif />`** (`src/components/decor/CategoryArt.astro`)
+- Line-art figure per category motif (`vlny` sine waves, `paprsky` rays, `pole` field lines
+  around a magnet, `kruhy` rings), 320×200, `currentColor`, `aria-hidden`. Colour it with
+  `color: var(--cat-ink)`; fade it away from text with `mask-image`, never let it cross copy.
+- Inside an element with `.has-art`, it moves gently on hover (pointer devices, motion allowed).
+
+**Page building blocks (visual refresh, calm version):** `home/Hero` (headline, lead, two
+buttons; the four fields as a 2 × 2 of photos on their colours, each a link), `home/WhyRent`
+(centred heading + four icon reasons), `home/PickupBlock` (pickup facts + `PickupMap`),
+`PickupMap` (a real map of Brno as a static picture from `npm run build:map`, OpenStreetMap
+attribution, link out to Mapy.com; no embed, no pin until the address is public),
+`product/ProductCard` (no box: picture on the category colour, then category, name, summary,
+price), `product/CategoryShelf` (heading row under a rule + device grid), `product/TrustBadges`
+(five plain icon facts), `product/HowItWorks` (numbered nodes on a line that draws in once),
+`product/FaqList`.
 
 ---
 
 ## 6. Motion
 
-**CSS gate, JS trigger, nothing else.**
+**Quiet.** Things do not move to get attention. Like Hermanka: content fades in once, hover
+states answer the pointer, and that is all. The site is complete without any of it.
 
 - Reveal contract with `src/scripts/motion.ts`: an inline `<head>` script adds `js-motion` to
   `<html>` and arms a watchdog that removes it if the module has not booted; motion.ts adds
-  `is-revealed` to each `[data-reveal]` element as it enters the viewport (or animates it with
-  inline styles, which win). The hidden state (`opacity: 0; translateY(8px)`) exists **only**
-  under `.js-motion` **and** `prefers-reduced-motion: no-preference`; no JS, failed JS or reduced
-  motion all end with the content visible. One reveal, small; section entrances only.
-- `prefers-reduced-motion: reduce` collapses every animation and transition to 0.01 ms globally.
+  `is-revealed` to each `[data-reveal]`, `[data-reveal-stagger]` and `[data-draw]` element as
+  it enters the viewport. Hidden states exist **only** under `.js-motion` **and**
+  `prefers-reduced-motion: no-preference`; no JS, failed JS or reduced motion all end with the
+  content visible.
+- What exists, and all that exists:
+  - `[data-reveal]`: a 1.25 rem fade-up, 700 ms, once. Section-sized blocks only.
+  - `[data-reveal-stagger]`: its children follow each other (80 / 160 / 240 ms). Grids of items.
+  - `[data-draw]`: the HowItWorks line extends once.
+  - `html.is-scrolled`: the header gets its hairline and backdrop once the page has moved.
+  - Hover (pointer devices only): pictures zoom to 1.04, item names underline, buttons and
+    `.link-arrow` nudge their arrow.
+- Not used, on purpose: rotating words, marquees, pinned or horizontal scroll, counters,
+  cursor-following pictures, magnetic buttons, ambient loops, split-text headings, a header that
+  hides itself. They were tried in the visual refresh and read as decoration, not as the site.
+- `prefers-reduced-motion: reduce`: everything sits still and fully visible.
 - ⚠ **Longhands only** for any CSS animation (`animation-name`, `-duration`,
-  `-timing-function`, `-fill-mode`, `-timeline`, `-range`). The minifier folds a neighbouring
-  `animation-timeline` into an `animation:` shorthand, Chromium rejects the result, and the
-  effect dies silently in the production build only.
-- Hover: colour changes only (buttons, links). Touch devices never get hover-only affordances.
-- Banned: parallax, counting numbers, hero entrance animation, carousels, autoplay, pulsing or
-  beating hearts/ECG lines (a beating heart on a health-adjacent site reads as a claim).
+  `-timing-function`, `-fill-mode`), and never all of them on one rule. The minifier folds a
+  complete set into an `animation:` shorthand, which can break in the production build only.
+  Check the built CSS for `animation:` after touching motion.
+- ⚠ Astro renders `data-x={false}` as `data-x="false"`, which still matches `[data-x]`. Use
+  `data-x={cond ? '' : undefined}` for boolean data attributes.
+- Banned: autoplay video, sound, scroll-jacking, and a beating heart (on a health-adjacent site
+  it reads as a claim).
 
 ---
 
@@ -344,9 +412,10 @@ menu.
 - [ ] Text contrast ≥ 4.5:1 against the table in §1.1 (including on `led` bands and the dark band)
 - [ ] `azur` is never text or a lone icon on a light ground; `srdce` appears only in the logo,
       `EcgDivider` or the ECG glyphs
-- [ ] On `.section--inkoust`: secondary text is `text-led`, not `text-inkoust-jemny`
-- [ ] Type from the scale (§3.1); weights 400/600 only; serif only for h1–h3 (and only 600)
-- [ ] Nothing below 16 px; body copy ≤ 65ch
+- [ ] On `.section--inkoust`: secondary text is `mlha` (or `text-inkoust-jemny`, re-pointed there)
+- [ ] Category colours through `themeStyle()` / `--cat-fill` / `--cat-ink`, not raw tokens
+- [ ] Type from the scale (§3.1); display face for headings, mono only for short `.label`s
+- [ ] Nothing below 16 px except 15 px mono labels; body copy ≤ 65ch
 - [ ] Links underlined; every tap target ≥ 48 px (`.btn`, menu rows, close buttons, sticky bar)
 - [ ] Status never by colour alone: glyph + words (`.badge`, errors with `circle-alert` + text)
 - [ ] Every `<img>` via `astro:assets` with width/height and Czech alt; device photos in `.tile`

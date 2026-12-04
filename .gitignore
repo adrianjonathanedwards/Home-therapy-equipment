@@ -1,5 +1,7 @@
 # build output
 dist/
+# GitHub Pages client preview (tools/gh-pages-preview.mjs)
+.gh-pages/
 .astro/
 
 # dependencies
