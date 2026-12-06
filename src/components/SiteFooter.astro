@@ -1,22 +1,22 @@
 ---
 /**
- * Site footer on the dark `.section--inkoust` band. Everything that is not yet
- * known (address, hours, phone, e-mail, map link) falls back or is hidden;
- * nothing is invented. "Nastavení cookies" appears only when GTM_ID is set.
+ * Site footer (V7): white, a hairline on top, quiet grey columns.
+ * Everything that is not yet known (address, hours, phone, e-mail, map link)
+ * falls back or is hidden; nothing is invented. "Nastavení cookies" appears
+ * only when GTM_ID is set.
  */
 import { COMPANY, FOOTER_NAV, GTM_ID, PICKUP, SITE, VOP } from '@/data/site';
 import Logo from './Logo.astro';
-import Icon from './Icon.astro';
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="section section--inkoust footer">
+<footer class="footer">
   <div class="wrap">
     <div class="footer-top">
       <div class="footer-brand">
         <a href="/" class="footer-logo" aria-label="Home therapy equipment, domů">
-          <Logo tone="dark" class="text-caption" />
+          <Logo class="text-caption" />
         </a>
         <p class="footer-tagline">{SITE.tagline}</p>
       </div>
@@ -50,18 +50,12 @@ const year = new Date().getFullYear();
 
       <div class="footer-block">
         <h2 class="footer-h">Vyzvednutí</h2>
-        <p>
-          <Icon name="map-pin" size={18} class="footer-ico" />
-          {PICKUP.address ?? PICKUP.addressFallback}
-        </p>
-        <p>
-          <Icon name="clock" size={18} class="footer-ico" />
-          {PICKUP.hours ?? PICKUP.hoursFallback}
-        </p>
+        <p>{PICKUP.address ?? PICKUP.addressFallback}</p>
+        <p>{PICKUP.hours ?? PICKUP.hoursFallback}</p>
         {
           PICKUP.mapUrl && (
             <p>
-              <a href={PICKUP.mapUrl} rel="noopener" class="link">
+              <a href={PICKUP.mapUrl} rel="noopener">
                 Zobrazit na mapě
               </a>
             </p>
@@ -75,13 +69,11 @@ const year = new Date().getFullYear();
             <h2 class="footer-h">Kontakt</h2>
             {SITE.telefon && (
               <p>
-                <Icon name="phone" size={18} class="footer-ico" />
                 <a href={SITE.telHref ? `tel:${SITE.telHref}` : '/kontakt'}>{SITE.telefon}</a>
               </p>
             )}
             {SITE.email && (
               <p>
-                <Icon name="mail" size={18} class="footer-ico" />
                 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
               </p>
             )}
@@ -91,13 +83,11 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="footer-bottom">
-      <p class="footer-note">
-        Pronajímané přístroje nenahrazují lékařskou péči ani odborné vyšetření.
-      </p>
+      <p class="footer-note">Pronajímané přístroje nenahrazují lékařskou péči ani odborné vyšetření.</p>
       <p class="footer-note">
         Obchodní podmínky, verze&nbsp;{VOP.verze}, platné od&nbsp;{VOP.platnostOdText}
         &nbsp;·&nbsp;
-        <a href={VOP.pdf} class="link" download>Stáhnout PDF</a>
+        <a href={VOP.pdf} download>Stáhnout PDF</a>
       </p>
       <p class="footer-note footer-legal">
         <span>© {year} {COMPANY.name}</span>
@@ -114,6 +104,27 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  /* The footer is a grey card, inset from the page edge like the section boxes. */
+  .footer {
+    margin: 0 0.5rem 0.5rem;
+    padding-block: 3.5rem 2.5rem;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-led);
+    color: var(--color-inkoust-jemny);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+  }
+  @media (width >= 48rem) {
+    .footer {
+      margin: 0 0.75rem 0.75rem;
+      padding-block: 4.5rem 3rem;
+    }
+  }
+  /* A page ending in a grey box: the same small gap as between two boxes. */
+  :global(main > :last-child.section--led) {
+    margin-bottom: 0.75rem;
+  }
+
   .footer-top {
     display: grid;
     gap: 2.5rem;
@@ -127,31 +138,40 @@ const year = new Date().getFullYear();
     display: inline-flex;
     min-height: 3rem;
     align-items: center;
+    color: var(--color-inkoust);
     text-decoration: none;
   }
   .footer-tagline {
-    max-width: 24rem;
-    margin-top: 1rem;
-    color: var(--color-led);
+    max-width: 22rem;
+    margin-top: 0.75rem;
   }
 
   .footer-h {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.5rem;
+    color: var(--color-inkoust);
     font-family: var(--font-body);
     font-size: var(--text-caption);
     font-weight: var(--font-weight-semibold);
-    color: var(--color-led);
+    letter-spacing: 0;
   }
   .footer-col ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
+  .footer a {
+    color: var(--color-inkoust-jemny);
+    text-decoration: none;
+  }
+  .footer a:hover {
+    color: var(--color-inkoust);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .footer-col a {
     display: inline-flex;
     align-items: center;
-    min-height: 3rem;
-    text-underline-offset: 0.2em;
+    min-height: 2.75rem;
   }
 
   .footer-info {
@@ -159,40 +179,31 @@ const year = new Date().getFullYear();
     gap: 2rem;
     margin-top: 2.5rem;
     padding-top: 2.5rem;
-    border-top: 1px solid var(--color-inkoust-jemny);
+    border-top: 1px solid var(--color-linka);
   }
-  /* Same column template as .footer-top, so the two rows line up. */
   @media (width >= 48rem) {
     .footer-info {
       grid-template-columns: 1.4fr repeat(3, 1fr);
     }
   }
   .footer-block p {
-    margin: 0 0 0.5rem;
-  }
-  /* Icon rows: the icon hangs, and wrapped lines align with the text, not under the icon. */
-  .footer-block p:has(> :global(.footer-ico)) {
-    display: flex;
-    gap: 0.5rem;
-    align-items: flex-start;
-  }
-  .footer-block :global(.footer-ico) {
-    flex: none;
-    margin-top: 0.25em;
+    margin: 0 0 0.375rem;
   }
 
   .footer-bottom {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.375rem;
     margin-top: 2.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--color-inkoust-jemny);
+    border-top: 1px solid var(--color-linka);
   }
   .footer-note {
     margin: 0;
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-    color: var(--color-led);
+  }
+  /* Inline links in the small print keep an underline: they sit in a sentence. */
+  .footer-note a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   .footer-legal {
     display: flex;
@@ -205,13 +216,13 @@ const year = new Date().getFullYear();
     padding: 0;
     border: 0;
     background: none;
-    color: var(--color-papir);
+    color: var(--color-inkoust-jemny);
     font: inherit;
     text-decoration: underline;
     text-underline-offset: 0.2em;
     cursor: pointer;
   }
   .footer-cookies:hover {
-    color: var(--color-bila);
+    color: var(--color-inkoust);
   }
 </style>

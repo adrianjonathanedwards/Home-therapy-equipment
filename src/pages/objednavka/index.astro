@@ -9,6 +9,7 @@
  * 6.3 (refundable deposit), 13 (return).
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import OrderForm from '@/components/OrderForm.astro';
 import { HAS_CONTACT } from '@/data/site';
@@ -37,28 +38,29 @@ const steps = [
   description="Objednejte pronájem terapeutického přístroje k osobnímu vyzvednutí v Brně. Vyplňte krátký formulář s přístrojem a termínem, objednávku vám potvrdíme."
   jsonld={ld ?? undefined}
 >
-  <section class="section">
+  <section class="section pt-4 md:pt-6">
     <div class="wrap grid gap-8">
       <Breadcrumbs items={crumbs} />
 
       <div class="max-w-prose">
-        <h1 class="text-display font-display font-semibold">Objednávka pronájmu</h1>
-        <p class="mt-4 text-lead">
+        <h1 class="text-title-l" data-reveal>Objednávka pronájmu</h1>
+        <p class="lead mt-5" data-reveal style="--d:80ms">
           Vyberte přístroj a&nbsp;uveďte, kdy si ho chcete vyzvednout. Přístroje půjčujeme k&nbsp;osobnímu
           vyzvednutí v&nbsp;Brně.
         </p>
       </div>
 
-      <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="mt-4 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
         <OrderForm products={products} />
 
-        <aside class="card" aria-labelledby="jak-nadpis">
+        <aside class="panel aurora-host lg:sticky lg:top-28" aria-labelledby="jak-nadpis">
+          <AuroraGlow size="card" />
           <h2 id="jak-nadpis" class="text-title-s">Jak to funguje</h2>
-          <ol class="mt-4 grid gap-4">
+          <ol class="mt-2 grid gap-5">
             {
               steps.map((s, i) => (
                 <li class="grid grid-cols-[2rem_1fr] gap-3">
-                  <span class="grid size-8 place-items-center rounded-pill bg-azur font-semibold text-inkoust" aria-hidden="true">
+                  <span class="text-title-s font-heavy leading-none" aria-hidden="true">
                     {i + 1}
                   </span>
                   <span>
@@ -69,7 +71,7 @@ const steps = [
               ))
             }
           </ol>
-          <p class="mt-6 text-caption text-inkoust-jemny">
+          <p class="mt-4 text-caption text-inkoust-jemny">
             Máte dotaz? Podívejte se do{' '}<a href="/caste-dotazy">častých&nbsp;dotazů</a>{
               HAS_CONTACT && (
                 <>

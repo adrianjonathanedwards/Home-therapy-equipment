@@ -5,7 +5,6 @@
  * site's own tokens (no decorative parts). noindex.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import EcgDivider from '@/components/decor/EcgDivider.astro';
 import { HAS_CONTACT } from '@/data/site';
 ---
 
@@ -16,17 +15,16 @@ import { HAS_CONTACT } from '@/data/site';
 >
   <section class="section">
     <div class="wrap grid max-w-prose gap-6">
-      <p class="font-display text-title-l text-mor-tmava" aria-hidden="true">404</p>
-      <EcgDivider />
-      <h1 class="font-display text-display font-semibold">Tuhle stránku jsme nenašli</h1>
-      <p class="text-lead">
+      <p class="chip justify-self-start" aria-hidden="true">Chyba 404</p>
+      <h1 class="text-title-l">Tuhle stránku jsme nenašli</h1>
+      <p class="lead">
         Stránka, kterou hledáte, tu není. Nejspíš se přesunula, nebo v&nbsp;odkazu chybí písmenko.
       </p>
-      <div class="flex flex-col gap-3 sm:flex-row">
+      <div class="mt-2 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:items-center">
         <a class="btn btn--primary w-full sm:w-auto" href="/pronajem">Přístroje k&nbsp;pronájmu</a>
-        <a class="btn btn--secondary w-full sm:w-auto" href="/">Zpět na úvod</a>
+        <a class="link" href="/">Zpět na úvod</a>
       </div>
-      <p>
+      <p class="text-inkoust-jemny">
         Můžete se také podívat do{' '}<a href="/caste-dotazy">častých&nbsp;dotazů</a>{HAS_CONTACT && <>{' '}nebo na{' '}<a href="/kontakt">kontakt</a></>}.
       </p>
     </div>

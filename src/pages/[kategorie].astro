@@ -17,6 +17,7 @@
  * No JavaScript of its own.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import CallBox from '@/components/product/CallBox.astro';
 import FaqList from '@/components/product/FaqList.astro';
@@ -129,16 +130,16 @@ const sideBySide = products.length === 1 && rest.length > 0;
       <Breadcrumbs items={crumbs} />
 
       <div class="mt-4 max-w-prose md:mt-6">
-        <h1 id="kategorie-nadpis">{nbsp(c.h1)}</h1>
-        {lead && <p class="mt-5 text-lead" set:html={lead.html} />}
+        <h1 id="kategorie-nadpis" class="text-title-l" data-reveal>{nbsp(c.h1)}</h1>
+        {lead && <p class="lead mt-5" data-reveal style="--d:80ms" set:html={lead.html} />}
       </div>
 
-      <div class:list={['mt-10', sideBySide ? 'grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16' : 'grid gap-14 lg:gap-20']}>
+      <div class:list={['mt-12 lg:mt-16', sideBySide ? 'grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16' : 'grid gap-16 lg:gap-24']}>
         {
           products.length > 0 ? (
-            <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((p, i) => (
-                <li class="grid">
+                <li class="grid" data-reveal style={`--d:${(i % 3) * 80}ms`}>
                   <ProductCard product={p} headingLevel={2} loading={i === 0 ? 'eager' : 'lazy'} />
                 </li>
               ))}
@@ -153,9 +154,9 @@ const sideBySide = products.length === 1 && rest.length > 0;
 
         {
           rest.length > 0 && (
-            <div>
+            <div class="rule-top" data-reveal>
               <h2 id="vice">Co je dobré vědět</h2>
-              <div class="prose mt-4">
+              <div class="prose mt-6">
                 {rest.map((b) =>
                   b.kind === 'p' ? (
                     <p set:html={b.html} />
@@ -175,11 +176,11 @@ const sideBySide = products.length === 1 && rest.length > 0;
     </div>
   </section>
 
-  {/* How renting works, compact. */}
-  <div class="section section--led">
+  {/* How renting works: the grey box with the Aurora glow. */}
+  <div class="section section--led section--aurora">
+    <AuroraGlow />
     <div class="wrap">
       <HowItWorks variant="compact" />
-      <p class="mt-6"><a href="/jak-to-funguje" class="link">Podrobně o&nbsp;průběhu pronájmu</a></p>
     </div>
   </div>
 
@@ -189,8 +190,8 @@ const sideBySide = products.length === 1 && rest.length > 0;
       hasFaq ? (
         <div class="wrap grid gap-8 lg:grid-cols-5 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-10">
           <div class="lg:col-span-2">
-            <h2 id="dotazy-nadpis">Časté dotazy</h2>
-            <p class="mt-4">
+            <h2 id="dotazy-nadpis" class="text-title-l">Časté dotazy</h2>
+            <p class="lead mt-5">
               Další odpovědi o&nbsp;pronájmu, kauci a&nbsp;vyzvednutí najdete na&nbsp;stránce{' '}
               <a href="/caste-dotazy">Časté dotazy</a>.
             </p>

@@ -90,9 +90,7 @@ if(c&&c.v===S.v&&Date.now()-c.ts<S.ms)w.hteMereni(c);})();`;
     {gtmLoader && <script is:inline set:html={gtmLoader} />}
 
     {/* `crossorigin` is required on font preloads, even same-origin, or the file is fetched twice. */}
-    <link rel="preload" href="/fonts/source-serif-4-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/atkinson-hyperlegible-next-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk-var.woff2" as="font" type="font/woff2" crossorigin />
 
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
@@ -150,8 +148,8 @@ if(c&&c.v===S.v&&Date.now()-c.ts<S.ms)w.hteMereni(c);})();`;
         top: 0;
         z-index: 100;
         padding: 0.75rem 1.25rem;
-        border-radius: var(--radius-md);
-        background-color: var(--color-mor-tmava);
+        border-radius: var(--radius-pill);
+        background-color: var(--color-inkoust);
         color: var(--color-bila);
         font-weight: var(--font-weight-semibold);
         text-decoration: none;

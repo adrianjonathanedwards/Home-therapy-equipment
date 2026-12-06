@@ -1,11 +1,13 @@
 ---
 /**
- * "Nevíte si rady?" box. Phone and e-mail come from SITE and are shown only
- * when set (never "null"). While neither is set (HAS_CONTACT false) the box
- * must not invite questions nobody can answer (no "napište nám", no Kontakt
- * button): it points to the written explanations instead. contracts §5.
+ * "Nevíte si rady?" (V7): a grey card with the Aurora glow along its top
+ * (white inside a grey box). Phone
+ * and e-mail come from SITE and are shown only when set (never "null").
+ * While neither is set (HAS_CONTACT false) the tile must not invite questions
+ * nobody can answer (no "napište nám", no Kontakt button): it points to the
+ * written explanations instead. contracts §5.
  */
-import Icon from '@/components/Icon.astro';
+import AuroraGlow from '@/components/AuroraGlow.astro';
 import { HAS_CONTACT, SITE } from '@/data/site';
 import { nbsp } from '@/lib/typo';
 
@@ -17,35 +19,99 @@ const { heading = 'Nevíte si rady?' } = Astro.props;
 const { telefon, telHref, email } = SITE;
 ---
 
-<aside class="card gap-4">
-  <h2 class="font-display text-title-s font-semibold">{nbsp(heading)}</h2>
-  {
-    HAS_CONTACT ? (
-      <>
-        <p>Rádi vám s&nbsp;výběrem přístroje poradíme.</p>
-        <ul class="grid gap-1">
+<aside class="callbox aurora-host">
+  <AuroraGlow size="card" />
+  <div>
+    <h2 class="callbox-h">{nbsp(heading)}</h2>
+    {
+      HAS_CONTACT ? (
+        <p class="callbox-p">Rádi vám s&nbsp;výběrem přístroje poradíme.</p>
+      ) : (
+        <p class="callbox-p">
+          Jak pronájem probíhá a&nbsp;na co se lidé ptají nejčastěji, najdete na dvou stránkách.
+        </p>
+      )
+    }
+  </div>
+  <ul class="callbox-links">
+    {
+      HAS_CONTACT ? (
+        <>
           {telefon && (
-            <li class="flex items-center gap-3">
-              <Icon name="phone" class="shrink-0 text-mor" />
-              {telHref ? <a href={`tel:${telHref}`}>{nbsp(telefon)}</a> : <span>{nbsp(telefon)}</span>}
+            <li>
+              {telHref ? (
+                <a href={`tel:${telHref}`} class="link">
+                  {nbsp(telefon)}
+                </a>
+              ) : (
+                <span class="font-semibold">{nbsp(telefon)}</span>
+              )}
             </li>
           )}
           {email && (
-            <li class="flex items-center gap-3">
-              <Icon name="mail" class="shrink-0 text-mor" />
-              <a href={`mailto:${email}`}>{email}</a>
+            <li>
+              <a href={`mailto:${email}`} class="link">
+                {email}
+              </a>
             </li>
           )}
-        </ul>
-      </>
-    ) : (
-      <>
-        <p>Jak pronájem probíhá a&nbsp;na co se lidé ptají nejčastěji, najdete na dvou stránkách.</p>
-        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a href="/jak-to-funguje" class="btn btn--secondary w-full sm:w-auto">Jak to funguje</a>
-          <a href="/caste-dotazy" class="btn btn--secondary w-full sm:w-auto">Časté dotazy</a>
-        </div>
-      </>
-    )
-  }
+        </>
+      ) : (
+        <>
+          <li>
+            <a href="/jak-to-funguje" class="link">
+              Jak to funguje
+            </a>
+          </li>
+          <li>
+            <a href="/caste-dotazy" class="link">
+              Časté dotazy
+            </a>
+          </li>
+        </>
+      )
+    }
+  </ul>
 </aside>
+
+<style>
+  .callbox {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-led);
+  }
+  :global(.section--led) .callbox {
+    background-color: var(--color-bila);
+  }
+  @media (width >= 48rem) {
+    .callbox {
+      padding: 2rem 2.25rem;
+    }
+  }
+  .callbox-h {
+    margin: 0;
+    font-size: var(--text-title-s);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-title-s--line-height);
+    letter-spacing: var(--text-title-s--letter-spacing);
+  }
+  .callbox-p {
+    margin: 0.5rem 0 0;
+    color: var(--color-inkoust-jemny);
+  }
+  .callbox-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .callbox-links li {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+  }
+</style>

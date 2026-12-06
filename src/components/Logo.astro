@@ -5,7 +5,7 @@
  *
  * The mark is the client's PNG (client-source/logo/pujcovna_logo.png) redrawn on
  * its own 1024 grid with the colours sampled from it: pale-cyan rounded square
- * (led #E9F9FB), red roof (srdce #E31E24) over a cyan house (azur #5BD9E3), red
+ * (--color-logo #E9F9FB, NOT the led token, which is now grey), red roof (srdce #E31E24) over a cyan house (azur #5BD9E3), red
  * heart outlined in the square's colour, ECG line through the heart.
  *
  * PROPS
@@ -97,7 +97,7 @@ const isMark = variant === 'mark';
     }
 
     .plate {
-      fill: var(--color-led);
+      fill: var(--color-logo);
     }
 
     .red {
@@ -109,14 +109,14 @@ const isMark = variant === 'mark';
     }
 
     .heart {
-      stroke: var(--color-led);
+      stroke: var(--color-logo);
       stroke-width: 44;
       paint-order: stroke;
     }
 
     .ecg {
       fill: none;
-      stroke: var(--color-led);
+      stroke: var(--color-logo);
       stroke-width: 22;
       stroke-linejoin: miter;
       stroke-miterlimit: 12;

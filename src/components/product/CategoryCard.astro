@@ -1,7 +1,9 @@
 ---
 /**
- * Category tile: icon, name, device count (correct Czech plural), optional
- * "od …" price. Whole card is one link (the name). contracts §5.
+ * Category tile (V7): a grey rounded tile with the category icon, name, device
+ * count (correct Czech plural) and the optional "od …" price. The whole tile
+ * is one link (the name). Inside a grey box the tile turns white.
+ * contracts §5.
  */
 import type { CollectionEntry } from 'astro:content';
 import Icon from '@/components/Icon.astro';
@@ -21,28 +23,79 @@ const { category, count, from, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 
 /** 1 přístroj, 2–4 přístroje, 0 and 5+ přístrojů. */
-const countText = `${count} ${count === 1 ? 'přístroj' : count >= 2 && count <= 4 ? 'přístroje' : 'přístrojů'}`;
+const countText = `${count} ${count === 1 ? 'přístroj' : count >= 2 && count <= 4 ? 'přístroje' : 'přístrojů'}`;
 ---
 
-<article
-  class="card relative gap-4 has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-mor"
->
-  <span
-    class="grid size-14 place-items-center rounded-pill bg-azur text-inkoust"
-    aria-hidden="true"
-  >
-    <Icon name={category.data.icon as LucideName} size={28} />
-  </span>
-  <Heading class="font-display text-title-s font-semibold">
-    <a
-      href={categoryUrl(category)}
-      class="text-inkoust no-underline after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none"
-    >
-      {nbsp(category.data.name)}
-    </a>
+<article class="cc">
+  <Icon name={category.data.icon as LucideName} size={32} class="cc-icon" />
+  <Heading class="cc-name">
+    <a href={categoryUrl(category)} class="link">{nbsp(category.data.name)}</a>
   </Heading>
-  <p class="mt-auto text-inkoust-jemny">
+  <p class="cc-meta">
     {countText}
     {from && <span class="block">{nbsp(from)}</span>}
   </p>
 </article>
+
+<style>
+  .cc {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 0.5rem;
+    min-height: 13rem;
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-led);
+    transition:
+      background-color 300ms var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+  :global(.section--led) .cc {
+    background-color: var(--color-bila);
+  }
+  .cc:hover {
+    transform: translateY(-4px);
+  }
+  .cc:has(a:focus-visible) {
+    outline: 3px solid var(--color-mor);
+    outline-offset: 3px;
+  }
+  .cc :global(.cc-icon) {
+    margin-bottom: 1.5rem;
+    color: var(--color-inkoust);
+  }
+  .cc-name {
+    margin: 0;
+    font-size: var(--text-title-s);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-title-s--line-height);
+    letter-spacing: var(--text-title-s--letter-spacing);
+  }
+  /* The name is the one link; it covers the whole tile. */
+  .cc-name a {
+    color: var(--color-inkoust);
+    font-weight: inherit;
+  }
+  /* Overrides the 48 px touch box that `.link::before` draws on coarse pointers. */
+  .cc-name a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    height: auto;
+    translate: none;
+  }
+  .cc-name a:focus-visible {
+    outline: none;
+  }
+  .cc-meta {
+    align-self: end;
+    margin: 0;
+    color: var(--color-inkoust-jemny);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc:hover {
+      transform: none;
+    }
+  }
+</style>

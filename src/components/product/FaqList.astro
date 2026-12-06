@@ -13,27 +13,29 @@ interface Props {
   heading?: string;
   id?: string;
   headingLevel?: 2 | 3;
+  /** Heading in a narrow left column, the questions on the right (from lg). */
+  split?: boolean;
 }
 
-const { items, heading, id, headingLevel = 2 } = Astro.props;
+const { items, heading, id, headingLevel = 2, split = false } = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 ---
 
 {
   items.length > 0 && (
-    <section id={id} class="scroll-mt-24" aria-labelledby={heading && id ? `${id}-nadpis` : undefined}>
+    <section id={id} class:list={['scroll-mt-24', split && heading && 'lg:grid lg:grid-cols-[1fr_2fr] lg:gap-16']} aria-labelledby={heading && id ? `${id}-nadpis` : undefined}>
       {heading && <Heading id={id ? `${id}-nadpis` : undefined}>{heading}</Heading>}
-      <div class:list={['border-t border-linka', heading && 'mt-6']}>
+      <div class:list={['border-t border-linka', heading && 'mt-6', split && heading && 'lg:mt-0']}>
         {items.map((item, i) => (
           <details id={id ? `${id}-${i + 1}` : undefined} class="group border-b border-linka">
-            <summary class="flex min-h-12 list-none items-center justify-between gap-4 py-4 font-semibold">
+            <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lead font-semibold">
               <span>{nbsp(item.q)}</span>
               <Icon
                 name="chevron-down"
-                class="shrink-0 text-mor transition-transform group-open:rotate-180"
+                class="shrink-0 text-inkoust-jemny transition-transform duration-300 group-open:rotate-180"
               />
             </summary>
-            <div class="faq-answer grid gap-3 pb-5" set:html={renderMarkdownLite(item.a).join('')} />
+            <div class="faq-answer grid max-w-prose gap-3 pb-6 text-inkoust-jemny" set:html={renderMarkdownLite(item.a).join('')} />
           </details>
         ))}
       </div>

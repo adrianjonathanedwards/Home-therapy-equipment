@@ -48,29 +48,29 @@ const jsonld = graph(
   jsonld={jsonld}
 >
   <section class="section pt-4 md:pt-6">
-    <div class="wrap grid gap-12">
+    <div class="wrap grid gap-16 lg:gap-24">
       <div class="grid gap-4 md:gap-6">
         <Breadcrumbs items={crumbs} />
         <div class="max-w-prose">
-          <h1 class="font-display text-display font-semibold">Pronájem přístrojů</h1>
-          <p class="mt-4 text-lead">
+          <h1 class="text-display" data-reveal>Pronájem přístrojů</h1>
+          <p class="lead mt-5" data-reveal style="--d:80ms">
             Vyberte si přístroj, u&nbsp;každého najdete cenu, podmínky a&nbsp;návod. Přístroje si vyzvednete osobně
             v&nbsp;Brně.
           </p>
         </div>
       </div>
 
-      <div class="grid gap-x-6 gap-y-12 lg:grid-cols-3">
+      <div class="grid gap-x-6 gap-y-16 lg:grid-cols-3">
         {
           groups.map((g) => (
-            <section aria-labelledby={`kat-${g.category.id}`} class={`grid content-start gap-6 ${SPAN[clamp(g.items.length)]}`}>
-              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 id={`kat-${g.category.id}`} class="font-display text-title-l font-semibold">
+            <section aria-labelledby={`kat-${g.category.id}`} class={`grid content-start gap-8 ${SPAN[clamp(g.items.length)]}`} data-reveal>
+              <div class="sec-head rule-top">
+                <h2 id={`kat-${g.category.id}`} class="text-title-m">
                   {nbsp(g.category.data.name)}
                 </h2>
                 <a href={categoryUrl(g.category)} class="link" aria-label={nbsp(`Vše o kategorii ${g.category.data.name}`)}>Vše o&nbsp;kategorii</a>
               </div>
-              <ul class={`grid gap-4 sm:grid-cols-2 lg:gap-6 ${COLS[clamp(g.items.length)]}`}>
+              <ul class={`grid gap-x-6 gap-y-12 sm:grid-cols-2 ${COLS[clamp(g.items.length)]}`}>
                 {g.items.map((p) => (
                   <li class="grid">
                     <ProductCard product={p} headingLevel={3} loading={p.id === firstId ? 'eager' : 'lazy'} />

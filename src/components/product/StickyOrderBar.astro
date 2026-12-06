@@ -2,7 +2,7 @@
 /**
  * Mobile-only (< md) bar fixed to the bottom: "od … Kč/den" + "Objednat".
  * Links to `#objednat`: the page MUST have an element with id="objednat"
- * (the inline order form). The bar adds its own bottom padding to <body>
+ * (the inline order form). The bar gives the footer card a bottom margin
  * (via :has) so it never covers the footer. contracts §5.
  */
 import type { CollectionEntry } from 'astro:content';
@@ -34,8 +34,8 @@ const long = price.length > 22;
   }
   /*
    * Room for the fixed bar (48 px button + padding + hairline), below md only.
-   * - The FOOTER gets the extra bottom padding, not <body>: body padding showed
-   *   the light page ground as a strip under the dark footer.
+   * - The FOOTER card gets the room as bottom margin (it is a rounded grey card
+   *   inset from the page edge), so the bar sits over plain page ground.
    * - scroll-padding-bottom keeps a focused field or button above the bar when
    *   tabbing through the order form (WCAG 2.4.11 Focus Not Obscured).
    */
@@ -44,7 +44,7 @@ const long = price.length > 22;
       scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     }
     body:has(.sticky-order-bar) > .footer {
-      padding-bottom: calc(3.5rem + 4.5rem + env(safe-area-inset-bottom));
+      margin-bottom: calc(0.5rem + 4.5rem + env(safe-area-inset-bottom));
     }
   }
 </style>

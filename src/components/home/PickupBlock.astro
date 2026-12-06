@@ -1,6 +1,9 @@
 ---
-/** "Vyzvednutí v Brně": address and hours with fallbacks; map link only when set. */
-import Icon from '@/components/Icon.astro';
+/**
+ * "Vyzvednutí v Brně" (V7): a big "Brno" with one sentence on the left, the
+ * facts as hairline rows on the right. Address and hours fall back while not
+ * known; the map link appears only when set.
+ */
 import { PICKUP } from '@/data/site';
 import { nbsp } from '@/lib/typo';
 
@@ -8,30 +11,72 @@ const address = PICKUP.address ?? PICKUP.addressFallback;
 const hours = PICKUP.hours ?? PICKUP.hoursFallback;
 ---
 
-<div class="grid gap-8 lg:grid-cols-2 lg:items-center">
-  <div class="max-w-prose">
-    <h2 class="font-display text-title-l font-semibold">Vyzvednutí v&nbsp;Brně</h2>
-    <p class="mt-4 text-lead">
+<div class="pickup">
+  <div data-reveal>
+    <p class="eyebrow">Vyzvednutí</p>
+    <h2 class="pickup-h">Osobně v&nbsp;Brně</h2>
+    <p class="lead mt-5 max-w-[34rem]">
       Přístroj vám osobně předáme v&nbsp;Brně, ukážeme vám, jak se používá, a&nbsp;sepíšeme
       předávací protokol.
     </p>
   </div>
-  <ul class="card gap-4">
-    <li class="flex items-start gap-3">
-      <Icon name="map-pin" class="mt-1 shrink-0 text-mor" />
-      <span><span class="block font-semibold">Adresa</span>{nbsp(address)}</span>
-    </li>
-    <li class="flex items-start gap-3">
-      <Icon name="clock" class="mt-1 shrink-0 text-mor" />
-      <span><span class="block font-semibold">Hodiny vyzvednutí</span>{nbsp(hours)}</span>
-    </li>
+  <dl class="pickup-facts" data-reveal style="--d:120ms">
+    <div class="rule-top">
+      <dt>Adresa</dt>
+      <dd>{nbsp(address)}</dd>
+    </div>
+    <div class="rule-top">
+      <dt>Hodiny vyzvednutí</dt>
+      <dd>{nbsp(hours)}</dd>
+    </div>
     {
       PICKUP.mapUrl && (
-        <li class="flex items-start gap-3">
-          <Icon name="arrow-right" class="mt-1 shrink-0 text-mor" />
-          <a href={PICKUP.mapUrl} rel="noopener">Zobrazit na mapě</a>
-        </li>
+        <div class="rule-top">
+          <dt class="sr-only">Mapa</dt>
+          <dd>
+            <a href={PICKUP.mapUrl} class="link" rel="noopener">
+              Zobrazit na mapě
+            </a>
+          </dd>
+        </div>
       )
     }
-  </ul>
+  </dl>
 </div>
+
+<style>
+  .pickup {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (width >= 64rem) {
+    .pickup {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: end;
+      gap: 4rem;
+    }
+  }
+  .pickup-h {
+    margin: 0;
+    font-size: var(--text-title-l);
+    font-weight: var(--font-weight-heavy);
+    line-height: var(--text-title-l--line-height);
+    letter-spacing: var(--text-title-l--letter-spacing);
+  }
+  .pickup-facts {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+  }
+  .pickup-facts dt {
+    color: var(--color-inkoust-jemny);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+  }
+  .pickup-facts dd {
+    margin: 0.25rem 0 0;
+    font-size: var(--text-lead);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-lead--line-height);
+  }
+</style>

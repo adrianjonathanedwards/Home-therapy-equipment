@@ -1,6 +1,7 @@
 ---
 /**
- * Site header: sticky, papir ground, hairline below.
+ * Site header (V7): sticky, translucent white with a blur, hairline below.
+ * Logo left, quiet links, one near-black "Objednat" pill.
  *
  * NO-JS NAVIGATION. Below `lg` the menu is a native <details> disclosure
  * (summary "Menu"), so it opens and closes with JavaScript off and is reachable
@@ -73,8 +74,8 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     <details class="nav-mobile">
       <summary>
         <span>Menu</span>
-        <Icon name="menu" size={24} class="ico-open" />
-        <Icon name="x" size={24} class="ico-close" />
+        <Icon name="menu" size={22} class="ico-open" />
+        <Icon name="x" size={22} class="ico-close" />
       </summary>
       <nav class="nav-mobile-panel" aria-label="Hlavní navigace (mobil)">
         <ul>
@@ -122,13 +123,17 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     align-items: center;
     gap: 0.5rem;
     min-height: 2.5rem;
+    color: var(--color-inkoust);
+    text-decoration: none;
   }
 
   .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background-color: var(--color-papir);
+    background-color: rgb(255 255 255 / 0.8);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
     border-bottom: 1px solid var(--color-linka);
   }
   .header-inner {
@@ -136,7 +141,7 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     display: flex;
     align-items: center;
     gap: 1rem;
-    min-height: 4.5rem;
+    min-height: 4.25rem;
   }
 
   .brand {
@@ -144,6 +149,7 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     align-items: center;
     min-height: 3rem;
     margin-inline-end: auto;
+    color: var(--color-inkoust);
     text-decoration: none;
   }
 
@@ -160,22 +166,38 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     list-style: none;
   }
   .nav-desktop a {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 3rem;
     padding-inline: 0.875rem;
-    border-bottom: 3px solid transparent;
-    color: var(--color-inkoust);
-    font-weight: var(--font-weight-semibold);
+    color: var(--color-inkoust-jemny);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-medium);
     text-decoration: none;
+    transition: color 200ms var(--ease-out);
   }
   .nav-desktop a:hover {
-    color: var(--color-mor-tmava);
-    border-bottom-color: var(--color-azur);
+    color: var(--color-inkoust);
   }
+  /* Current page: near-black, with a short bar under the word. */
   .nav-desktop a[aria-current='page'] {
-    color: var(--color-mor-tmava);
-    border-bottom-color: var(--color-mor);
+    color: var(--color-inkoust);
+    font-weight: var(--font-weight-semibold);
+  }
+  .nav-desktop a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.875rem;
+    bottom: 0.45rem;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-inkoust);
+  }
+  .header-cta {
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    font-size: var(--text-caption);
   }
 
   @media (width >= 40rem) {
@@ -202,10 +224,11 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     align-items: center;
     gap: 0.5rem;
     min-height: 3rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--color-inkoust-jemny);
-    border-radius: var(--radius-md);
+    padding-inline: 1rem;
+    border-radius: var(--radius-pill);
+    background-color: rgb(0 0 0 / 0.06);
     color: var(--color-inkoust);
+    font-size: var(--text-caption);
     font-weight: var(--font-weight-semibold);
     cursor: pointer;
     list-style: none;
@@ -227,7 +250,7 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     top: 100%;
     max-height: calc(100dvh - 5rem);
     overflow-y: auto;
-    padding: 0.5rem 1.25rem 1.25rem;
+    padding: 0.5rem 1.25rem 1.5rem;
     border-bottom: 1px solid var(--color-linka);
     background-color: var(--color-papir);
     /* Scrim under the open menu: a 100vmax spread shadow dims the page, and the
@@ -235,7 +258,7 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
        A tap on the dimmed page closes the menu (motion.ts, outside click). */
     box-shadow:
       var(--shadow-float),
-      0 0 0 100vmax color-mix(in srgb, var(--color-inkoust) 40%, transparent);
+      0 0 0 100vmax color-mix(in srgb, var(--color-inkoust) 35%, transparent);
     clip-path: inset(0 -100vmax -100vmax -100vmax);
   }
   .nav-mobile-panel ul {
@@ -252,16 +275,17 @@ const hasTopBar = Boolean(SITE.telefon || PICKUP.hours);
     gap: 0.5rem;
     min-height: 3.5rem;
     color: var(--color-inkoust);
+    font-size: var(--text-lead);
     font-weight: var(--font-weight-semibold);
+    letter-spacing: -0.01em;
     text-decoration: none;
   }
   .nav-mobile-panel li a[aria-current='page'] {
-    color: var(--color-mor-tmava);
-    box-shadow: inset 4px 0 0 var(--color-mor);
-    padding-inline-start: 0.75rem;
+    box-shadow: inset 3px 0 0 var(--color-inkoust);
+    padding-inline-start: 0.875rem;
   }
   .nav-mobile-cta {
     width: 100%;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
   }
 </style>

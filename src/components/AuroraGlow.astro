@@ -1,0 +1,80 @@
+---
+/**
+ * The soft Aurora glow along the top of a grey box (`.section--aurora`) or a
+ * card (`.aurora-host`). Put it first inside the host; content after it sits
+ * on top.
+ *
+ * `size`: 'box' (default) for section boxes, 'card' for cards: a shorter band
+ * that fades out before the card's body text.
+ *
+ * The gradient below IS the picture without JavaScript, without WebGL2 and
+ * before the first frame; src/scripts/aurora.ts draws the live version into
+ * the canvas and fades it in (`is-live`). Decorative: aria-hidden.
+ */
+interface Props {
+  size?: 'box' | 'card';
+}
+
+const { size = 'box' } = Astro.props;
+---
+
+<div class:list={['aurora-glow', size === 'card' && 'aurora-glow--card']} data-aurora aria-hidden="true">
+  <canvas></canvas>
+</div>
+
+<script>
+  import '../scripts/aurora.ts';
+</script>
+
+<style>
+  .aurora-glow {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 70%;
+    max-height: 40rem;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 0 20%, transparent 100%);
+    mask-image: linear-gradient(#000 0 20%, transparent 100%);
+  }
+  /* Phones: the box is tall and narrow, so the glow stays near the heading. */
+  @media (width < 48rem) {
+    .aurora-glow {
+      max-height: 20rem;
+    }
+  }
+  /* Card: a fixed, shorter band, a little lighter, so text below it keeps its contrast. */
+  .aurora-glow--card {
+    height: 9.5rem;
+    max-height: none;
+    opacity: 0.8;
+    -webkit-mask-image: linear-gradient(#000 0 10%, transparent 100%);
+    mask-image: linear-gradient(#000 0 10%, transparent 100%);
+  }
+  /* Static stand-in in the same colours: cyan, blue, coral. */
+  .aurora-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(40% 70% at 12% 0%, rgb(54 211 223 / 0.55), transparent 70%),
+      radial-gradient(40% 70% at 50% 0%, rgb(58 109 240 / 0.4), transparent 70%),
+      radial-gradient(40% 70% at 88% 0%, rgb(255 93 108 / 0.45), transparent 70%);
+    transition: opacity 1.6s var(--ease-out);
+  }
+  .aurora-glow canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-out);
+  }
+  /* Live: the canvas fades in while the static gradient fades out. */
+  .aurora-glow:global(.is-live)::before {
+    opacity: 0;
+  }
+  .aurora-glow:global(.is-live) canvas {
+    opacity: 0.9;
+  }
+</style>

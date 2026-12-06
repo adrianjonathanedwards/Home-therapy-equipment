@@ -16,6 +16,7 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import Icon from '@/components/Icon.astro';
 import { COMPANY, SITE, VOP } from '@/data/site';
@@ -464,20 +465,21 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
 ---
 
 <BaseLayout title="Obchodní podmínky" description={description} jsonld={ld ?? undefined}>
-  <div class="wrap section">
+  <div class="wrap section pt-4 md:pt-6">
     <Breadcrumbs items={crumbs} />
 
     <header class="mt-6 max-w-prose">
-      <h1 class="font-display text-display">Všeobecné obchodní podmínky</h1>
-      <p class="mt-4 text-lead">
+      <h1 class="text-title-l">Všeobecné obchodní podmínky</h1>
+      <p class="lead mt-5">
         {t(`pro zapůjčení terapeutických přístrojů pro domácí použití, verze ${VOP.verze} ze dne ${DATUM}`)}
       </p>
       <p class="mt-4 text-caption text-inkoust-jemny">
         {t(`Verze ${VOP.verze} · platné od ${DATUM} · Provozovatel: ${COMPANY.name}, IČO ${COMPANY.ico}`)}
       </p>
 
-      <div class="card mt-6 flex flex-wrap items-center gap-4">
-        <Icon name="file-text" size={32} class="shrink-0 text-mor-tmava" />
+      <div class="panel aurora-host mt-8 flex-row flex-wrap items-center gap-4">
+        <AuroraGlow size="card" />
+        <Icon name="file-text" size={32} class="shrink-0 text-inkoust" />
         <div class="min-w-0 flex-1">
           <p class="font-semibold">Obchodní podmínky ke stažení</p>
           <p class="text-caption text-inkoust-jemny">{`PDF · ${pdfSize} · verze ${VOP.verze}`}</p>
@@ -490,7 +492,7 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
     </header>
 
     <nav id="obsah-vop" aria-labelledby="obsah-nadpis" class="mt-10 max-w-prose scroll-mt-24">
-      <h2 id="obsah-nadpis" class="font-display text-title-m">Obsah</h2>
+      <h2 id="obsah-nadpis">Obsah</h2>
       <ol class="mt-4">
         {
           toc.map((s) => (

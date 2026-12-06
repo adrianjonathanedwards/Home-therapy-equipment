@@ -31,3 +31,6 @@ pnpm-debug.log*
 
 # screenshots and QA artefacts
 .qa/
+
+# GitHub Pages preview build (npm run build:gh-pages)
+.gh-pages/

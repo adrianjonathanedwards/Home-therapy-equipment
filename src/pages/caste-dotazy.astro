@@ -40,40 +40,37 @@ const ld = [
   description="Odpovědi na časté dotazy: jak pronájem probíhá, kolik stojí a jak se vyúčtuje kauce, kde si přístroj vyzvednete a vrátíte a co o přístrojích víme."
   jsonld={ld}
 >
-  <section class="section">
+  <section class="section pt-4 md:pt-6">
     <div class="wrap grid gap-8">
       <Breadcrumbs items={crumbs} />
       <div class="max-w-prose">
-        <h1 class="font-display text-display font-semibold">Časté dotazy</h1>
-        <p class="mt-4 text-lead">
+        <h1 class="text-title-l" data-reveal>Časté dotazy</h1>
+        <p class="lead mt-5" data-reveal style="--d:80ms">
           {nbsp('Odpovědi na to, na co se nás lidé ptají nejčastěji.')}{HAS_CONTACT && nbsp(' Když tu svou otázku nenajdete, napište nám.')}
         </p>
       </div>
-      <nav aria-labelledby="skok-nadpis" class="max-w-prose">
-        <h2 id="skok-nadpis" class="font-display text-title-s">Přejít na téma</h2>
-        <ul class="mt-2">
-          {groups.map((g) => <li><a class="link inline-flex min-h-12 items-center" href={`#${g.topic}`}>{nbsp(g.heading)}</a></li>)}
+      <nav aria-labelledby="skok-nadpis" data-reveal style="--d:160ms">
+        <h2 id="skok-nadpis" class="sr-only">Přejít na téma</h2>
+        <ul class="flex flex-wrap gap-3">
+          {groups.map((g) => <li><a class="btn btn--secondary" href={`#${g.topic}`}>{nbsp(g.heading)}</a></li>)}
         </ul>
       </nav>
     </div>
   </section>
 
-  {
-    groups.map((g, i) => (
-      <section class:list={['section', i % 2 === 0 && 'section--led']}>
-        <div class="wrap">
-          <div class="max-w-prose">
-            <FaqList items={g.items} id={g.topic} heading={nbsp(g.heading)} />
+  <section class="section pt-0">
+    <div class="wrap grid gap-16 lg:gap-24">
+      {
+        groups.map((g) => (
+          <div data-reveal>
+            <FaqList items={g.items} id={g.topic} heading={nbsp(g.heading)} split />
           </div>
+        ))
+      }
+      <div class="lg:grid lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div class="lg:col-start-2">
+          <CallBox />
         </div>
-      </section>
-    ))
-  }
-
-  <section class="section">
-    <div class="wrap">
-      <div class="max-w-prose">
-        <CallBox />
       </div>
     </div>
   </section>

@@ -1,0 +1,100 @@
+---
+/**
+ * Dark navy section with a slowly flowing, grainy gradient (the demo 6 panel
+ * the client picked). It enters as an inset rounded box, like the grey boxes,
+ * and opens to the full page width as it scrolls up ("container to no
+ * container"). White text. Use sparingly: once per page, to break up the
+ * light sections.
+ *
+ *   <GrainPanel labelledby="proc-pujcit"> …content… </GrainPanel>
+ *
+ * The CSS gradient below IS the picture without JavaScript, without WebGL2,
+ * and before the first frame; src/scripts/grain.ts draws the live gradient,
+ * fades it in (`is-live`) and drives the widening (`--grain-p`). Reduced
+ * motion: a still frame and a fixed inset box.
+ */
+interface Props {
+  /** id of the heading that names the section. */
+  labelledby?: string;
+  class?: string;
+}
+
+const { labelledby, class: className } = Astro.props;
+---
+
+<section class:list={['section section--navy', className]} aria-labelledby={labelledby} data-grain-panel>
+  <div class="grain-fill" aria-hidden="true">
+    <div class="grain-live" data-grain><canvas></canvas></div>
+  </div>
+  <div class="wrap">
+    <slot />
+  </div>
+</section>
+
+<script>
+  import '../scripts/grain.ts';
+</script>
+
+<style>
+  .section--navy {
+    --grain-inset: 0.5rem;
+    --grain-p: 0;
+    position: relative;
+    isolation: isolate;
+    color: var(--color-papir);
+  }
+  @media (width >= 48rem) {
+    .section--navy {
+      --grain-inset: 0.75rem;
+    }
+  }
+
+  /*
+   * The fill is clipped to the same inset and radius as the grey boxes; as
+   * --grain-p goes 0 → 1 the clip opens to the full width with square corners.
+   */
+  .grain-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(130deg, #050f24 0%, #0a2a66 38%, #10479b 72%, #1a64b0 100%);
+    clip-path: inset(
+      0 calc(var(--grain-inset) * (1 - var(--grain-p))) round calc(var(--radius-xl) * (1 - var(--grain-p)))
+    );
+  }
+  .grain-live {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-out);
+  }
+  .grain-live:global(.is-live) {
+    opacity: 1;
+  }
+  .grain-live canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Text on navy: white, secondary at 82 % so it keeps 4.5:1 on the lightest blue. */
+  .section--navy :global(.text-inkoust-jemny),
+  .section--navy :global(.lead) {
+    color: rgb(255 255 255 / 0.82);
+  }
+  .section--navy :global(a:not(.btn)) {
+    color: var(--color-papir);
+  }
+  .section--navy :global(:focus-visible) {
+    outline-color: var(--color-azur);
+  }
+  .section--navy :global(.btn--primary) {
+    background-color: var(--color-bila);
+    color: var(--color-inkoust);
+  }
+  .section--navy :global(.btn--primary:hover) {
+    background-color: var(--color-led);
+    color: var(--color-inkoust);
+  }
+</style>

@@ -8,6 +8,7 @@
  * 9.2, 9.5, 10.4, 11.1–11.3, 12.1–12.3, 13, 14.1, 15, 16.1–16.4.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import HowItWorks from '@/components/product/HowItWorks.astro';
 import FaqList from '@/components/product/FaqList.astro';
@@ -53,32 +54,34 @@ const toc = [
   description="Jak si pronajmete přístroj: objednávka, potvrzení, kauce, osobní vyzvednutí v Brně, vrácení a zrušení. Vše podle našich obchodních podmínek."
   jsonld={ld}
 >
-  <section class="section">
+  <section class="section pt-4 md:pt-6">
     <div class="wrap grid gap-8">
       <Breadcrumbs items={crumbs} />
       <div class="max-w-prose">
-        <h1 class="font-display text-display font-semibold">Jak pronájem přístrojů funguje</h1>
-        <p class="mt-4 text-lead">
+        <h1 class="text-title-l" data-reveal>Jak pronájem přístrojů funguje</h1>
+        <p class="lead mt-5" data-reveal style="--d:80ms">
           {nbsp('Přístroj si objednáte přes krátký formulář, vyzvednete ho osobně v Brně a po skončení pronájmu ho vrátíte. Níže je celý postup podle našich obchodních podmínek, u každého bodu s odkazem na příslušný článek.')}
         </p>
       </div>
-      <HowItWorks variant="full" heading="Čtyři kroky" />
     </div>
   </section>
 
-  <section class="section section--led">
-    <div class="wrap grid gap-6">
-      <nav aria-labelledby="toc-nadpis" class="max-w-prose">
-        <h2 id="toc-nadpis" class="font-display text-title-m">Podrobně</h2>
-        <ul class="mt-2 md:columns-2 md:gap-8">
-          {toc.map((t) => <li class="break-inside-avoid"><a class="link inline-flex min-h-12 items-center" href={`#${t.id}`}>{nbsp(t.label)}</a></li>)}
-        </ul>
-      </nav>
+  <section class="section section--led section--aurora">
+    <AuroraGlow />
+    <div class="wrap">
+      <HowItWorks variant="full" heading="Čtyři kroky" more={null} />
     </div>
   </section>
 
   <section class="section">
-    <div class="wrap grid gap-12">
+    <div class="wrap grid gap-14 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <nav aria-labelledby="toc-nadpis" class="lg:sticky lg:top-28 lg:self-start">
+        <h2 id="toc-nadpis" class="text-title-s">Podrobně</h2>
+        <ul class="mt-3 grid">
+          {toc.map((t) => <li><a class="link min-h-12" href={`#${t.id}`}>{nbsp(t.label)}</a></li>)}
+        </ul>
+      </nav>
+      <div class="grid gap-14">
       <div id="objednavka" class="prose scroll-mt-24">
         <h2>{nbsp('Objednávka a potvrzení')}</h2>
         <p>
@@ -186,20 +189,26 @@ const toc = [
           {' '}(<a href={V('bod-12-3')}>bod 12.3</a>).
         </p>
       </div>
+      </div>
     </div>
   </section>
 
   <section class="section section--led">
     <div class="wrap grid gap-10">
-      <FaqList items={faq} id="faq" heading={nbsp('Časté otázky k pronájmu')} />
-      <p><a class="link" href="/caste-dotazy">Všechny časté dotazy</a></p>
-      <div class="grid gap-6 md:grid-cols-2">
-        <CallBox />
-        <aside class="card gap-3">
-          <h2 class="font-display text-title-s font-semibold">Obchodní podmínky</h2>
-          <p>{nbsp('Celé znění podmínek najdete na jedné stránce, včetně možnosti stažení v PDF.')}</p>
-          <p><a class="btn btn--secondary" href="/obchodni-podminky">Obchodní podmínky</a></p>
-        </aside>
+      <FaqList items={faq} id="faq" heading={nbsp('Časté otázky k pronájmu')} split />
+      <div class="lg:grid lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div class="grid gap-8 lg:col-start-2">
+          <p><a class="link" href="/caste-dotazy">Všechny časté dotazy</a></p>
+          <div class="grid gap-4 md:grid-cols-2">
+            <CallBox />
+            <aside class="panel aurora-host">
+              <AuroraGlow size="card" />
+              <h2 class="text-title-s font-semibold">Obchodní podmínky</h2>
+              <p class="text-inkoust-jemny">{nbsp('Celé znění podmínek najdete na jedné stránce, včetně možnosti stažení v PDF.')}</p>
+              <p class="mt-2"><a class="link" href="/obchodni-podminky">Obchodní podmínky</a></p>
+            </aside>
+          </div>
+        </div>
       </div>
     </div>
   </section>

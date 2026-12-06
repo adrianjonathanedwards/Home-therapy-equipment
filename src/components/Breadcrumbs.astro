@@ -51,6 +51,13 @@ const { items, class: className } = Astro.props;
     display: inline-flex;
     align-items: center;
     min-height: 3rem;
+    color: var(--color-inkoust-jemny);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--color-inkoust);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   .crumbs :global(.crumbs-sep) {
     flex: none;

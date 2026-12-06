@@ -31,7 +31,7 @@ const td = 'border-b border-linka py-3 align-top';
 
 <div>
   <table class="w-full border-collapse text-start">
-    <caption class="pb-3 text-start font-semibold">{caption}</caption>
+    <caption class="pb-3 text-start text-caption font-semibold text-inkoust">{caption}</caption>
     {
       multi && (
         <thead>
@@ -55,11 +55,11 @@ const td = 'border-b border-linka py-3 align-top';
               <th scope="row" class={th}>
                 {multi ? nbsp(v.name) : 'Cena pronájmu'}
                 {v.note && (
-                  <span class="block text-caption font-normal text-inkoust-jemny">{nbsp(v.note)}</span>
+                  <span class="block whitespace-normal text-caption font-normal text-inkoust-jemny">{nbsp(v.note)}</span>
                 )}
               </th>
               <td class={td}>
-                <span class:list={['font-semibold', v.price === null && 'font-normal']}>
+                <span class:list={['whitespace-nowrap text-lead font-semibold', v.price === null && 'whitespace-normal font-normal']}>
                   {nbsp(v.price === null ? PRICE_ON_REQUEST : formatVariantPrice(v))}
                 </span>
                 {hint && <span class="block text-caption text-inkoust-jemny">{hint}</span>}
@@ -99,7 +99,7 @@ const td = 'border-b border-linka py-3 align-top';
     {' '}<a href="/obchodni-podminky#bod-6-4">Podrobnosti v&nbsp;podmínkách</a>.
   </p>
   <p class="mt-4 flex items-center gap-2">
-    <Icon name="map-pin" class="shrink-0 text-mor" />
+    <Icon name="map-pin" class="shrink-0 text-inkoust" />
     <span>Vyzvednutí osobně v&nbsp;Brně</span>
   </p>
 </div>

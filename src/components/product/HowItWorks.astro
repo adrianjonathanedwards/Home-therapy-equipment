@@ -1,77 +1,128 @@
 ---
 /**
- * Four steps: Vyberte přístroj → Odešlete objednávku → Vyzvedněte v Brně →
- * Vraťte přístroj (kauce se vyúčtuje, VOP 6.3/6.4). One neutral sentence each; no times, payment methods or
- * delivery are promised. contracts §5.
+ * "Jak pronájem probíhá" (V7): a heading row (heading left, a link right),
+ * then four steps in columns, each under a hairline with a big number.
+ * Made to sit in the Aurora box:
+ *   <section class="section section--led section--aurora"><AuroraGlow /><div class="wrap"><HowItWorks /></div></section>
+ *
+ * Steps: Vyberte přístroj → Odešlete objednávku → Vyzvedněte v Brně → Vraťte
+ * přístroj (kauce se vyúčtuje, VOP 6.3/6.4). One neutral sentence each; no
+ * times, payment methods or delivery are promised. contracts §5.
  */
-import Icon from '@/components/Icon.astro';
 import { nbsp } from '@/lib/typo';
-import type { LucideName } from '@/components/IconLucide.astro';
 
 interface Props {
+  /** 'full': big heading (title-l). 'compact': h2 size, for device and category pages. */
   variant?: 'full' | 'compact';
   headingLevel?: 2 | 3;
   /** Block heading; pass an empty string to omit. */
   heading?: string;
+  /** Link in the heading row; null hides it (e.g. on /jak-to-funguje itself). */
+  more?: { href: string; label: string } | null;
 }
 
-const { variant = 'full', headingLevel = 2, heading = 'Jak pronájem probíhá' } = Astro.props;
+const {
+  variant = 'full',
+  headingLevel = 2,
+  heading = 'Jak pronájem probíhá',
+  more = { href: '/jak-to-funguje', label: 'Podrobně o&nbsp;pronájmu' },
+} = Astro.props;
 const Heading = `h${headingLevel}` as 'h2' | 'h3';
 const StepHeading = `h${headingLevel + 1}` as 'h3' | 'h4';
 
-const steps: { icon: LucideName; title: string; text: string }[] = [
+const steps: { title: string; text: string }[] = [
   {
-    icon: 'search',
     title: 'Vyberte přístroj',
     text: 'Prohlédněte si nabídku a&nbsp;vyberte přístroj, který potřebujete.',
   },
   {
-    icon: 'send',
     title: 'Odešlete objednávku',
     text: 'Vyplňte krátký formulář s&nbsp;přístrojem a&nbsp;požadovaným dnem vyzvednutí.',
   },
   {
-    icon: 'map-pin',
     title: 'Vyzvedněte v&nbsp;Brně',
     text: 'Přístroj si převezmete osobně v&nbsp;Brně.',
   },
   {
-    icon: 'rotate-ccw',
     title: 'Vraťte přístroj',
     text: 'Po kontrole přístroje vám kauci vyúčtujeme – odečteme z&nbsp;ní cenu pronájmu.',
   },
 ];
-const full = variant === 'full';
+const hasHead = Boolean(heading || more);
 ---
 
 <div>
-  {heading && <Heading>{heading}</Heading>}
-  <ol
-    class:list={[
-      'grid gap-4',
-      heading && 'mt-6',
-      full ? 'sm:grid-cols-2 lg:grid-cols-4 lg:gap-6' : 'sm:grid-cols-2 lg:grid-cols-4',
-    ]}
-  >
+  {
+    hasHead && (
+      <div class="sec-head" data-reveal>
+        {heading && (
+          <Heading class:list={[variant === 'full' ? 'text-title-l' : 'text-title-m']} set:html={nbsp(heading)} />
+        )}
+        {more && <a href={more.href} class="link" set:html={more.label} />}
+      </div>
+    )
+  }
+  <ol class:list={['steps', hasHead && 'steps--after-head']}>
     {
       steps.map((s, i) => (
-        <li class:list={['flex items-start gap-4', full && 'card']}>
-          <span
-            class="grid size-12 shrink-0 place-items-center rounded-pill bg-azur text-inkoust"
-            aria-hidden="true"
-          >
-            <Icon name={s.icon} />
+        <li class="rule-top steps-item" data-reveal style={`--d:${i * 100}ms`}>
+          <span class="steps-n" aria-hidden="true">
+            {i + 1}
           </span>
-          <div>
-            <p class="text-caption font-semibold text-inkoust-jemny">Krok {i + 1}</p>
-            <StepHeading
-              class:list={['font-body font-semibold', full ? 'text-lead' : 'text-body']}
-              set:html={nbsp(s.title)}
-            />
-            {full && <p class="mt-1" set:html={nbsp(s.text)} />}
-          </div>
+          <StepHeading class="steps-title" set:html={nbsp(s.title)} />
+          <p class="steps-text" set:html={nbsp(s.text)} />
         </li>
       ))
     }
   </ol>
 </div>
+
+<style>
+  .steps {
+    display: grid;
+    gap: 2.5rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps--after-head {
+    margin-top: 2.5rem;
+  }
+  @media (width >= 40rem) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (width >= 64rem) {
+    .steps {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .steps--after-head {
+      margin-top: 3.5rem;
+    }
+  }
+  .steps-item {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+  }
+  /* The big step number; the <ol> itself carries the order for screen readers. */
+  .steps-n {
+    margin-bottom: 0.75rem;
+    font-size: var(--text-title-l);
+    font-weight: var(--font-weight-heavy);
+    line-height: 1;
+    letter-spacing: var(--text-title-l--letter-spacing);
+  }
+  .steps-title {
+    margin: 0;
+    font-size: var(--text-title-s);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-title-s--line-height);
+    letter-spacing: var(--text-title-s--letter-spacing);
+  }
+  .steps-text {
+    margin: 0;
+    color: var(--color-inkoust-jemny);
+  }
+</style>

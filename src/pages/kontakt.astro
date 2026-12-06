@@ -5,6 +5,7 @@
  * and e-mail are null.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import Icon from '@/components/Icon.astro';
 import { COMPANY, PICKUP, SITE } from '@/data/site';
@@ -25,56 +26,58 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
   description="Provozovatel Home therapy equipment (Inrespect s.r.o.), sídlo společnosti a informace o osobním vyzvednutí pronajatých přístrojů v Brně a předávacím protokolu."
   jsonld={ld}
 >
-  <section class="section">
+  <section class="section pt-4 md:pt-6">
     <div class="wrap grid gap-8">
       <Breadcrumbs items={crumbs} />
       <div class="max-w-prose">
-        <h1 class="font-display text-display font-semibold">Kontakt</h1>
-        <p class="mt-4 text-lead">
+        <h1 class="text-title-l" data-reveal>Kontakt</h1>
+        <p class="lead mt-5" data-reveal style="--d:80ms">
           {nbsp('Přístroje půjčujeme k osobnímu vyzvednutí v Brně. Tady najdete, kdo jsme a kde si přístroj převezmete.')}
         </p>
       </div>
 
-      <div class="grid gap-6 md:grid-cols-2">
-        <section class="card gap-3" aria-labelledby="napsat-nadpis">
-          <h2 id="napsat-nadpis" class="font-display text-title-s font-semibold">Jak se s&nbsp;námi spojíte</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-2" data-reveal style="--d:160ms">
+        <section class="panel aurora-host" aria-labelledby="napsat-nadpis">
+          <AuroraGlow size="card" />
+          <h2 id="napsat-nadpis" class="text-title-s font-semibold">Jak se s&nbsp;námi spojíte</h2>
           {
             hasDirect ? (
               <ul class="grid gap-1">
                 {SITE.telefon && (
                   <li class="flex items-center gap-3">
-                    <Icon name="phone" class="shrink-0 text-mor" />
+                    <Icon name="phone" class="shrink-0 text-inkoust" />
                     {SITE.telHref ? <a href={`tel:${SITE.telHref}`}>{nbsp(SITE.telefon)}</a> : <span>{nbsp(SITE.telefon)}</span>}
                   </li>
                 )}
                 {SITE.email && (
                   <li class="flex items-center gap-3">
-                    <Icon name="mail" class="shrink-0 text-mor" />
+                    <Icon name="mail" class="shrink-0 text-inkoust" />
                     <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
                   </li>
                 )}
               </ul>
             ) : (
               <>
-                <p>
+                <p class="text-inkoust-jemny">
                   {nbsp('Telefon ani e-mail zatím nezveřejňujeme. Zájem o pronájem nám můžete předat objednávkou; odesláním vyjadřujete závazný zájem o zapůjčení a smlouva vzniká až naším potvrzením.')}
                 </p>
-                <p><a class="btn btn--primary w-full sm:w-auto" href={orderUrl()}>Přejít na objednávku</a></p>
+                <p class="mt-2"><a class="btn btn--primary w-full sm:w-auto" href={orderUrl()}>Přejít na objednávku</a></p>
               </>
             )
           }
           {/* TODO(klient): telefon a e-mail (todo #3, #4); do té doby odkaz na objednávku. */}
         </section>
 
-        <section class="card gap-3" aria-labelledby="vyzvednuti-nadpis">
-          <h2 id="vyzvednuti-nadpis" class="font-display text-title-s font-semibold">Vyzvednutí v&nbsp;Brně</h2>
+        <section class="panel aurora-host" aria-labelledby="vyzvednuti-nadpis">
+          <AuroraGlow size="card" />
+          <h2 id="vyzvednuti-nadpis" class="text-title-s font-semibold">Vyzvednutí v&nbsp;Brně</h2>
           <ul class="grid gap-3">
             <li class="flex gap-3">
-              <Icon name="map-pin" class="mt-1 shrink-0 text-mor" />
+              <Icon name="map-pin" class="mt-1 shrink-0 text-inkoust" />
               <span>{nbsp(PICKUP.address ?? PICKUP.addressFallback)}</span>
             </li>
             <li class="flex gap-3">
-              <Icon name="clock" class="mt-1 shrink-0 text-mor" />
+              <Icon name="clock" class="mt-1 shrink-0 text-inkoust" />
               <span>{nbsp(PICKUP.hours ?? PICKUP.hoursFallback)}</span>
             </li>
           </ul>
@@ -85,31 +88,33 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
               </p>
             )
           }
-          <p>{nbsp('Při předání spolu sepíšeme předávací protokol. Postup najdete na stránce')}{' '}<a href="/jak-to-funguje">Jak to funguje</a>.</p>
+          <p class="text-inkoust-jemny">{nbsp('Při předání spolu sepíšeme předávací protokol. Postup najdete na stránce')}{' '}<a href="/jak-to-funguje">Jak to funguje</a>.</p>
           {/* TODO(klient): adresa, hodiny a odkaz na mapu výdejního místa (todo #1, #2). */}
         </section>
       </div>
 
-      <section class="max-w-prose" aria-labelledby="provozovatel-nadpis">
-        <h2 id="provozovatel-nadpis" class="font-display text-title-m">Provozovatel</h2>
-        <dl class="mt-4 grid gap-3">
-          <div>
-            <dt class="font-semibold">Společnost</dt>
-            <dd>{COMPANY.name}</dd>
+      <section class="mt-12 grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="provozovatel-nadpis" data-reveal>
+        <h2 id="provozovatel-nadpis">Provozovatel</h2>
+        <div>
+        <dl class="grid gap-x-8 sm:grid-cols-3">
+          <div class="rule-top pb-4">
+            <dt class="text-caption font-semibold text-inkoust-jemny">Společnost</dt>
+            <dd class="mt-1">{COMPANY.name}</dd>
           </div>
-          <div>
-            <dt class="font-semibold">IČO</dt>
-            <dd>{COMPANY.ico}</dd>
+          <div class="rule-top pb-4">
+            <dt class="text-caption font-semibold text-inkoust-jemny">IČO</dt>
+            <dd class="mt-1">{COMPANY.ico}</dd>
           </div>
-          <div>
-            <dt class="font-semibold">Sídlo</dt>
-            <dd>{COMPANY.sidlo.text}</dd>
+          <div class="rule-top pb-4">
+            <dt class="text-caption font-semibold text-inkoust-jemny">Sídlo</dt>
+            <dd class="mt-1">{COMPANY.sidlo.text}</dd>
           </div>
         </dl>
-        <p class="mt-4">{nbsp(COMPANY.dphNote)}</p>
+        <p class="mt-4 text-inkoust-jemny">{nbsp(COMPANY.dphNote)}</p>
         <p class="mt-4">
           <a href="/obchodni-podminky">Obchodní podmínky</a> · <a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a>
         </p>
+        </div>
       </section>
     </div>
   </section>
