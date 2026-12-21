@@ -26,25 +26,23 @@ metaDescription: >-
   infračervené záření 2–25 μm, nastavitelná hlava a časovač. Vyzvednutí v Brně.
 images:
   # [F] cut-out with stray specks (todo #24)
-  - src: ../../assets/products/infracervena-lampa-tdp-cq-36.png
-    alt: Infračervená lampa TDP CQ-36 na stojanu s pěti kolečky, s ovládací skříňkou s displejem a sklopnou hlavou s ochrannou mřížkou
+  - src: ../../assets/products/infracervena-lampa-tdp-cq-36.webp
+    alt: Infračervená lampa TDP CQ-36 na stojanu s pěti kolečky, s ovládací skříňkou s digitálním časovačem a sklopnou hlavou s ochrannou mřížkou
 variants:
   - id: den
     name: Denní pronájem
-    # TODO(klient): cena pronájmu lampy TDP CQ-36 a jednotka (za den?) (todo #8)
-    price: null
+    price: 100
     unit: den
     note: null
 # TODO(klient): výše kauce (todo #9)
 deposit: null
 minPeriod: null
-# TODO(klient): je lampa k dispozici hned? (bez ceny ji zatím vedeme jako skladem; todo #8)
 availability: skladem
 availableFrom: null
 # TODO(klient): potvrďte obsah balení (todo #16)
 inBox:
   - Infračervená lampa TDP CQ-36 na pojízdném stojanu # [P], [F]
-  - Návod k použití # [V] 21.3
+  - Návod k použití v němčině a angličtině # client 8 Dec 2026
 # [K] "provide topical heating for the purpose of elevating tissue temperature"; [G] mineral plate.
 # The 510(k)'s pain/blood-flow indications are health claims and are not used.
 intendedUse: >-
@@ -64,6 +62,8 @@ specs:
     value: nastavitelná výška a úhel # [G]
   - label: Časovač
     value: digitální # [F], [G]
+  - label: Jazyk návodu
+    value: němčina a angličtina (české vydání není)
 manuals: []
 # TODO(klient): úplná varování a kontraindikace z návodu (todo #33)
 safety:
@@ -73,12 +73,10 @@ safety:
   - Před prvním použitím si přečtěte návod k použití a varování výrobce. # [V] 9.4, 10.2
   - Poškozenou nebo nefunkční lampu nepoužívejte a neotevírejte. Závadu nám hned nahlaste. # [V] 9.2, 11.2, 11.3
 faq:
-  - q: Kolik stojí pronájem lampy CQ-36?
-    # TODO(klient): cena (todo #8); [V] 4.2: the contract arises when we confirm the order
+  - q: V jakém jazyce je návod k lampě?
     a: >-
-      Cenu pronájmu lampy právě upřesňujeme. Napište nám přes [kontakt](/kontakt) nebo
-      v objednávce, na jak dlouho lampu potřebujete. Cenu vám sdělíme dřív, než objednávku
-      potvrdíme.
+      Návod je v němčině a angličtině, české vydání není. S čímkoli nejasným se na nás obraťte
+      před prvním použitím.
   - q: Jak daleko od těla má lampa být?
     # [K] 8–12 in from the heating unit to the treated surface
     a: >-
@@ -106,7 +104,7 @@ reviewNotes: >-
   obsahuje mnoho přírodních minerálů", "generuje elektromagnetické vlny", "proniká do hlubokých
   vrstev pokožky, podporuje dilataci cév a zvyšuje průtok krve. Zlepšuje tak zásobování tkání
   kyslíkem a živinami, čímž dochází k urychlení regenerace."
-  OPEN: price (shown as "Cena na dotaz"). Maker = Chongqing Xinfeng per the US device database;
+  Price 100 Kč/day (client, 8 Dec). OPEN: Maker = Chongqing Xinfeng per the US device database;
   please confirm from the lamp's label. Its US filing gives 5–25 μm, yours says 2–25 μm; we
   publish yours. The 20–30 cm distance and the burn warning come from US-market documents;
   check them against your manual. Weight and size for pickup: todo #35.
@@ -124,4 +122,4 @@ Deska je při provozu velmi horká, a proto se hlavy lampy nedotýkejte a dodrž
 
 ## Pronájem v Brně
 
-Lampu si vyzvednete osobně v Brně, kde spolu sepíšeme předávací protokol a dostanete návod. Cenu pronájmu vám sdělíme na dotaz. Po vrácení lampu zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+Lampu si vyzvednete v Brně, nebo vám ji doručíme, kde spolu sepíšeme předávací protokol a dostanete návod. Po vrácení lampu zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.

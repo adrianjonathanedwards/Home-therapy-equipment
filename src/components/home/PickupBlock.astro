@@ -4,7 +4,7 @@
  * facts as hairline rows on the right. Address and hours fall back while not
  * known; the map link appears only when set.
  */
-import { PICKUP } from '@/data/site';
+import { DELIVERY, PICKUP } from '@/data/site';
 import { nbsp } from '@/lib/typo';
 
 const address = PICKUP.address ?? PICKUP.addressFallback;
@@ -19,6 +19,7 @@ const hours = PICKUP.hours ?? PICKUP.hoursFallback;
       Přístroj vám osobně předáme v&nbsp;Brně, ukážeme vám, jak se používá, a&nbsp;sepíšeme
       předávací protokol.
     </p>
+    <p class="mt-4 max-w-[34rem] text-inkoust-jemny">{DELIVERY.text}</p>
   </div>
   <dl class="pickup-facts" data-reveal style="--d:120ms">
     <div class="rule-top">

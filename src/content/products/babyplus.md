@@ -23,9 +23,9 @@ summary: Prenatální vzdělávací systém. Malý přehrávač v pouzdře s pá
 metaTitle: null
 metaDescription: >-
   Pronájem BabyPlus v Brně za jednu cenu na celé těhotenství: prenatální přehrávač zvukových
-  lekcí, výrobce jej uvádí od 18. týdne. Osobní vyzvednutí v Brně.
+  lekcí, výrobce jej uvádí od 18. týdne. Vyzvednutí v Brně i doručení.
 images:
-  - src: ../../assets/products/babyplus.jpg
+  - src: ../../assets/products/babyplus.webp
     alt: Bílý oválný přehrávač BabyPlus a měkké bílé pouzdro s nastavitelným pásem a sponou
 variants:
   # [P] "1500/na celé těhotenství"
@@ -39,7 +39,7 @@ deposit: null
 minPeriod: null
 availability: skladem
 availableFrom: null
-# TODO(klient): obsah balení – jsou baterie součástí? (todo #16, #38)
+# Batteries are NOT included (client, 8 Dec 2026).
 inBox:
   - Přehrávač BabyPlus # [P], [F]
   - Látkové pouzdro s nastavitelným pásem # [F], [B] "Comfort Pouch"
@@ -62,7 +62,9 @@ specs:
   - label: Hlasitost
     value: pevně řízená, k dítěti dolehne 45–60 dB # [B]
   - label: Napájení
-    value: baterie, výrobce doporučuje výměnu každých 7–10 dní # [B]
+    value: baterie (nejsou součástí zápůjčky), výrobce doporučuje výměnu každých 7–10 dní # [B]
+  - label: Vrácení
+    value: do 14 dnů po porodu
 manuals: []
 # TODO(klient): varování výrobce z návodu (todo #33)
 safety:
@@ -83,17 +85,20 @@ faq:
       Výrobce doporučuje přehrávat lekce jednu hodinu denně, nejlépe každý den ve stejnou dobu.
       Hlasitost je pevně řízená a podle výrobce ji nelze nastavit příliš hlasitě.
   - q: Jak funguje cena za celé těhotenství?
-    # [P] one flat price; TODO(klient): kdy přístroj vrátit – do kolika dnů po porodu? (todo #38)
+    # [P] one flat price; return deadline: client 8 Dec 2026
     a: >-
-      Platíte jednu cenu za celé těhotenství, ať začnete v kterémkoli týdnu. Kdy přístroj
-      vrátit, vám napíšeme v potvrzení objednávky. Po vrácení přístroj zkontrolujeme
+      Platíte jednu cenu za celé těhotenství, ať začnete v kterémkoli týdnu. Přístroj vraťte
+      do 14 dnů po porodu. Po vrácení přístroj zkontrolujeme
       a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
   - q: Jaké baterie BabyPlus potřebuje?
-    # [B]; TODO(klient): jsou baterie součástí zápůjčky? (todo #38)
+    # [B]; client 8 Dec 2026
     a: >-
       Výrobce doporučuje měnit baterie každých 7–10 dní a používat kvalitní značkové baterie,
-      ne nabíjecí. Slabé baterie mohou přehrávač vrátit na první lekci. Zda jsou baterie
-      součástí zápůjčky, vám napíšeme v potvrzení objednávky.
+      ne nabíjecí. Slabé baterie mohou přehrávač vrátit na první lekci. Baterie nejsou součástí
+      zápůjčky.
+  - q: Jak se BabyPlus mezi zapůjčeními čistí?
+    a: >-
+      Látkový obal pásu vypereme a kontaktní místa vydezinfikujeme.
   - q: Je BabyPlus zdravotnický prostředek?
     # [B] disclaimer
     a: >-
@@ -108,8 +113,7 @@ reviewNotes: >-
   a komunikace" → "prenatální vzdělávací systém, který přes bříško přehrává zvukové lekce
   připomínající tlukot srdce matky". All outcome claims removed; the maker itself says it
   claims no health benefits.
-  OPEN: return deadline after birth, batteries included?, how the pouch is cleaned between
-  customers (todo #37, #38), whether the manual is in Czech (todo #36).
+  OPEN: whether the manual is in Czech (todo #36).
 ---
 
 BabyPlus je prenatální vzdělávací systém. Tvoří ho malý oválný přehrávač, který vložíte do měkkého pouzdra a pásem připevníte na bříško. Přehrávač přehrává zvukové lekce, které podle výrobce připomínají tlukot srdce matky a postupně se zrychlují a jsou složitější.
@@ -124,4 +128,4 @@ Výrobce uvádí, že BabyPlus je výhradně vzdělávací produkt, ne zdravotni
 
 ## Pronájem na celé těhotenství
 
-BabyPlus půjčujeme za jednu cenu na celé těhotenství, takže nemusíte kupovat přístroj, který budete používat jen několik měsíců. Vyzvednete si ho osobně v Brně, kde spolu sepíšeme předávací protokol a dostanete návod. Kdy přístroj vrátit, vám napíšeme v potvrzení objednávky. Po vrácení jej zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+BabyPlus půjčujeme za jednu cenu na celé těhotenství, takže nemusíte kupovat přístroj, který budete používat jen několik měsíců. Vyzvednete si ho v Brně, nebo vám ho doručíme, kde spolu sepíšeme předávací protokol a dostanete návod. Přístroj vraťte do 14 dnů po porodu, baterie nejsou součástí zápůjčky. Látkový obal pásu před dalším zapůjčením vypereme a kontaktní místa vydezinfikujeme. Po vrácení jej zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.

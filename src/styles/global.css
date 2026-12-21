@@ -1,13 +1,14 @@
 @import 'tailwindcss';
 
 /* ==========================================================================
-   Home therapy equipment   global stylesheet, V7 redesign.
+   Home therapy equipment   global stylesheet, teal redesign.
 
-   Direction (client, 2026-12-05): "super clean like Stripe / Apple". White
-   page, near-black type, one grotesk, pill buttons, big radii. Sections that
-   used to be full-width coloured bands are rounded grey boxes inset from the
-   page edge; the "Jak pronájem probíhá" box carries a soft Aurora glow along
-   its top. Motion: block-level reveals only (no split text, no marquees).
+   Direction (client, 2026-12-20): the teal direction (the logo's colours:
+   deep-teal buttons and links, logo-cyan tiles and boxes, teal-tinted ink,
+   the red ECG line), built on the V7 redesign's font, motion and calm
+   layouts: one grotesk, few cards, rounded boxes inset from the page edge,
+   no SaaS-style gradients or glows (client, 2026-12-20), one deep-teal
+   band. Motion: block-level reveals only (no split text, no marquees).
 
    Token NAMES and global class names are unchanged from the first build
    (contracts.md §1–§2), so every component keeps working; their VALUES and
@@ -39,18 +40,18 @@
   --color-*: initial;
 
   --color-papir: #ffffff; /*          page ground                                         */
-  --color-led: #f5f5f7; /*            boxes, photo tiles (Apple grey)                     */
+  --color-led: #e9f9fb; /*            logo's pale cyan   boxes, photo tiles               */
   --color-azur: #5bd9e3; /*           logo cyan   FILL ONLY, never text                  */
-  --color-mor: #0b6e77; /*            links, focus (5.98:1 on papir, 5.48:1 on led)       */
-  --color-mor-tmava: #05535b; /*      link hover, emphasis                                */
-  --color-inkoust: #1d1d1f; /*        text, primary buttons, dark box (16.8:1)            */
-  --color-inkoust-jemny: #6e6e73; /*  secondary text (5.07:1 on papir, 4.67:1 on led)     */
+  --color-mor: #0b6e77; /*            deep teal   buttons, links, focus (5.98:1 / 5.53:1 on led) */
+  --color-mor-tmava: #05535b; /*      hover/active, emphasis text (8.10+:1)               */
+  --color-inkoust: #0f3a40; /*        text, dark teal box (11.42+:1)                      */
+  --color-inkoust-jemny: #45656a; /*  secondary text (5.84+:1 on papir and led)           */
   --color-srdce: #e31e24; /*          logo red   heart/ECG motif ONLY                    */
   --color-chyba: #b3261e; /*          form errors, always with icon + words               */
   --color-uspech: #1d6f38; /*         "skladem", always with glyph                        */
-  --color-linka: rgb(0 0 0 / 0.1); /* hairlines (decorative only)                         */
-  --color-bila: #ffffff; /*           cards and fields inside grey boxes                  */
-  --color-logo: #e9f9fb; /*           the logo mark's own pale-cyan square: Logo.astro ONLY */
+  --color-linka: rgb(15 58 64 / 0.14); /* hairlines (decorative only)                     */
+  --color-bila: #ffffff; /*           cards and fields inside cyan boxes                  */
+  --color-logo: #e9f9fb; /*           the logo mark's own pale-cyan square (same as led): Logo.astro */
 
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -114,8 +115,8 @@
   --radius-pill: 999px; /*        buttons, badges          */
 
   --shadow-*: initial;
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.04), 0 14px 34px -18px rgb(0 0 0 / 0.22);
-  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.06), 0 34px 70px -34px rgb(0 0 0 / 0.35);
+  --shadow-raised: 0 1px 2px rgb(15 58 64 / 0.05), 0 14px 34px -18px rgb(15 58 64 / 0.26);
+  --shadow-float: 0 2px 6px rgb(15 58 64 / 0.07), 0 34px 70px -34px rgb(15 58 64 / 0.4);
 
   --ease-*: initial;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -295,7 +296,7 @@
   input[type='radio'] {
     width: 1.5rem;
     height: 1.5rem;
-    accent-color: var(--color-inkoust);
+    accent-color: var(--color-mor);
   }
 
   input[aria-invalid='true'],
@@ -359,7 +360,7 @@
   }
 
   /*
-   * The grey box (V7): a rounded panel inset from the page edge. Any section
+   * The cyan box: a rounded panel inset from the page edge. Any section
    * that used to be a led band is now this. Two boxes in a row get a gap.
    */
   .section--led,
@@ -379,7 +380,7 @@
     background-color: var(--color-led);
   }
 
-  :is(.section--led, .section--inkoust, .section--navy) + :is(.section--led, .section--inkoust, .section--navy) {
+  :is(.section--led, .section--inkoust, .section--band) + :is(.section--led, .section--inkoust, .section--band) {
     margin-top: 0.75rem;
   }
 
@@ -401,23 +402,7 @@
     color: rgb(255 255 255 / 0.72);
   }
 
-  /*
-   * Grey box with the Aurora glow along its top edge (the "Jak pronájem
-   * probíhá" box). Markup: <section class="section section--led section--aurora">
-   * <AuroraGlow /> …content… </section>. The glow sits behind the content.
-   */
-  .section--aurora,
-  .aurora-host {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
 
-  /*
-   * `.aurora-host`: any card with the glow along its top edge (subpage cards:
-   * price box, "Nevíte si rady?", contact panels …). Markup: <div class="panel
-   * aurora-host"><AuroraGlow size="card" /> …content… </div>.
-   */
 
   /* ---- Buttons --------------------------------------------------------
    * Pills. 48 px minimum target, 56 px for `.btn--lg`. A press scales a hair.
@@ -462,27 +447,27 @@
     padding: 0.75rem 2rem;
   }
 
-  /* Near-black pill. */
+  /* Deep-teal pill, white text (5.98:1). */
   .btn--primary {
-    background-color: var(--color-inkoust);
+    background-color: var(--color-mor);
     color: var(--color-bila);
   }
 
   .btn--primary:hover {
-    background-color: #000;
+    background-color: var(--color-mor-tmava);
     color: var(--color-bila);
-    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.5);
+    box-shadow: 0 10px 30px -12px rgb(11 110 119 / 0.6);
   }
 
-  /* Quiet grey pill. */
+  /* Quiet teal-tinted pill; mor-tmava text keeps 7+:1 on the tint. */
   .btn--secondary {
-    background-color: rgb(0 0 0 / 0.06);
-    color: var(--color-inkoust);
+    background-color: rgb(11 110 119 / 0.09);
+    color: var(--color-mor-tmava);
   }
 
   .btn--secondary:hover {
-    background-color: rgb(0 0 0 / 0.1);
-    color: var(--color-inkoust);
+    background-color: rgb(11 110 119 / 0.16);
+    color: var(--color-mor-tmava);
   }
 
   /* Tertiary: underlined text with the full 48 px target. */
@@ -597,8 +582,8 @@
     }
   }
 
-  /* ---- Panel: a quiet grey tile for a block of facts (V7) -------------
-   * White inside a grey box, or it would vanish.
+  /* ---- Panel: a quiet cyan tile for a block of facts (V7) -------------
+   * White inside a cyan box, or it would vanish.
    */
   .panel {
     display: flex;
@@ -620,9 +605,9 @@
   }
 
   /* ---- Photo tile -----------------------------------------------------
-   * Every device photo sits on the same grey tile, `contain`, never cropped.
+   * Every device photo sits on the same cyan tile, `contain`, never cropped.
    * The image is out of flow so its own size cannot override the ratio.
-   * In a grey box the tile turns white, or it would vanish.
+   * In a cyan box the tile turns white, or it would vanish.
    */
   .tile {
     position: relative;
@@ -712,7 +697,7 @@
     color: rgb(255 255 255 / 0.72);
   }
 
-  /* ---- Lead: the grey intro paragraph under a heading ----------------- */
+  /* ---- Lead: the secondary-colour intro paragraph under a heading ----------------- */
   .lead {
     color: var(--color-inkoust-jemny);
     font-size: var(--text-lead);

@@ -1,13 +1,12 @@
 ---
 /**
- * "Nevíte si rady?" (V7): a grey card with the Aurora glow along its top
- * (white inside a grey box). Phone
+ * "Nevíte si rady?" (V7): a plain cyan card
+ * (white inside a cyan box). Phone
  * and e-mail come from SITE and are shown only when set (never "null").
  * While neither is set (HAS_CONTACT false) the tile must not invite questions
  * nobody can answer (no "napište nám", no Kontakt button): it points to the
  * written explanations instead. contracts §5.
  */
-import AuroraGlow from '@/components/AuroraGlow.astro';
 import { HAS_CONTACT, SITE } from '@/data/site';
 import { nbsp } from '@/lib/typo';
 
@@ -19,13 +18,12 @@ const { heading = 'Nevíte si rady?' } = Astro.props;
 const { telefon, telHref, email } = SITE;
 ---
 
-<aside class="callbox aurora-host">
-  <AuroraGlow size="card" />
+<aside class="callbox">
   <div>
     <h2 class="callbox-h">{nbsp(heading)}</h2>
     {
       HAS_CONTACT ? (
-        <p class="callbox-p">Rádi vám s&nbsp;výběrem přístroje poradíme.</p>
+        <p class="callbox-p">Rádi vám s&nbsp;výběrem přístroje poradíme. Volejte {SITE.telefonHodiny}.</p>
       ) : (
         <p class="callbox-p">
           Jak pronájem probíhá a&nbsp;na co se lidé ptají nejčastěji, najdete na dvou stránkách.

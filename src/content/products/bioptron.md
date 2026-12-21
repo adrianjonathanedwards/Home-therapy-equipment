@@ -11,21 +11,22 @@
 #   [F] the client's photos (Bioptron logo "By Zepter Group"; open case with 7 colour filters)
 name: Biolampa Bioptron
 h1: Pronájem biolampy Bioptron
-# TODO(klient): přesný model Bioptronu pro každou variantu (Pro 1, MedAll, Compact III…) a obsah sady filtrů (todo #14)
+# The client asked for no model, version or maker to be listed (8 Dec 2026).
+# TODO(klient): obsah sady filtrů (todo #14)
 model: null
-manufacturer: Bioptron AG (Zepter Group) # [S], [F]
+manufacturer: null
 category: svetelna-terapie
 order: 40
 summary: Ruční biolampa Bioptron vyzařuje polarizované polychromatické světlo bez UV záření. Varianta s filtrací má navíc soupravu barevných filtrů.
 metaTitle: null
 metaDescription: >-
   Pronájem biolampy Bioptron v Brně: ruční lampa s polarizovaným světlem bez UV,
-  univerzální nebo se soupravou barevných filtrů. Osobní vyzvednutí v Brně.
+  univerzální nebo se soupravou barevných filtrů. Vyzvednutí v Brně i doručení.
 images:
-  - src: ../../assets/products/bioptron-univerzalni.jpg
-    alt: Bílá ruční biolampa Bioptron se zapnutým žlutým světlem
-  - src: ../../assets/products/bioptron-s-filtraci.jpg
-    alt: Biolampa Bioptron a otevřený bílý kufřík se sedmi barevnými filtry
+  - src: ../../assets/products/bioptron-univerzalni.webp
+    alt: Bílá ruční biolampa Bioptron se zapnutým teplým bílým světlem, položená na boku
+  - src: ../../assets/products/bioptron-s-filtraci.webp
+    alt: Biolampa Bioptron a otevřený bílý kufřík s barevnými filtry, zelený filtr leží vedle
 variants:
   # [P] "Biolampa Bioptron univerzální … 130/den"
   - id: univerzalni
@@ -51,7 +52,7 @@ inBox:
   - Návod k použití # [V] 21.3, [P] "vč. návodu"
 # [B]: "BIOPTRON Light Therapy", light characteristics; the maker's health claims are not used.
 intendedUse: >-
-  Výrobce Bioptron AG uvádí biolampu jako přístroj pro světelnou terapii, který vyzařuje
+  Výrobce uvádí biolampu jako přístroj pro světelnou terapii, který vyzařuje
   polarizované, polychromatické a nekoherentní světlo s nízkou energií, bez UV záření. Jak
   a kdy přístroj používat, popisuje návod výrobce.
 specs:
@@ -86,12 +87,6 @@ faq:
       uvádí, že jednotlivé filtry odpovídají různým vlnovým délkám viditelného světla. Souprava
       na naší fotografii má sedm barev v kufříku. Jak filtry používat, popisuje návod, který
       k soupravě dostanete.
-  - q: Jaký model půjčujete – Bioptron Pro 1, MedAll, nebo Compact III?
-    # [B] same light characteristics across models; [V] 3.2 protocol lists the device
-    a: >-
-      Půjčujeme ruční biolampu Bioptron. Přesné označení modelu uvedeme v potvrzení objednávky
-      a v předávacím protokolu. Výrobce uvádí, že se jeho modely liší velikostí a provedením,
-      ale vyzařují světlo se stejnými fyzikálními a technickými vlastnostmi.
   - q: Jak dlouho trvá jedno použití?
     # [B] "One session takes about 4 to 10 minutes once or twice a day."
     a: >-
@@ -113,7 +108,7 @@ reviewNotes: >-
   are the maker's, valid for all its models.
 ---
 
-Biolampa Bioptron je ruční lampa švýcarského výrobce Bioptron AG ze skupiny Zepter. Vyzařuje polarizované a polychromatické světlo o vlnové délce 480–3 400 nm, tedy viditelné světlo a část infračerveného spektra. Podle výrobce světlo neobsahuje UV záření.
+Biolampa Bioptron je ruční lampa. Vyzařuje polarizované a polychromatické světlo o vlnové délce 480–3 400 nm, tedy viditelné světlo a část infračerveného spektra. Podle výrobce světlo neobsahuje UV záření.
 
 ## Dvě varianty
 
@@ -123,8 +118,8 @@ Biolampa Bioptron je ruční lampa švýcarského výrobce Bioptron AG ze skupin
 
 ## Jak se používá
 
-Výrobce uvádí, že lampu držíte kolmo k pokožce ve vzdálenosti přibližně 10 cm a jedno použití trvá asi 4 až 10 minut. Modely Bioptron Pro 1, MedAll nebo Compact III se liší velikostí a provedením, světlo ale podle výrobce mají stejné. Přesný model vám uvedeme v potvrzení objednávky. Výrobce doporučuje poradit se před použitím s lékařem.
+Výrobce uvádí, že lampu držíte kolmo k pokožce ve vzdálenosti přibližně 10 cm a jedno použití trvá asi 4 až 10 minut. Výrobce doporučuje poradit se před použitím s lékařem.
 
 ## Pronájem v Brně
 
-Bioptron půjčujeme na dny, takže si ho můžete vyzkoušet doma, než se rozhodnete o koupi. Vyzvednete si ho osobně v Brně, kde spolu sepíšeme předávací protokol. Po vrácení lampu zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+Bioptron půjčujeme na dny, takže si ho můžete vyzkoušet doma, než se rozhodnete o koupi. Vyzvednete si ho v Brně, nebo vám ho doručíme, kde spolu sepíšeme předávací protokol. Po vrácení lampu zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.

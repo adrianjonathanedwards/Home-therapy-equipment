@@ -1,8 +1,8 @@
 ---
 /**
- * Category tile (V7): a grey rounded tile with the category icon, name, device
+ * Category tile: a cyan rounded tile with the category icon (in a logo-cyan circle), name, device
  * count (correct Czech plural) and the optional "od …" price. The whole tile
- * is one link (the name). Inside a grey box the tile turns white.
+ * is one link (the name). Inside a cyan box the tile turns white.
  * contracts §5.
  */
 import type { CollectionEntry } from 'astro:content';
@@ -27,7 +27,7 @@ const countText = `${count} ${count === 1 ? 'přístroj' : count >= 2 && count <
 ---
 
 <article class="cc">
-  <Icon name={category.data.icon as LucideName} size={32} class="cc-icon" />
+  <span class="cc-icon" aria-hidden="true"><Icon name={category.data.icon as LucideName} size={26} /></span>
   <Heading class="cc-name">
     <a href={categoryUrl(category)} class="link">{nbsp(category.data.name)}</a>
   </Heading>
@@ -61,8 +61,15 @@ const countText = `${count} ${count === 1 ? 'přístroj' : count >= 2 && count <
     outline: 3px solid var(--color-mor);
     outline-offset: 3px;
   }
-  .cc :global(.cc-icon) {
-    margin-bottom: 1.5rem;
+  /* The icon in a logo-cyan circle, as in the teal direction. */
+  .cc-icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-bottom: 1.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-azur);
     color: var(--color-inkoust);
   }
   .cc-name {

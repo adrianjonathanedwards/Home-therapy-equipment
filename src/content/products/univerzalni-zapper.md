@@ -15,7 +15,7 @@ summary: Malý a diskrétní frekvenční generátor napájený 9 V, který prac
 metaTitle: null
 metaDescription: >-
   Pronájem univerzálního zapperu (zapper Dr. Clark) v Brně: malý frekvenční generátor 9 V
-  s takzvanou univerzální frekvencí. Na měsíc, osobní vyzvednutí v Brně.
+  s takzvanou univerzální frekvencí. Na měsíc, vyzvednutí v Brně i doručení.
 # TODO(klient): fotografie univerzálního zapperu (todo #19)
 images: []
 variants:
@@ -30,9 +30,10 @@ deposit: null
 minPeriod: null
 availability: skladem
 availableFrom: null
-# TODO(klient): obsah balení – elektrody, baterie 9 V? (todo #16, #34)
 inBox:
   - Univerzální zapper # [P]
+  - Standardní elektrody # client 8 Dec 2026
+  - Baterie 9 V # client 8 Dec 2026
   - Návod k použití # [V] 21.3
 # [P]; the maker's own statement is not known yet (todo #34), so we point to the manual.
 intendedUse: >-
@@ -66,10 +67,9 @@ faq:
       a je napájený 9 V. [Super Ravo Zapper](/pronajem/super-ravo-zapper) je multifunkční
       generátor, na kterém si frekvenci nastavíte sami v rozsahu 1 Hz – 900 kHz.
   - q: Jaké napájení přístroj potřebuje?
-    # [P] "9V"; TODO(klient): je baterie součástí zápůjčky? (todo #34)
+    # [P] "9V"; client 8 Dec 2026: battery and standard electrodes included
     a: >-
-      Přístroj je napájený 9 V. Zda je baterie součástí zápůjčky, vám napíšeme v potvrzení
-      objednávky.
+      Přístroj je napájený 9 V. Baterie i standardní elektrody jsou součástí zápůjčky.
 related:
   - super-ravo-zapper
   - plazmovy-generator
@@ -95,8 +95,8 @@ Univerzální zapper je nejjednodušší přístroj v naší nabídce frekvenčn
 
 ## Co je dobré vědět
 
-Popisujeme jen, jak přístroj funguje a co dostanete v balení. Výrobce a přesný model uvedeme v potvrzení objednávky a v předávacím protokolu. Žádné účinky vám neslibujeme a přístroj nenahrazuje lékařskou péči. Jak přístroj používat a kdy jej nepoužívat, popisuje návod výrobce, který dostanete při předání.
+Popisujeme jen, jak přístroj funguje a co dostanete v balení. Žádné účinky vám neslibujeme a přístroj nenahrazuje lékařskou péči. Jak přístroj používat a kdy jej nepoužívat, popisuje návod výrobce, který dostanete při předání.
 
 ## Pronájem v Brně
 
-Univerzální zapper půjčujeme na měsíc. Vyzvednete si ho osobně v Brně, kde spolu sepíšeme předávací protokol. Pronájem lze prodloužit, pokud vám potvrdíme dostupnost. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+Univerzální zapper půjčujeme na měsíc. Vyzvednete si ho v Brně, nebo vám ho doručíme, kde spolu sepíšeme předávací protokol. Pronájem lze prodloužit, pokud vám potvrdíme dostupnost. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.

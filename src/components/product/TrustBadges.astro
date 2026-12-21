@@ -1,21 +1,20 @@
 ---
-/** Four trust lines (V7): a small ink icon and words, no circles. contracts §5. */
+/** Four trust lines: the icon in a logo-cyan circle, then the words. No card around them. contracts §5. */
 import Icon from '@/components/Icon.astro';
 import type { LucideName } from '@/components/IconLucide.astro';
 
 /*
  * Every line must be backed by the VOP (or a confirmed client fact):
- *  - personal handover in Brno: VOP 8.1a + the site's pickup-only decision
+ *  - pickup in Brno or delivery: VOP 8.1a, 8.1b; client 8 Dec 2026
  *  - refundable deposit: VOP 6.3
- *  - "Zkontrolováno" (checked before handover): VOP 3.3 ("kontrola při předání/vrácení")
+ *  - contact points disinfected between rentals: client 8 Dec 2026
  *  - manual included: VOP 21.3 ("obdržel návod")
- * "Vyčištěno" and "v češtině" are NOT claimed until the client confirms them
- * (docs/todo-klient.md #36, #37).
+ * "v češtině" is NOT claimed: the lamp manual is German and English only (#36).
  */
 const items: { icon: LucideName; text: string }[] = [
-  { icon: 'hand-heart', text: 'Osobní předání v&nbsp;Brně' },
+  { icon: 'hand-heart', text: 'Vyzvednutí v&nbsp;Brně i&nbsp;doručení' },
   { icon: 'hand-coins', text: 'Vratná kauce' },
-  { icon: 'badge-check', text: 'Zkontrolováno' },
+  { icon: 'badge-check', text: 'Dezinfikované kontaktní body' },
   { icon: 'book-open', text: 'Návod k&nbsp;použití' },
 ];
 ---
@@ -23,8 +22,10 @@ const items: { icon: LucideName; text: string }[] = [
 <ul class="flex flex-wrap gap-x-8 gap-y-3">
   {
     items.map((i) => (
-      <li class="flex min-h-12 items-center gap-2.5 text-inkoust-jemny">
-        <Icon name={i.icon} size={22} class="shrink-0 text-inkoust" />
+      <li class="flex min-h-12 items-center gap-3">
+        <span class="grid size-11 shrink-0 place-items-center rounded-pill bg-azur text-inkoust" aria-hidden="true">
+          <Icon name={i.icon} size={22} />
+        </span>
         <span class="font-medium" set:html={i.text} />
       </li>
     ))

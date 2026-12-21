@@ -2,8 +2,10 @@
 /**
  * /obchodni-podminky: the client's VOP v1.0, transcribed VERBATIM.
  *
- * Legal text: nothing is paraphrased, shortened, corrected or reordered. Only
- * typography differs from the PDF (hard spaces, „…“, en dashes, line-break
+ * Legal text: nothing is paraphrased, shortened or reordered. Corrections agreed
+ * with the client (8 Dec 2026) and NOT yet in the PDF: the article references in
+ * 6.4 and 6.5, the 14-day deadline in 15.1, the provider on the handover form.
+ * Otherwise only typography differs from the PDF (hard spaces, „…“, en dashes, line-break
  * hyphens rejoined). Apparent slips in the source are kept as they are; they
  * are listed in the Legal agent's report for the client.
  *
@@ -16,7 +18,6 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import Icon from '@/components/Icon.astro';
 import { COMPANY, SITE, VOP } from '@/data/site';
@@ -111,11 +112,11 @@ const articles: Article[] = [
       { n: '6.3', text: 'Kauce je vratná, a to za podmínek uvedených v těchto VOP.' },
       {
         n: '6.4',
-        text: 'Kauce bude po vrácení přístroje vypořádána tak, že se z Kauce nejprve odečte „cena za Službu“ dle čl. 7 těchto VOP a následně případné náklady/úhrady dle čl. 10 těchto VOP.',
+        text: 'Kauce bude po vrácení přístroje vypořádána tak, že se z Kauce nejprve odečte „cena za Službu“ dle čl. 7 těchto VOP a následně případné náklady/úhrady dle čl. 14 těchto VOP.',
       },
       {
         n: '6.5',
-        text: 'Pokud náklady dle čl. 10 přesáhnou Kauci, je Zákazník povinen uhradit rozdíl. Pokud budou náklady nižší než Kauce, vrátí Poskytovatel Zákazníkovi zbytek Kauce dle čl. 11.',
+        text: 'Pokud náklady dle čl. 14 přesáhnou Kauci, je Zákazník povinen uhradit rozdíl. Pokud budou náklady nižší než Kauce, vrátí Poskytovatel Zákazníkovi zbytek Kauce dle čl. 15.',
       },
     ],
   },
@@ -311,7 +312,7 @@ const articles: Article[] = [
     clauses: [
       {
         n: '15.1',
-        text: 'Poskytovatel vrátí Zákazníkovi Kauci (po případném odečtu ceny za Službu a nákladů dle těchto VOP), nejpozději do [např. 14] dnů od převzetí přístroje Poskytovatelem a ukončení kontroly stavu a kompletnosti.',
+        text: 'Poskytovatel vrátí Zákazníkovi Kauci (po případném odečtu ceny za Službu a nákladů dle těchto VOP), nejpozději do 14 dnů od převzetí přístroje Poskytovatelem a ukončení kontroly stavu a kompletnosti.',
       },
       {
         n: '15.2',
@@ -477,8 +478,7 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
         {t(`Verze ${VOP.verze} · platné od ${DATUM} · Provozovatel: ${COMPANY.name}, IČO ${COMPANY.ico}`)}
       </p>
 
-      <div class="panel aurora-host mt-8 flex-row flex-wrap items-center gap-4">
-        <AuroraGlow size="card" />
+      <div class="panel mt-8 flex-row flex-wrap items-center gap-4">
         <Icon name="file-text" size={32} class="shrink-0 text-inkoust" />
         <div class="min-w-0 flex-1">
           <p class="font-semibold">Obchodní podmínky ke stažení</p>
@@ -514,7 +514,6 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
         <p>
           {t(`Poskytovatel: ${COMPANY.name}, IČO: ${COMPANY.ico}, sídlo: ${COMPANY.sidlo.ulice}, Brno Stránice, ${COMPANY.sidlo.psc}`)}
         </p>
-        {/* TODO(klient): e-mail a telefon poskytovatele (todo #3/#4); řádky se vykreslí, až budou v site.ts. */}
         {
           (SITE.email || SITE.telefon) && (
             <>
@@ -573,9 +572,11 @@ const anchor = (n: string) => `bod-${n.replace(/\./g, '-')}`;
           <div>
             <p class="font-semibold">Poskytovatel:</p>
             <p>
-              Home heeling equipment<br />
+              {COMPANY.name}<br />
               {COMPANY.sidlo.ulice},<br />
               {t(`Brno Stránice, ${COMPANY.sidlo.psc}`)}
+              {SITE.telefon && <><br />{t(`telefon: ${SITE.telefon}`)}</>}
+              {SITE.email && <><br />e-mail: {SITE.email}</>}
             </p>
           </div>
           <div>

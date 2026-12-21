@@ -2,19 +2,18 @@
 /**
  * /jak-to-funguje: the rental process in detail. Every rental fact is the
  * VOP v1.0's (contracts §5.1 "Facts you may state"), each with a link to its
- * clause on /obchodni-podminky. Pickup in Brno only; no delivery is mentioned.
+ * clause on /obchodni-podminky. Pickup in Brno or delivery (DELIVERY in site.ts).
  *
  * Clauses cited: 2.2, 4.1, 4.2, 5.1, 5.3, 6.1, 6.3, 6.4, 7, 8.1a, 8.2, 8.3, 9.1,
  * 9.2, 9.5, 10.4, 11.1–11.3, 12.1–12.3, 13, 14.1, 15, 16.1–16.4.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import HowItWorks from '@/components/product/HowItWorks.astro';
 import FaqList from '@/components/product/FaqList.astro';
 import Disclaimer from '@/components/product/Disclaimer.astro';
 import CallBox from '@/components/product/CallBox.astro';
-import { PICKUP } from '@/data/site';
+import { DELIVERY, PICKUP } from '@/data/site';
 import { getGlobalFaq, absoluteUrl, orderUrl } from '@/lib/content';
 import { breadcrumbs, faqPage } from '@/lib/jsonld';
 import { nbsp } from '@/lib/typo';
@@ -41,7 +40,7 @@ const V = (id: string) => `/obchodni-podminky#${id}`;
 const toc = [
   { id: 'objednavka', label: 'Objednávka a potvrzení' },
   { id: 'cena-a-kauce', label: 'Cena a kauce' },
-  { id: 'vyzvednuti', label: 'Vyzvednutí a předání v Brně' },
+  { id: 'vyzvednuti', label: 'Vyzvednutí, doručení a předání' },
   { id: 'behem-zapujceni', label: 'Během zapůjčení' },
   { id: 'vraceni', label: 'Vrácení přístroje' },
   { id: 'zruseni', label: 'Zrušení objednávky' },
@@ -51,7 +50,7 @@ const toc = [
 
 <BaseLayout
   title="Jak pronájem přístrojů funguje"
-  description="Jak si pronajmete přístroj: objednávka, potvrzení, kauce, osobní vyzvednutí v Brně, vrácení a zrušení. Vše podle našich obchodních podmínek."
+  description="Jak si pronajmete přístroj: objednávka, potvrzení, kauce, vyzvednutí v Brně nebo doručení, vrácení a zrušení. Vše podle našich obchodních podmínek."
   jsonld={ld}
 >
   <section class="section pt-4 md:pt-6">
@@ -60,14 +59,13 @@ const toc = [
       <div class="max-w-prose">
         <h1 class="text-title-l" data-reveal>Jak pronájem přístrojů funguje</h1>
         <p class="lead mt-5" data-reveal style="--d:80ms">
-          {nbsp('Přístroj si objednáte přes krátký formulář, vyzvednete ho osobně v Brně a po skončení pronájmu ho vrátíte. Níže je celý postup podle našich obchodních podmínek, u každého bodu s odkazem na příslušný článek.')}
+          {nbsp('Přístroj si objednáte přes krátký formulář, vyzvednete ho v Brně nebo vám ho doručíme a po skončení pronájmu ho vrátíte. Níže je celý postup podle našich obchodních podmínek, u každého bodu s odkazem na příslušný článek.')}
         </p>
       </div>
     </div>
   </section>
 
-  <section class="section section--led section--aurora">
-    <AuroraGlow />
+  <section class="section section--led">
     <div class="wrap">
       <HowItWorks variant="full" heading="Čtyři kroky" more={null} />
     </div>
@@ -85,7 +83,7 @@ const toc = [
       <div id="objednavka" class="prose scroll-mt-24">
         <h2>{nbsp('Objednávka a potvrzení')}</h2>
         <p>
-          {nbsp('V objednávce vyberete přístroj, požadovaný den vyzvednutí a délku pronájmu a uvedete kontakt na sebe. Objednáním vyjadřujete závazný zájem o zapůjčení')}
+          {nbsp('V objednávce vyberete přístroj, požadovaný termín, způsob převzetí a délku pronájmu a uvedete kontakt na sebe. Objednáním vyjadřujete závazný zájem o zapůjčení')}
           {' '}(<a href={V('bod-4-1')}>bod 4.1</a>).
         </p>
         <p>
@@ -106,23 +104,24 @@ const toc = [
           {' '}(<a href={V('bod-5-3')}>bod 5.3</a>).
         </p>
         <p>
-          {nbsp('K zapůjčení můžeme požadovat vratnou kauci. Její výše se liší podle přístroje a uvedeme ji v potvrzení objednávky')}
+          {nbsp('K zapůjčení můžeme požadovat vratnou kauci, kterou skládáte předem. Její výše se liší podle přístroje a uvedeme ji v potvrzení objednávky')}
           {' '}(<a href={V('bod-6-1')}>body 6.1 a&nbsp;6.3 obchodních podmínek</a>).
         </p>
         <p>
           {nbsp('Po vrácení přístroje kauci vyúčtujeme. Nejprve se z ní odečte cena pronájmu, potom případné náklady za poškození nebo chybějící příslušenství. Zbytek vám vrátíme po kontrole přístroje')}
           {' '}(<a href={V('bod-6-4')}>bod 6.4 obchodních podmínek</a>, články 7 a&nbsp;15).
-          {' '}{nbsp('Lhůtu pro vrácení zbytku vám napíšeme v potvrzení objednávky.')}
+          {' '}{nbsp('Zbytek vrátíme nejpozději do 14 dnů od převzetí přístroje a ukončení kontroly.')}
+          {' '}(<a href={V('bod-15-1')}>bod 15.1</a>)
         </p>
-        {/* TODO(klient): lhůta pro vrácení kauce (VOP 15.1 má jen vzor "[např. 14] dnů"); neslibujeme žádnou lhůtu. */}
       </div>
 
       <div id="vyzvednuti" class="prose scroll-mt-24">
-        <h2>{nbsp('Vyzvednutí a předání v Brně')}</h2>
+        <h2>{nbsp('Vyzvednutí, doručení a předání')}</h2>
         <p>
-          {nbsp('Přístroje půjčujeme k osobnímu vyzvednutí v Brně. Při předání spolu sepíšeme předávací protokol, ve kterém je přístroj, příslušenství a jeho stav')}
+          {nbsp('Přístroj si vyzvednete v Brně, nebo vám ho doručíme. Při předání spolu sepíšeme předávací protokol, ve kterém je přístroj, příslušenství a jeho stav')}
           {' '}(<a href={V('bod-8-1-a')}>body 8.1 a&nbsp;8.2 obchodních podmínek</a>).
         </p>
+        <p>{DELIVERY.text}</p>
         <ul>
           <li><strong>Kde:</strong> {nbsp(PICKUP.address ?? PICKUP.addressFallback)}</li>
           <li><strong>Kdy:</strong> {nbsp(PICKUP.hours ?? PICKUP.hoursFallback)}</li>
@@ -201,8 +200,7 @@ const toc = [
           <p><a class="link" href="/caste-dotazy">Všechny časté dotazy</a></p>
           <div class="grid gap-4 md:grid-cols-2">
             <CallBox />
-            <aside class="panel aurora-host">
-              <AuroraGlow size="card" />
+            <aside class="panel">
               <h2 class="text-title-s font-semibold">Obchodní podmínky</h2>
               <p class="text-inkoust-jemny">{nbsp('Celé znění podmínek najdete na jedné stránce, včetně možnosti stažení v PDF.')}</p>
               <p class="mt-2"><a class="link" href="/obchodni-podminky">Obchodní podmínky</a></p>

@@ -5,7 +5,6 @@
  * and e-mail are null.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import Icon from '@/components/Icon.astro';
 import { COMPANY, PICKUP, SITE } from '@/data/site';
@@ -32,13 +31,12 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
       <div class="max-w-prose">
         <h1 class="text-title-l" data-reveal>Kontakt</h1>
         <p class="lead mt-5" data-reveal style="--d:80ms">
-          {nbsp('Přístroje půjčujeme k osobnímu vyzvednutí v Brně. Tady najdete, kdo jsme a kde si přístroj převezmete.')}
+          {nbsp('Přístroje si vyzvednete v Brně, nebo vám je doručíme. Tady najdete, kdo jsme a kde si přístroj převezmete.')}
         </p>
       </div>
 
       <div class="mt-4 grid gap-4 md:grid-cols-2" data-reveal style="--d:160ms">
-        <section class="panel aurora-host" aria-labelledby="napsat-nadpis">
-          <AuroraGlow size="card" />
+        <section class="panel" aria-labelledby="napsat-nadpis">
           <h2 id="napsat-nadpis" class="text-title-s font-semibold">Jak se s&nbsp;námi spojíte</h2>
           {
             hasDirect ? (
@@ -47,6 +45,7 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
                   <li class="flex items-center gap-3">
                     <Icon name="phone" class="shrink-0 text-inkoust" />
                     {SITE.telHref ? <a href={`tel:${SITE.telHref}`}>{nbsp(SITE.telefon)}</a> : <span>{nbsp(SITE.telefon)}</span>}
+                    <span class="text-inkoust-jemny">{SITE.telefonHodiny}</span>
                   </li>
                 )}
                 {SITE.email && (
@@ -65,11 +64,9 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
               </>
             )
           }
-          {/* TODO(klient): telefon a e-mail (todo #3, #4); do té doby odkaz na objednávku. */}
         </section>
 
-        <section class="panel aurora-host" aria-labelledby="vyzvednuti-nadpis">
-          <AuroraGlow size="card" />
+        <section class="panel" aria-labelledby="vyzvednuti-nadpis">
           <h2 id="vyzvednuti-nadpis" class="text-title-s font-semibold">Vyzvednutí v&nbsp;Brně</h2>
           <ul class="grid gap-3">
             <li class="flex gap-3">
@@ -89,7 +86,6 @@ const hasDirect = Boolean(SITE.telefon || SITE.email);
             )
           }
           <p class="text-inkoust-jemny">{nbsp('Při předání spolu sepíšeme předávací protokol. Postup najdete na stránce')}{' '}<a href="/jak-to-funguje">Jak to funguje</a>.</p>
-          {/* TODO(klient): adresa, hodiny a odkaz na mapu výdejního místa (todo #1, #2). */}
         </section>
       </div>
 

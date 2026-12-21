@@ -19,8 +19,7 @@
  *   6.3  the deposit is refundable
  *   8.1a handover in person (výdejní místo / agreed date); 8.2 handover protocol
  *   19.1 communication by e-mail, phone or in writing
- * TODO(klient): response time, payment method (VOP 5.3 defers to the contract)
- * and the deposit refund deadline (VOP 15.1 still has the placeholder "[např. 14] dnů")
+ * TODO(klient): response time and payment method (VOP 5.3 defers to the contract)
  * are not stated anywhere on the form until the client supplies them.
  */
 import type { CollectionEntry } from 'astro:content';
@@ -172,7 +171,7 @@ const povinne = 'font-normal text-inkoust-jemny';
     <div class="grid gap-6 sm:grid-cols-2">
       <div class="grid content-start gap-2">
         <label for={f('vyzvednuti')} class="font-semibold">
-          Kdy si přístroj vyzvednete <span class={povinne}>(povinné)</span>
+          Od kdy ho potřebujete <span class={povinne}>(povinné)</span>
         </label>
         <input
           id={f('vyzvednuti')}
@@ -201,6 +200,25 @@ const povinne = 'font-normal text-inkoust-jemny';
         />
         <p id={f('delka-napoveda')} class="text-caption text-inkoust-jemny">Například 14&nbsp;dní.</p>
       </div>
+    </div>
+
+    <fieldset class="grid gap-2">
+      <legend class="mb-2 font-semibold">Jak přístroj převezmete</legend>
+      <label class="flex min-h-12 items-center gap-3">
+        <input type="radio" name="prevzeti" value="Vyzvednutí v Brně" checked class="size-5 shrink-0" />
+        <span>Vyzvednu si ho v&nbsp;Brně</span>
+      </label>
+      <label class="flex min-h-12 items-center gap-3">
+        <input type="radio" name="prevzeti" value="Doručení" class="size-5 shrink-0" />
+        <span>Chci doručit (cenu sdělíme s&nbsp;nabídkou)</span>
+      </label>
+    </fieldset>
+
+    <div class="grid gap-2">
+      <label for={f('adresa')} class="font-semibold">
+        Adresa pro doručení <span class={povinne}>(nepovinné)</span>
+      </label>
+      <input id={f('adresa')} name="adresa_doruceni" type="text" autocomplete="street-address" />
     </div>
 
     <div class="grid gap-6 sm:grid-cols-2">
@@ -271,7 +289,7 @@ const povinne = 'font-normal text-inkoust-jemny';
             Ozveme se vám e-mailem nebo telefonicky. Při potvrzení uvedeme přístroj, dobu zapůjčení, cenu
             a&nbsp;kauci.
           </li>
-          <li>Přístroj předáme osobně v&nbsp;Brně a&nbsp;o&nbsp;předání sepíšeme protokol.</li>
+          <li>Přístroj si vyzvednete v&nbsp;Brně, nebo vám ho doručíme. O&nbsp;předání sepíšeme protokol.</li>
         </ul>
         <p>
           {SOUHLAS.osobniUdaje.pred}<a href={SOUHLAS.osobniUdaje.href}>{SOUHLAS.osobniUdaje.odkaz}</a>{

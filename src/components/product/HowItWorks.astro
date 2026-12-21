@@ -2,12 +2,12 @@
 /**
  * "Jak pronájem probíhá" (V7): a heading row (heading left, a link right),
  * then four steps in columns, each under a hairline with a big number.
- * Made to sit in the Aurora box:
- *   <section class="section section--led section--aurora"><AuroraGlow /><div class="wrap"><HowItWorks /></div></section>
+ * Made to sit in a cyan box:
+ *   <section class="section section--led"><div class="wrap"><HowItWorks /></div></section>
  *
- * Steps: Vyberte přístroj → Odešlete objednávku → Vyzvedněte v Brně → Vraťte
+ * Steps: Vyberte přístroj → Odešlete objednávku → Převezměte přístroj → Vraťte
  * přístroj (kauce se vyúčtuje, VOP 6.3/6.4). One neutral sentence each; no
- * times, payment methods or delivery are promised. contracts §5.
+ * times or payment methods are promised. contracts §5.
  */
 import { nbsp } from '@/lib/typo';
 
@@ -37,11 +37,11 @@ const steps: { title: string; text: string }[] = [
   },
   {
     title: 'Odešlete objednávku',
-    text: 'Vyplňte krátký formulář s&nbsp;přístrojem a&nbsp;požadovaným dnem vyzvednutí.',
+    text: 'Vyplňte krátký formulář s&nbsp;přístrojem a&nbsp;požadovaným termínem.',
   },
   {
-    title: 'Vyzvedněte v&nbsp;Brně',
-    text: 'Přístroj si převezmete osobně v&nbsp;Brně.',
+    title: 'Převezměte přístroj',
+    text: 'Vyzvednete si ho v&nbsp;Brně, nebo vám ho doručíme.',
   },
   {
     title: 'Vraťte přístroj',

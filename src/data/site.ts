@@ -42,21 +42,16 @@ export const SITE = {
   tagline: `Půjčujeme specializované terapeutické přístroje pro domácí použití, bez složitého vyřizování.`,
 
   /**
-   * Customer phone, displayed in Czech convention ("+420 6xx xxx xxx", hard
-   * spaces); `telHref` is the dialable form ("+4206xxxxxxxx") for `tel:` links.
-   * Set both together.
-   * TODO(klient): phone number (docs/todo-klient.md #3). While null, the phone
-   * is hidden everywhere and "Zavolat" links go to /kontakt.
+   * Customer phone, displayed in Czech convention; `telHref` is the dialable
+   * form for `tel:` links. Set both together. Client, 8 Dec 2026.
    */
-  telefon: null as string | null,
-  telHref: null as string | null,
+  telefon: `+420${NB}725${NB}748${NB}026` as string | null,
+  telHref: '+420725748026' as string | null,
+  /** When the phone is answered. Not the pickup hours. */
+  telefonHodiny: `po–pá 8–16${NB}h`,
 
-  /**
-   * Customer e-mail.
-   * TODO(klient): e-mail address (docs/todo-klient.md #4). While null it is
-   * hidden; /kontakt points to the order form instead.
-   */
-  email: null as string | null,
+  /** Customer and GDPR e-mail. Client, 8 Dec 2026. */
+  email: 'info@hometherapyequipment.cz' as string | null,
 } as const;
 
 /**
@@ -89,7 +84,7 @@ export const COMPANY = {
 } as const;
 
 /* -------------------------------------------------------------------------- */
-/* Pickup (the only fulfilment method, docs/00-brief.md)                      */
+/* Pickup and delivery                                                        */
 /* -------------------------------------------------------------------------- */
 
 /*
@@ -97,27 +92,23 @@ export const COMPANY = {
  * that way (`PICKUP.hours`).
  */
 export const PICKUP = {
-  /** City is known: pickup is in Brno only (docs/todo-klient.md #6). */
   city: 'Brno',
-  /**
-   * Street address of the výdejní místo, one line ("Ulice 12, 602 00 Brno").
-   * TODO(klient): pickup address in Brno (docs/todo-klient.md #1).
-   */
-  address: null as string | null,
-  /**
-   * Opening / pickup hours, one human-readable line ("po–pá 9–17 h").
-   * TODO(klient): pickup hours (docs/todo-klient.md #2).
-   */
-  hours: null as string | null,
-  /**
-   * Link that OPENS a map (mapy.com); nothing is embedded (CSP frame-src 'none').
-   * TODO(klient): map link for the pickup address (docs/todo-klient.md #1).
-   */
-  mapUrl: null as string | null,
+  /** Street address of the výdejní místo, one line. */
+  address: `Hády${NB}2, 614${NB}00 Brno` as string | null,
+  /** Pickup hours, one human-readable line. */
+  hours: 'po domluvě' as string | null,
+  /** Link that OPENS a map (mapy.com); nothing is embedded (CSP frame-src 'none'). */
+  mapUrl: 'https://mapy.com/fnc/v1/search?query=H%C3%A1dy%202%2C%20614%2000%20Brno' as string | null,
   /** Rendered while `address` is null. */
   addressFallback: `Brno – přesnou adresu sdělíme při potvrzení objednávky`,
   /** Rendered while `hours` is null. */
   hoursFallback: 'po domluvě',
+} as const;
+
+/** Delivery exists besides pickup; it is priced per offer. Client, 8 Dec 2026. */
+export const DELIVERY = {
+  short: `Doručení do 48${NB}hodin`,
+  text: `Přístroj vám můžeme také doručit, a${NB}to do 48${NB}hodin. Cena doručení závisí na službě, přístroji, místě a${NB}čase a${NB}sdělíme ji spolu s${NB}nabídkou.`,
 } as const;
 
 /* -------------------------------------------------------------------------- */

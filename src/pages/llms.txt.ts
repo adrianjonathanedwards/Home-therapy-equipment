@@ -18,7 +18,7 @@ export const GET: APIRoute = async () => {
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
 
   const summary = plain(
-    `Půjčovna domácích terapeutických přístrojů provozovaná společností ${COMPANY.name} (IČO ${COMPANY.ico}, sídlo ${COMPANY.sidlo.text}). Přístroje se půjčují k osobnímu vyzvednutí v Brně; objednávka se odesílá přes formulář na webu. Nabídka zahrnuje frekvenční a světelnou terapii, magnetoterapii a přístroj pro těhotné. Web popisuje přístroje a to, k čemu je určuje výrobce; přístroje nenahrazují lékařskou péči.`,
+    `Půjčovna domácích terapeutických přístrojů provozovaná společností ${COMPANY.name} (IČO ${COMPANY.ico}, sídlo ${COMPANY.sidlo.text}). Přístroje se půjčují s osobním vyzvednutím v Brně nebo s doručením; objednávka se odesílá přes formulář na webu. Nabídka zahrnuje frekvenční a světelnou terapii, magnetoterapii a přístroj pro těhotné. Web popisuje přístroje a to, k čemu je určuje výrobce; přístroje nenahrazují lékařskou péči.`,
   );
 
   const lines: string[] = [
@@ -41,7 +41,7 @@ export const GET: APIRoute = async () => {
     '',
     '## Jak pronájem funguje',
     '',
-    `- [Jak to funguje](${absoluteUrl('/jak-to-funguje')}): postup od objednávky přes osobní vyzvednutí v Brně po vrácení a vyúčtování kauce`,
+    `- [Jak to funguje](${absoluteUrl('/jak-to-funguje')}): postup od objednávky přes vyzvednutí nebo doručení po vrácení a vyúčtování kauce`,
     `- [Časté dotazy](${absoluteUrl('/caste-dotazy')}): odpovědi k pronájmu, kauci, vyzvednutí a přístrojům`,
     `- [Obchodní podmínky](${absoluteUrl('/obchodni-podminky')}): úplné znění podmínek zapůjčení`,
     `- [Kontakt](${absoluteUrl('/kontakt')}): provozovatel a místo vyzvednutí`,

@@ -1,14 +1,16 @@
 ---
 /**
- * Homepage (V7). Sections: plain hero (headline, lead, CTAs, trust line), the
- * range, how it works (grey box with the Aurora glow), categories, why rent
- * (the navy grain panel that widens on scroll), FAQ teaser (grey box), pickup,
- * closing with the call box. No JS of its own besides the two effects. Facts follow contracts §5.1.
+ * Homepage (teal redesign). Sections: hero (headline, lead, CTAs beside the
+ * photo collage, trust line below), the ECG line and the range, how it works
+ * (cyan box), categories, why rent (the teal band
+ * that widens on scroll), FAQ teaser (cyan box), pickup, closing with the call
+ * box. No JS of its own besides the two effects. Facts follow contracts §5.1.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import AuroraGlow from '@/components/AuroraGlow.astro';
-import GrainPanel from '@/components/GrainPanel.astro';
+import TealBand from '@/components/TealBand.astro';
 import TrustBadges from '@/components/product/TrustBadges.astro';
+import HeroCollage from '@/components/home/HeroCollage.astro';
+import EcgDivider from '@/components/decor/EcgDivider.astro';
 import CategoryCard from '@/components/product/CategoryCard.astro';
 import ProductCard from '@/components/product/ProductCard.astro';
 import HowItWorks from '@/components/product/HowItWorks.astro';
@@ -37,6 +39,12 @@ const cats = categories.map((category) => {
   return { category, count: inCat.length, from: cheapest ? fromPrice(cheapest, { od: inCat.length > 1 ? 'always' : 'auto' }) : undefined };
 });
 
+// Collage: chosen by slug (large tile first), not by collection order.
+const COLLAGE_SLUGS = ['plazmovy-generator', 'babyplus', 'infracervena-lampa-tdp-cq-36'];
+const collage = COLLAGE_SLUGS.map((slug) => products.find((p) => p.id === slug)).filter(
+  (p): p is Product => Boolean(p && p.data.images[0]),
+);
+
 const why: { title: string; text: string }[] = [
   {
     title: 'Vyzkoušíte, než se rozhodnete',
@@ -51,37 +59,42 @@ const why: { title: string; text: string }[] = [
     text: 'Po skončení pronájmu přístroj vrátíte a doma vám nezabírá místo.',
   },
   {
-    title: 'Osobní předání s návodem',
-    text: 'Přístroj vám v Brně osobně předáme a ukážeme vám, jak se s ním zachází.',
+    title: 'Předání s návodem',
+    text: 'Přístroj si vyzvednete v Brně, nebo vám ho doručíme. Dostanete k němu návod.',
   },
 ];
 ---
 
 <BaseLayout
   title="Pronájem terapeutických přístrojů v Brně"
-  description="Půjčte si terapeutický přístroj pro domácí použití. Ceny jsou uvedené předem, přístroj si převezmete osobně v Brně a dostanete k němu návod v češtině."
+  description="Půjčte si terapeutický přístroj pro domácí použití. Ceny jsou uvedené předem, přístroj si vyzvednete v Brně, nebo vám ho doručíme."
 >
   <section class="hero">
     <div class="wrap hero-in">
-      <h1 class="hero-h" data-reveal>
-        Pronájem terapeutických přístrojů pro domácí použití v&nbsp;Brně
-      </h1>
-      <p class="lead hero-lead" data-reveal style="--d:80ms">
-        Půjčujeme specializované terapeutické přístroje pro domácí použití, bez složitého vyřizování. Stačí krátká
-        objednávka.
-      </p>
-      <div class="hero-cta" data-reveal style="--d:160ms">
-        <a href="/pronajem" class="btn btn--primary btn--lg w-full sm:w-auto">Vybrat přístroj</a>
-        <a href="/jak-to-funguje" class="link">Jak to funguje</a>
+      <div>
+        <h1 class="hero-h" data-reveal>
+          Pronájem terapeutických přístrojů pro domácí použití v&nbsp;Brně
+        </h1>
+        <p class="lead hero-lead" data-reveal style="--d:80ms">
+          Půjčujeme specializované terapeutické přístroje pro domácí použití, bez složitého vyřizování. Stačí krátká
+          objednávka.
+        </p>
+        <div class="hero-cta" data-reveal style="--d:160ms">
+          <a href="/pronajem" class="btn btn--primary btn--lg w-full sm:w-auto">Vybrat přístroj</a>
+          <a href="/jak-to-funguje" class="link">Jak to funguje</a>
+        </div>
       </div>
-      <div class="hero-trust" data-reveal style="--d:240ms">
-        <TrustBadges />
-      </div>
+      {/* Not revealed: its first photo is the likely LCP element. */}
+      <HeroCollage products={collage} />
+    </div>
+    <div class="wrap hero-trust" data-reveal style="--d:240ms">
+      <TrustBadges />
     </div>
   </section>
 
   <section class="section pt-0" aria-labelledby="nabidka">
     <div class="wrap">
+      <EcgDivider class="mb-14 lg:mb-20" />
       <div class="sec-head" data-reveal>
         <h2 id="nabidka" class="text-title-l">Z&nbsp;naší nabídky</h2>
         <a href="/pronajem" class="link">Všechny přístroje</a>
@@ -98,8 +111,7 @@ const why: { title: string; text: string }[] = [
     </div>
   </section>
 
-  <section class="section section--led section--aurora">
-    <AuroraGlow />
+  <section class="section section--led">
     <div class="wrap">
       <HowItWorks variant="full" />
     </div>
@@ -122,7 +134,7 @@ const why: { title: string; text: string }[] = [
     </div>
   </section>
 
-  <GrainPanel labelledby="proc-pujcit">
+  <TealBand labelledby="proc-pujcit">
     <h2 id="proc-pujcit" class="max-w-[22ch] text-title-l" data-reveal>
       Proč si přístroj půjčit, a&nbsp;ne koupit
     </h2>
@@ -136,7 +148,7 @@ const why: { title: string; text: string }[] = [
         ))
       }
     </ul>
-  </GrainPanel>
+  </TealBand>
 
   <section class="section section--led" aria-labelledby="faq-uvod-h">
     <div class="wrap grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
@@ -188,14 +200,21 @@ const why: { title: string; text: string }[] = [
       padding-block: 5.5rem 6.5rem;
     }
   }
+  /* Text left, the photo collage right from lg; stacked on phones. */
   .hero-in {
     display: grid;
-    justify-items: center;
-    text-align: center;
+    gap: 2.5rem;
+  }
+  @media (width >= 64rem) {
+    .hero-in {
+      grid-template-columns: 1.05fr 1fr;
+      align-items: center;
+      gap: 4rem;
+    }
   }
   .hero-h {
-    max-width: 21ch;
-    font-size: clamp(2.5rem, 1.3rem + 3.8vw, 4.75rem);
+    max-width: 16ch;
+    font-size: clamp(2.5rem, 1.3rem + 3vw, 4.25rem);
     font-weight: var(--font-weight-heavy);
     line-height: 1.02;
     letter-spacing: -0.04em;
@@ -209,17 +228,20 @@ const why: { title: string; text: string }[] = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
     gap: 1rem 2rem;
     width: 100%;
     margin-top: 2.25rem;
   }
   .hero-trust {
-    display: flex;
-    justify-content: center;
-    margin-top: 3.5rem;
+    margin-top: 3rem;
   }
-  .hero-trust :global(ul) {
+  @media (width >= 64rem) {
+    .hero-trust {
+      margin-top: 4rem;
+    }
+  }
+  /* The closing block keeps its centred buttons. */
+  .closing .hero-cta {
     justify-content: center;
   }
   .closing {

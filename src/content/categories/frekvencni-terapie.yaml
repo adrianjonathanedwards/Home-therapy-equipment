@@ -6,15 +6,15 @@ h1: Pronájem přístrojů pro frekvenční terapii
 # metaTitle: optional override; default "{h1} v Brně" from src/lib/seo.ts
 metaDescription: >-
   Pronájem frekvenčních generátorů v Brně: plazmový generátor bez PC nebo s PC,
-  Super Ravo Zapper a univerzální zapper. Cena za den nebo měsíc, osobní vyzvednutí.
+  Super Ravo Zapper a univerzální zapper. Cena za den nebo měsíc, i s doručením.
 # [P] devices and rental units; [V] 4.2, 8.2, 6.4, 9.5; [Z] "není zdravotnický prostředek" /
 # "Nedeklarujeme …, že Super Ravo Zapper je zdravotnický prostředek"
 intro: |
   Frekvenční generátory jsou přístroje, které vytvářejí elektrický signál nebo pole o nastavené frekvenci. Půjčujeme tři: univerzální zapper, Super Ravo Zapper a plazmový generátor.
 
-  Zappery půjčujeme na měsíc, plazmový generátor na jednotlivé dny. Výrobci Super Ravo Zapperu i plazmových generátorů RPZ uvádějí, že nejde o zdravotnické prostředky. Na stránkách přístrojů proto popisujeme jen to, jak fungují a co dostanete v balení. Žádné účinky neslibujeme a přístroje nenahrazují lékařskou péči.
+  Zappery půjčujeme na měsíc, plazmový generátor na jednotlivé dny. Výrobci Super Ravo Zapperu i plazmového generátoru uvádějí, že nejde o zdravotnické prostředky. Na stránkách přístrojů proto popisujeme jen to, jak fungují a co dostanete v balení. Žádné účinky neslibujeme a přístroje nenahrazují lékařskou péči.
 
-  Pronájem probíhá jednoduše. Vyberete přístroj a odešlete objednávku. Jakmile ji potvrdíme, domluvíme termín a přístroj si vyzvednete osobně v Brně. Při předání spolu sepíšeme předávací protokol a dostanete návod. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+  Pronájem probíhá jednoduše. Vyberete přístroj a odešlete objednávku. Jakmile ji potvrdíme, domluvíme termín a přístroj si vyzvednete v Brně, nebo vám ho doručíme. Při předání spolu sepíšeme předávací protokol a dostanete návod. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
 
   Pronájem dává smysl, když přístroj potřebujete jen na omezenou dobu nebo si ho chcete vyzkoušet doma, než se rozhodnete o koupi. Platíte jen za dobu, po kterou ho máte.
 icon: waves
@@ -29,7 +29,7 @@ faq:
   - q: Jsou frekvenční generátory zdravotnické prostředky?
     # [Z]; [V] 9.5, 10.4
     a: >-
-      Výrobci Super Ravo Zapperu i plazmových generátorů RPZ uvádějí, že nejde o zdravotnické
+      Výrobci Super Ravo Zapperu i plazmového generátoru uvádějí, že nejde o zdravotnické
       prostředky. Pronájmem vám zajišťujeme přístroj pro domácí použití podle návodu, bez
       zaručených účinků ([obchodní podmínky, bod 10.4](/obchodni-podminky#bod-10-4)).
   - q: Který přístroj si mám vybrat?

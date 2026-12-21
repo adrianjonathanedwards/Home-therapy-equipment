@@ -9,7 +9,6 @@
  * 6.3 (refundable deposit), 13 (return).
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import OrderForm from '@/components/OrderForm.astro';
 import { HAS_CONTACT } from '@/data/site';
@@ -26,16 +25,16 @@ const crumbs = [
 const ld = breadcrumbs(crumbs.map((c) => ({ name: c.name, url: c.href })));
 
 const steps = [
-  { t: 'Vyberte přístroj', d: 'Vyplňte formulář: přístroj, termín vyzvednutí a kontakt na vás.' },
+  { t: 'Vyberte přístroj', d: 'Vyplňte formulář: přístroj, termín, způsob převzetí a kontakt na vás.' },
   { t: 'Odešlete objednávku', d: 'Objednávku potvrdíme a sdělíme vám podmínky zapůjčení včetně kauce.' },
-  { t: 'Vyzvedněte v Brně', d: 'Přístroj vám osobně předáme a sepíšeme předávací protokol.' },
+  { t: 'Převezměte přístroj', d: 'Vyzvednete si ho v Brně, nebo vám ho doručíme. Sepíšeme předávací protokol.' },
   { t: 'Vraťte přístroj', d: 'Po vrácení přístroj zkontrolujeme, z kauce odečteme cenu pronájmu a zbytek vám vrátíme.' },
 ];
 ---
 
 <BaseLayout
   title="Objednávka pronájmu"
-  description="Objednejte pronájem terapeutického přístroje k osobnímu vyzvednutí v Brně. Vyplňte krátký formulář s přístrojem a termínem, objednávku vám potvrdíme."
+  description="Objednejte pronájem terapeutického přístroje s vyzvednutím v Brně nebo doručením. Vyplňte krátký formulář s přístrojem a termínem, objednávku vám potvrdíme."
   jsonld={ld ?? undefined}
 >
   <section class="section pt-4 md:pt-6">
@@ -45,16 +44,14 @@ const steps = [
       <div class="max-w-prose">
         <h1 class="text-title-l" data-reveal>Objednávka pronájmu</h1>
         <p class="lead mt-5" data-reveal style="--d:80ms">
-          Vyberte přístroj a&nbsp;uveďte, kdy si ho chcete vyzvednout. Přístroje půjčujeme k&nbsp;osobnímu
-          vyzvednutí v&nbsp;Brně.
+          Vyberte přístroj a&nbsp;uveďte, od kdy ho potřebujete. Vyzvednete si ho v&nbsp;Brně, nebo vám ho doručíme.
         </p>
       </div>
 
       <div class="mt-4 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
         <OrderForm products={products} />
 
-        <aside class="panel aurora-host lg:sticky lg:top-28" aria-labelledby="jak-nadpis">
-          <AuroraGlow size="card" />
+        <aside class="panel lg:sticky lg:top-28" aria-labelledby="jak-nadpis">
           <h2 id="jak-nadpis" class="text-title-s">Jak to funguje</h2>
           <ol class="mt-2 grid gap-5">
             {

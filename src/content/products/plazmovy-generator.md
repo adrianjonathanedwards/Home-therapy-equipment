@@ -6,25 +6,25 @@
 #       RPZ plasma generators shown on both client photos; checked 2026-12-03)
 #   [F] the client's photos in src/assets/products/
 name: Plazmový generátor
-h1: Pronájem plazmového generátoru
-# TODO(klient): přesný model plazmového generátoru (RPZ 14, 15 nebo 16?) a název PC aplikace (todo #13, #23)
-model: null
-# TODO(klient): výrobce plazmového generátoru; obě fotografie ukazují generátory RPZ od Z-technology (zapper.cz), u přístroje to nemáme ověřené (todo #13)
+h1: Pronájem plazmového generátoru RPZ 16
+# Model named as RPZ 16 on 21 Dec 2026, once the client confirmed the rented unit.
+# The maker stays null, and the 100-programme count stays until the client confirms it (todo #13).
+model: RPZ 16
 manufacturer: null
 category: frekvencni-terapie
 order: 10
 summary: Frekvenční generátor, který vysílá řízené frekvenční pole přes skleněnou plazmovou výbojku. Ve variantě s PC dostanete i počítač s ovládací aplikací.
-metaTitle: null
+metaTitle: Pronájem plazmového generátoru RPZ 16
 metaDescription: >-
-  Pronájem plazmového generátoru v Brně: frekvenční generátor s plazmovou výbojkou
-  a 100 přednastavenými programy, volitelně s PC a aplikací. Osobní vyzvednutí.
+  Pronájem plazmového generátoru RPZ 16 v Brně: frekvenční generátor s plazmovou výbojkou
+  a 100 přednastavenými programy, volitelně s PC a aplikací. I s doručením.
 images:
   # [F] RPZ 16 render, label "PLASMA GENERATOR RPZ 16" (todo #23)
-  - src: ../../assets/products/plazmovy-generator.jpg
-    alt: Plazmový generátor RPZ 16 ve stříbrné skříni s displejem, dvěma ručkovými měřidly a skleněnou plazmovou výbojkou nahoře
-  # [F] RPZ 14 with a small laptop connected by USB cable
-  - src: ../../assets/products/plazmovy-generator-s-pc.jpg
-    alt: Plazmový generátor RPZ 14 se svítící plazmovou výbojkou, připojený kabelem k malému notebooku
+  - src: ../../assets/products/plazmovy-generator.webp
+    alt: Plazmový generátor ve stříbrné skříni s displejem, dvěma ručkovými měřidly a skleněnou plazmovou výbojkou nahoře
+  # RPZ 16 with a small laptop connected by USB cable (generated photo, client confirmed RPZ 16 on 2026-12-20)
+  - src: ../../assets/products/plazmovy-generator-s-pc.webp
+    alt: Plazmový generátor se svítící plazmovou výbojkou, připojený kabelem k malému notebooku
 variants:
   # [P] "PLAZMOVÝ GENERÁTOR … přednastavených programů (100). 700/den"
   - id: bez-pc
@@ -52,7 +52,7 @@ inBox:
 # k léčení či ošetřování nemocí." + "RPZ 16 není zdravotnický prostředek."
 intendedUse: >-
   Přístroj vysílá řízené frekvenční pole přes plazmovou výbojku podle přednastavených programů,
-  bez kontaktu s tělem. Výrobce plazmových generátorů řady RPZ uvádí, že jde o experimentální
+  bez kontaktu s tělem. Výrobce uvádí, že jde o experimentální
   přístroj, který není zdravotnickým prostředkem a není určen k léčení ani ošetřování nemocí.
 # TODO(klient): další parametry jen z návodu nebo štítku vašeho přístroje – napájení, příkon, rozměry, hmotnost (todo #17, #35)
 specs:
@@ -70,21 +70,21 @@ safety:
   - Plazmová výbojka je skleněná. Při přenášení a převozu s přístrojem zacházejte opatrně. # [P][F] glass tube
   - Poškozený nebo nefunkční přístroj nepoužívejte, neotevírejte ho a neopravujte. Závadu nám hned nahlaste. # [V] 9.2, 11.2, 11.3
 faq:
+  - q: Jaký model plazmového generátoru půjčujete?
+    # Client confirmed RPZ 16 (21 Dec 2026)
+    a: >-
+      Půjčujeme plazmový generátor RPZ 16. Přesné označení přístroje, který vám předáme, uvedeme
+      v potvrzení objednávky a v předávacím protokolu.
   - q: Jaký je rozdíl mezi variantou bez PC a s PC?
     # [P] both variants
     a: >-
       Varianta bez PC se ovládá přímo na přístroji a pracuje se 100 přednastavenými programy.
       Ve variantě s PC dostanete navíc počítač s ovládací aplikací, která kromě přednastavených
       programů umožňuje vybrat i další programy. Ceny obou variant najdete v ceníku výše.
-  - q: Jaký model RPZ půjčujete?
-    # [V] 3.2, 8.2: the handover protocol lists the device and accessories
-    a: >-
-      Na fotografiích jsou plazmové generátory řady RPZ. Přesné označení přístroje, který vám
-      předáme, uvedeme v potvrzení objednávky a v předávacím protokolu.
   - q: Je plazmový generátor zdravotnický prostředek?
     # [Z] + [V] 10.4
     a: >-
-      Ne. Výrobce plazmových generátorů řady RPZ uvádí, že nejde o zdravotnický prostředek
+      Ne. Výrobce uvádí, že nejde o zdravotnický prostředek
       a přístroj není určen k léčení ani ošetřování nemocí. Pronájmem vám zajišťujeme zařízení
       pro domácí použití podle návodu, bez zaručených účinků
       ([obchodní podmínky, bod 10.4](/obchodni-podminky#bod-10-4)).
@@ -124,8 +124,8 @@ Plazmový generátor je frekvenční generátor, který vysílá řízené frekv
 
 ## Co je dobré vědět
 
-Na fotografiích jsou plazmové generátory řady RPZ (RPZ 16 a RPZ 14). Přesné označení přístroje, který vám půjčíme, uvedeme v potvrzení objednávky. Výrobce řady RPZ uvádí, že jde o experimentální přístroj, nikoli o zdravotnický prostředek. Žádné účinky vám neslibujeme a přístroj nenahrazuje lékařskou péči.
+Výrobce uvádí, že jde o experimentální přístroj, nikoli o zdravotnický prostředek. Žádné účinky vám neslibujeme a přístroj nenahrazuje lékařskou péči.
 
 ## Pronájem v Brně
 
-Generátor si vyzvednete osobně v Brně. Při předání spolu sepíšeme předávací protokol, zkontrolujete, že je vše kompletní, a dostanete návod a pokyny k obsluze. Cena se počítá za každý den pronájmu a délku pronájmu si zvolíte v objednávce. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+Generátor si vyzvednete v Brně, nebo vám ho doručíme. Při předání spolu sepíšeme předávací protokol, zkontrolujete, že je vše kompletní, a dostanete návod a pokyny k obsluze. Cena se počítá za každý den pronájmu a délku pronájmu si zvolíte v objednávce. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.

@@ -8,8 +8,8 @@
  *   K čemu je výrobcem určeno · 6 Technické parametry · 7 Návod a dokumenty ·
  *   8 Bezpečnost · 9 FAQ · 10 order form · 11 related devices · 12 sticky bar
  *
- * V7: white sections and rounded grey boxes alternate; "Jak pronájem probíhá"
- * sits in the grey box with the Aurora glow.
+ * V7: white sections and rounded cyan boxes alternate; "Jak pronájem probíhá"
+ * sits in the cyan box.
  * No JavaScript of its own: the gallery's lightbox comes from BaseLayout.
  *
  * Everything shown comes from the product file (src/content/products/{slug}.md),
@@ -21,7 +21,6 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import Icon from '@/components/Icon.astro';
-import AuroraGlow from '@/components/AuroraGlow.astro';
 import OrderForm from '@/components/OrderForm.astro';
 import AvailabilityBadge from '@/components/product/AvailabilityBadge.astro';
 import Disclaimer from '@/components/product/Disclaimer.astro';
@@ -189,8 +188,7 @@ const hasFaq = faqItems.length > 0;
         </div>
 
         {/* PriceTable carries the deposit row and the "Vyzvednutí osobně v Brně" line. */}
-        <div class="buybox aurora-host">
-          <AuroraGlow size="card" />
+        <div class="buybox">
           <PriceTable product={product} />
           {/* Full-width stack on phones (two large buttons do not fit one row), a row from sm. */}
           <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -239,9 +237,8 @@ const hasFaq = faqItems.length > 0;
     )
   }
 
-  {/* 4. Jak pronájem probíhá: the grey box with the Aurora glow. */}
-  <div class="section section--led section--aurora">
-    <AuroraGlow />
+  {/* 4. Jak pronájem probíhá: the cyan box. */}
+  <div class="section section--led">
     <div class="wrap">
       <HowItWorks variant="compact" />
     </div>
@@ -383,7 +380,7 @@ const hasFaq = faqItems.length > 0;
 </BaseLayout>
 
 <style>
-  /* The price box: white with a hairline and a soft shadow, beside the grey gallery tile. */
+  /* The price box: white with a hairline and a soft shadow, beside the cyan gallery tile. */
   .buybox {
     display: grid;
     gap: 1.5rem;

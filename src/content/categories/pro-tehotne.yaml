@@ -7,7 +7,7 @@ h1: Pronájem přístrojů pro těhotné
 # metaTitle: optional override; default "{h1} v Brně" from src/lib/seo.ts
 metaDescription: >-
   Pronájem přístroje BabyPlus v Brně: prenatální přehrávač zvukových lekcí za jednu cenu
-  na celé těhotenství, výrobce jej uvádí od 18. týdne. Osobní vyzvednutí.
+  na celé těhotenství, výrobce jej uvádí od 18. týdne. I s doručením.
 # [P] device and flat price; [B] description, week 18, 1 h a day, disclaimer; [V] 4.2, 8.2, 6.4
 intro: |
   Pro nastávající maminky půjčujeme [BabyPlus](/pronajem/babyplus), prenatální vzdělávací systém. Tvoří ho malý přehrávač v měkkém pouzdře s pásem, který si připevníte na bříško. Přehrávač přehrává zvukové lekce, které podle výrobce připomínají tlukot srdce matky a postupně se zrychlují a jsou složitější.
@@ -16,7 +16,7 @@ intro: |
 
   BabyPlus půjčujeme za jednu cenu na celé těhotenství, ať začnete v kterémkoli týdnu. Přístroj budete používat jen několik měsíců, a pronájem je proto alternativou ke koupi nového.
 
-  Pronájem probíhá jednoduše. Odešlete objednávku, a jakmile ji potvrdíme, domluvíme termín vyzvednutí v Brně. Při předání spolu sepíšeme předávací protokol a dostanete návod. Kdy přístroj vrátit, vám napíšeme v potvrzení objednávky. Po vrácení jej zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+  Pronájem probíhá jednoduše. Odešlete objednávku, a jakmile ji potvrdíme, domluvíme termín vyzvednutí v Brně nebo doručení. Při předání spolu sepíšeme předávací protokol a dostanete návod. Přístroj vraťte do 14 dnů po porodu. Po vrácení jej zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
 icon: baby
 order: 40
 faq:
@@ -30,7 +30,7 @@ faq:
     # [P] flat price for the whole pregnancy
     a: >-
       Přístroj používáte jen v době těhotenství, tedy několik měsíců. Za pronájem platíte jednu
-      cenu na celé těhotenství. Kdy přístroj vrátit, vám napíšeme v potvrzení objednávky.
+      cenu na celé těhotenství. Přístroj vraťte do 14 dnů po porodu.
   - q: Je BabyPlus zdravotnický prostředek?
     # [B] disclaimer
     a: >-

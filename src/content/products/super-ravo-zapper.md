@@ -3,13 +3,13 @@
 #   [P] client-source/produkty/položky.txt (client's own text and prices)
 #   [V] client-source/produkty/VŠEOBECNÉ OBCHODNÍ PODMÍNKY V1.0.pdf (VOP)
 #   [Z] https://www.zapper.cz/index.php/super-ravo-zapper (manufacturer Z-technology; checked 2026-12-03)
-#   [F] the client's photo src/assets/products/super-ravo-zapper.jpg (front label "1 Hz - 900 kHz",
+#   [F] the client's photo src/assets/products/super-ravo-zapper.jpg, replaced by a generated photo 2026-12-20 (front label "1 Hz - 900 kHz",
 #       "www.zapper.cz"; adapter, two hand electrodes)
 name: Super Ravo Zapper
 h1: Pronájem Super Ravo Zapperu
-# [F] name on the device. TODO(klient): verze přístroje – na fotografii je starší provedení, výrobce dnes prodává „Model 2026“ (todo #41)
-model: Super Ravo Zapper
-manufacturer: Z-technology # [Z], [F] "www.zapper.cz" on the front panel
+# The client asked for no model, version or maker to be listed (8 Dec 2026).
+model: null
+manufacturer: null
 category: frekvencni-terapie
 order: 20
 summary: Multifunkční frekvenční generátor s jemným a plynulým nastavením frekvence od 1 Hz do 900 kHz. Signál se přivádí elektrodami.
@@ -18,7 +18,7 @@ metaDescription: >-
   Pronájem Super Ravo Zapperu v Brně: frekvenční generátor 1 Hz – 900 kHz s jemným
   nastavením frekvence a s elektrodami. Pronájem na měsíc, vyzvednutí v Brně.
 images:
-  - src: ../../assets/products/super-ravo-zapper.jpg
+  - src: ../../assets/products/super-ravo-zapper.webp
     alt: Super Ravo Zapper s displejem a ovládacími šipkami, vedle síťový adaptér a dvě kovové válcové elektrody s červeným a černým kabelem
 variants:
   # [P] "SUPER RAVO ZAPPER … 1800/měsíc"
@@ -32,16 +32,17 @@ deposit: null
 minPeriod: null
 availability: skladem
 availableFrom: null
-# TODO(klient): potvrďte obsah balení – jaké druhy elektrod půjčujete (todo #16)
+# TODO(klient): které elektrody přesně jsou v sadách a stojí rozšířená sada víc? (todo #41)
 inBox:
   - Frekvenční generátor Super Ravo Zapper # [P]
-  - Elektrody s kabelem # [P] "pomocí různých druhů elektrod", [F]
+  - Standardní sada elektrod s kabelem # client 8 Dec 2026
+  - Rozšířená sada s nerezovou nožní elektrodou # client 8 Dec 2026
   - Síťový adaptér # [F]
   - Návod k použití # [V] 21.3
 # [Z] "…frekvenčního generátoru, který byl určen od začátku vývoje výhradně pro domácí používání."
 # [Z] "Nedeklarujeme tedy, že Super Ravo Zapper je zdravotnický prostředek"
 intendedUse: >-
-  Výrobce Z-technology popisuje Super Ravo Zapper jako frekvenční generátor, který byl od začátku
+  Výrobce popisuje Super Ravo Zapper jako frekvenční generátor, který byl od začátku
   vývoje určen výhradně pro domácí používání. Zároveň uvádí, že jej nedeklaruje jako zdravotnický
   prostředek.
 specs:
@@ -103,7 +104,7 @@ reviewNotes: >-
   voltage 5–15 V p-p, memory 744 presets, USB. Confirm the version and the electrodes you lend.
 ---
 
-Super Ravo Zapper je multifunkční frekvenční generátor od výrobce Z-technology (zapper.cz). Frekvenci na něm nastavíte velmi jemně a plynule, v rozsahu od 1 Hz do 900 kHz. Signál se přivádí elektrodami, které jsou součástí zápůjčky.
+Super Ravo Zapper je multifunkční frekvenční generátor. Frekvenci na něm nastavíte velmi jemně a plynule, v rozsahu od 1 Hz do 900 kHz. Signál se přivádí elektrodami. K dispozici je standardní sada elektrod a rozšířená sada s nerezovou nožní elektrodou.
 
 ## Jak se ovládá
 
@@ -115,4 +116,4 @@ Výrobce uvádí, že přístroj od začátku vyvíjel pro domácí používán�
 
 ## Pronájem v Brně
 
-Super Ravo Zapper půjčujeme na měsíc. Vyzvednete si ho osobně v Brně, při předání sepíšeme předávací protokol a dostanete návod a pokyny k obsluze. Pokud budete chtít pronájem prodloužit, ozvěte se před koncem sjednané doby. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+Super Ravo Zapper půjčujeme na měsíc. Vyzvednete si ho v Brně, nebo vám ho doručíme, při předání sepíšeme předávací protokol a dostanete návod a pokyny k obsluze. Pokud budete chtít pronájem prodloužit, ozvěte se před koncem sjednané doby. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.

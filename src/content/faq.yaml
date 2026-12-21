@@ -18,7 +18,7 @@
     Vyberete přístroj a odešlete objednávku. Objednávkou vyjadřujete závazný zájem o zapůjčení;
     smlouva vzniká, jakmile objednávku potvrdíme, nebo nejpozději při předání přístroje.
 
-    Přístroj si vyzvednete osobně v Brně. Při předání spolu sepíšeme předávací protokol
+    Přístroj si vyzvednete v Brně, nebo vám ho doručíme. Při předání spolu sepíšeme předávací protokol
     a dostanete návod. Po skončení pronájmu přístroj vrátíte, my ho zkontrolujeme a vyúčtujeme
     kauci. Podrobnosti najdete v [obchodních podmínkách](/obchodni-podminky#clanek-4)
     a na stránce [Jak to funguje](/jak-to-funguje).
@@ -75,19 +75,19 @@
     chybějící příslušenství. Zbytek vám vrátíme. Pokud by náklady kauci převýšily, rozdíl
     doplácíte ([obchodní podmínky, bod 6.4](/obchodni-podminky#bod-6-4)).
 
-    Výši kauce a způsob platby vám napíšeme v potvrzení objednávky.
+    Kauci skládáte předem. Její výši a způsob platby vám napíšeme v potvrzení objednávky.
 
 - id: vraceni-kauce
   topic: kauce
   q: Kdy a jak mi vyúčtujete kauci?
   # VOP 14.1, 15.1 (after return and inspection; the deadline is still a template placeholder,
   # todo #26), 15.2 (refunded the same way it was paid)
-  # TODO(klient): lhůta pro vrácení kauce (VOP 15.1, todo #26)
+  # Deadline: VOP 15.1, 14 days (client, 8 Dec 2026)
   a: |-
     Kauci vyúčtujeme po vrácení přístroje, jakmile zkontrolujeme jeho stav a kompletnost.
     Odečteme z ní cenu pronájmu a zbytek vám vrátíme stejným způsobem, jakým jste kauci
     zaplatili, pokud se nedomluvíme jinak ([obchodní podmínky, článek 15](/obchodni-podminky#clanek-15)).
-    Lhůtu vám napíšeme v potvrzení objednávky.
+    Zbytek kauce vrátíme nejpozději do 14 dnů od převzetí přístroje a ukončení kontroly.
 
 - id: poskozeni-pristroje
   topic: kauce
@@ -105,11 +105,26 @@
 - id: kde-vyzvednout
   topic: vyzvednuti
   q: Kde si přístroj vyzvednu?
-  # Site decision: pickup in Brno only (todo #6). VOP 8.1a (personal handover at the pickup point
-  # or an agreed time). Address and hours: todo #1, #2 (shown on /kontakt from site.ts).
+  # VOP 8.1a, 8.1b. Address: PICKUP in site.ts (also shown on /kontakt).
   a: |-
-    Osobně v Brně. Adresu výdejního místa najdete na stránce [Kontakt](/kontakt); termín
-    předání s vámi domluvíme, až objednávku potvrdíme.
+    Na výdejním místě Hády 2, 614 00 Brno, po domluvě. Termín předání s vámi domluvíme, až
+    objednávku potvrdíme. Podrobnosti najdete na stránce [Kontakt](/kontakt).
+
+- id: doruceni
+  topic: vyzvednuti
+  q: Můžete mi přístroj doručit?
+  # VOP 8.1b; client, 8 Dec 2026
+  a: |-
+    Ano, a to do 48 hodin. Cena doručení závisí na službě, přístroji, místě a čase a sdělíme ji
+    spolu s nabídkou.
+
+- id: cisteni
+  topic: zarizeni
+  q: Jak přístroje mezi zapůjčeními čistíte?
+  # client, 8 Dec 2026
+  a: |-
+    Kontaktní místa přístroje vydezinfikujeme. U přístroje BabyPlus navíc vypereme látkový obal
+    pásu.
 
 - id: co-pri-predani
   topic: vyzvednuti
@@ -178,7 +193,7 @@
 
     [Plazmový generátor](/pronajem/plazmovy-generator) je větší stolní přístroj, který vysílá
     frekvenční pole přes skleněnou plazmovou výbojku a těla se nedotýká. Zappery půjčujeme na
-    měsíc, plazmový generátor na dny. Výrobci Super Ravo Zapperu i plazmových generátorů RPZ
+    měsíc, plazmový generátor na dny. Výrobci Super Ravo Zapperu i plazmového generátoru
     uvádějí, že nejde o zdravotnické prostředky.
 
 - id: bioptron-filtry

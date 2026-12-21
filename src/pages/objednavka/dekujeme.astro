@@ -10,7 +10,6 @@
  * TODO(klient): no response time is promised until the client states one.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import AuroraGlow from '@/components/AuroraGlow.astro';
 import Icon from '@/components/Icon.astro';
 import { HAS_CONTACT, SITE } from '@/data/site';
 import { nbsp } from '@/lib/typo';
@@ -18,7 +17,7 @@ import { nbsp } from '@/lib/typo';
 const steps = [
   'Vaši objednávku projdeme a ozveme se vám e-mailem nebo telefonicky.',
   'V potvrzení uvedeme přístroj, dobu zapůjčení, cenu a kauci. Smlouva vzniká až potvrzením objednávky.',
-  'Přístroj vám osobně předáme v Brně a sepíšeme předávací protokol.',
+  'Přístroj si vyzvednete v Brně, nebo vám ho doručíme. Sepíšeme předávací protokol.',
 ];
 ---
 
@@ -37,8 +36,7 @@ const steps = [
       </h1>
       <p class="lead">Vaše objednávka nám dorazila. Brzy se vám ozveme s&nbsp;potvrzením.</p>
 
-      <div class="panel aurora-host mt-4">
-        <AuroraGlow size="card" />
+      <div class="panel mt-4">
         <h2 class="text-title-s">Co bude dál</h2>
         <ol class="mt-4 grid gap-0">
           {steps.map((s, i) => (

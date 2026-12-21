@@ -17,7 +17,6 @@
  * No JavaScript of its own.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import AuroraGlow from '@/components/AuroraGlow.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import CallBox from '@/components/product/CallBox.astro';
 import FaqList from '@/components/product/FaqList.astro';
@@ -176,9 +175,8 @@ const sideBySide = products.length === 1 && rest.length > 0;
     </div>
   </section>
 
-  {/* How renting works: the grey box with the Aurora glow. */}
-  <div class="section section--led section--aurora">
-    <AuroraGlow />
+  {/* How renting works: the cyan box. */}
+  <div class="section section--led">
     <div class="wrap">
       <HowItWorks variant="compact" />
     </div>

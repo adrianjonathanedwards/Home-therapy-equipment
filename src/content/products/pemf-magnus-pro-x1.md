@@ -13,9 +13,9 @@
 #       which does NOT match the client's 2016 unit (5/10 min), so those are not used.
 #   [S] https://www.magnusmagnetica.com/support-resources/specifications/ (Magnus Pro devices:
 #       "Voltage - Auto Sense 120-230 VAC 50-60 HZ")
-name: PEMF Magnus Pro X1
-h1: Pronájem magnetoterapie Magnus Pro X1
-# [F] label. TODO(klient): jaký název používat – štítek „Magnus Pro X1 Clinic MP“, výrobce „Magnus Pro X1 MP Clinic“, váš seznam „Magnus Pro X1 MP“ (todo #15)
+name: Magnus Pro X1 Clinic MP
+h1: Pronájem magnetoterapie Magnus Pro X1 Clinic MP
+# [F] label; the client confirmed this name (8 Dec 2026).
 model: Magnus Pro X1 Clinic MP
 manufacturer: Magnus Magnetica # [M], [F]
 category: magnetoterapie
@@ -24,11 +24,11 @@ summary: Přístroj pro pulzní magnetoterapii (PEMF) s řídicí jednotkou, apl
 metaTitle: null
 metaDescription: >-
   Pronájem Magnus Pro X1 pro pulzní magnetoterapii (PEMF) v Brně: řídicí jednotka
-  s aplikátory, nastavitelná intenzita a časovač. Osobní vyzvednutí v Brně.
+  s aplikátory, nastavitelná intenzita a časovač. Vyzvednutí v Brně i doručení.
 images:
   # [F] the box label includes a slogan we never quote (todo #22)
-  - src: ../../assets/products/pemf-magnus-pro-x1.jpg
-    alt: Řídicí jednotka Magnus Pro X1 Clinic MP v modrém krytu s tlačítky intenzity a časovače 5 a 10 minut, vedle stočené kabely aplikátorů
+  - src: ../../assets/products/pemf-magnus-pro-x1.webp
+    alt: Řídicí jednotka Magnus Pro X1 Clinic MP v modrém krytu s konektorem pro aplikátor a tlačítky intenzity a časovače 5 a 10 minut
 variants:
   # [P] "700/den"
   - id: den
@@ -96,13 +96,13 @@ reviewNotes: >-
   elektro-magnetického pole vč. příslušenství a časovače" → "Přístroj pro pulzní
   magnetoterapii (PEMF) s řídicí jednotkou, aplikátory … a časovačem" ("pokročilé technologie"
   removed). The box label "THE POWER TO HEAL" is never quoted (todo #22).
-  NAME: page name "PEMF Magnus Pro X1", model field = the label on your unit (todo #15).
+  NAME: "Magnus Pro X1 Clinic MP" (client, 8 Dec).
   SPECS: from your photo (5/10 min timer, intensity buttons, one socket) because the maker's
   current page describes a newer version (5/10/30 min, intensity 1–9). Power 120–230 V is the
   maker's spec for the Magnus Pro line; please check the label. Which applicators do you lend?
 ---
 
-PEMF Magnus Pro X1 je přístroj pro pulzní magnetoterapii od amerického výrobce Magnus Magnetica. Půjčujeme verzi Magnus Pro X1 Clinic MP. Skládá se z řídicí jednotky a aplikátorů, ve kterých jednotka vytváří pulzní elektromagnetické pole (anglicky Pulsed Electro Magnetic Field, odtud zkratka PEMF).
+Magnus Pro X1 Clinic MP je přístroj pro pulzní magnetoterapii od amerického výrobce Magnus Magnetica. Skládá se z řídicí jednotky a aplikátorů, ve kterých jednotka vytváří pulzní elektromagnetické pole (anglicky Pulsed Electro Magnetic Field, odtud zkratka PEMF).
 
 ## Jak se ovládá
 
@@ -114,4 +114,4 @@ Výrobce verzi Clinic určuje pro použití u lidí a pro ordinace. Na aplikáto
 
 ## Pronájem v Brně
 
-Magnus Pro X1 půjčujeme na dny. Vyzvednete si ho osobně v Brně, kde spolu sepíšeme předávací protokol, zkontrolujete příslušenství a dostanete návod. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
+Magnus Pro X1 půjčujeme na dny. Vyzvednete si ho v Brně, nebo vám ho doručíme, kde spolu sepíšeme předávací protokol, zkontrolujete příslušenství a dostanete návod. Po vrácení přístroj zkontrolujeme a vyúčtujeme kauci – odečteme z ní cenu pronájmu.
